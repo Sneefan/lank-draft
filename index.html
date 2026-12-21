@@ -545,10 +545,10 @@ window.LANK_FIREBASE={
 </script>
 <script>
 /* window.lankNet: the small db + user API the draft uses, backed by Firebase (Realtime Database + anonymous sign-in).
-   Open the page with ?mod once on a device to make it a moderator device (remembered); ?mod=0 removes it. */
+   The Moderator button logs a device in as moderator with the password (remembered); ?mod=0 logs it out. */
 (function(){
   const q=new URLSearchParams(location.search);
-  try{if(q.has('mod')){if(q.get('mod')==='0')localStorage.removeItem('lank-admin');else localStorage.setItem('lank-admin','1');
+  try{if(q.has('mod')){if(q.get('mod')==='0'){localStorage.removeItem('lank-admin');localStorage.removeItem('lank-role')}
     q.delete('mod');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
   let ready;const p=new Promise(r=>ready=r);
   window.lankNet={use:name=>p.then(api=>api[name]||null),_ready:ready,room:(q.get('room')||'lank').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,40)||'lank'};
@@ -1608,7 +1608,7 @@ function takeState(d){
   if(!Array.isArray(s.nicks))s.nicks=[];s.tradeT=Date.now();return s;
 }
 /* moderator login: the password is checked against its SHA-256 hash, then this device is remembered as a moderator device */
-const MOD_HASH='__MODHASH__';
+const MOD_HASH='6655b203411082bd06b4dc35ffcd33bc3edccc2473a32d8519e564bc47945952';
 async function modLogin(){
   const v=await new Promise(res=>{const m=$('#md');
     m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Moderator"><h2>Moderator</h2><div class="md-body"><p style="margin:0 0 10px">Ange moderatorlösenordet.</p><input id="mpw" type="password" autocomplete="current-password" class="cp" style="min-height:52px;font-size:18px"><p class="set-err" id="mpw-e"></p></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Logga in</button></div></form>`;
