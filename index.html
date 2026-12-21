@@ -297,6 +297,8 @@ h3{font-size:16px;color:var(--ice)}
 .md-btns .tank{flex:1;min-height:70px;font-size:20px;border-color:#5fb0ff;color:#bfe0ff}
 .md-btns .tank:hover{background:rgba(95,176,255,.18)}
 .cp{width:100%;min-height:220px;background:#030a14;color:var(--ink);border:1px solid var(--line);border-radius:10px;font:14px/1.5 ui-monospace,monospace;padding:10px}
+#nomod{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:59;display:none;max-width:calc(100% - 24px);padding:10px 18px;border-radius:12px;background:#3a1420;border:1px solid var(--red);color:#ffd0d4;font-weight:600;text-align:center;box-shadow:0 10px 30px #000}
+#nomod.on{display:block}
 #toast{position:fixed;left:50%;bottom:70px;transform:translate(-50%,30px);opacity:0;z-index:90;padding:12px 20px;border-radius:12px;background:#0d2440;border:1px solid var(--ice);font-weight:600;transition:all .35s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -391,6 +393,7 @@ h3{font-size:16px;color:var(--ice)}
 /* viewers: same screen, read-only */
 body.viewer #s-setup .go,body.viewer .st-act,body.viewer #s-draft .lock,body.viewer [data-act="restart"],body.viewer .lockb:not(.on),body.viewer [data-act="netreset"]{display:none!important}
 body.viewer .lockb,body.viewer #s-draft .card,body.viewer .nm input{pointer-events:none}
+body.viewer .top{z-index:57}
 body.viewer .fx-hint,body.viewer .tr-hint,body.viewer .lu-hint{visibility:hidden}
 body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
 .trclock{display:inline-flex;align-items:baseline;gap:12px;margin:4px auto 6px;padding:8px 20px;border:1px solid rgba(255,209,102,.45);border-radius:14px;background:rgba(255,209,102,.08);color:#ffd166;font:600 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase}
@@ -406,7 +409,7 @@ body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
 #tr.swap .tr-list span{font-size:18px;padding:8px 16px 8px 8px}#tr.swap .tr-list b{font-size:18px}
 #b-me{border-color:rgba(109,251,160,.45);color:#6dfba0}
 /* your-turn / join popup */
-#yt{position:fixed;inset:0;z-index:57;display:none;align-items:flex-end;justify-content:center;padding:12px;background:rgba(2,6,13,.72);backdrop-filter:blur(4px)}
+#yt{position:fixed;inset:0;z-index:56;display:none;align-items:flex-end;justify-content:center;padding:12px;background:rgba(2,6,13,.72);backdrop-filter:blur(4px)}
 #yt.on{display:flex}
 .yt-box{--c:#8fdcff;width:min(820px,100%);max-height:calc(100vh - 24px);overflow:auto;background:#071426;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 30px 80px #000;animation:rise .35s both}
 .yt-box.turn{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 60px -10px var(--c),0 30px 80px #000}
@@ -488,6 +491,7 @@ body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
       <button class="tb tbi ico" data-act="settings" id="b-set" title="Inställningar: raidens platser, max per klass och pick-klocka" aria-label="Inställningar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="tb" data-act="join-open" id="b-me" hidden>Välj ditt namn</button>
       <button class="tb" data-act="role" id="b-role" hidden>Moderatorläge</button>
+      <button class="tb tbi" data-act="modlogin" id="b-login" title="Logga in som moderator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="s" x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Moderator</button>
       <button class="tb tbi ico" data-act="mute" id="b-mute" title="Ljud på (klicka för att stänga av)" aria-label="Ljud på"></button>
       <button class="tb" data-act="restart" id="b-restart" hidden>Ny draft</button>
     </div>
@@ -524,6 +528,7 @@ body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
 <div id="yt" aria-live="polite"></div>
 <div id="md"></div>
 <div id="toast" role="status"></div>
+<div id="nomod" role="status">Ingen moderator är aktiv just nu. Draften fortsätter när någon trycker på Moderatorläge.</div>
 <canvas id="fxc"></canvas>
 
 <script>
@@ -1225,7 +1230,7 @@ function undo(){
 }
 async function act(a,t){
   if(isPlayer()){
-    if(!['join','leave','join-open','join-close','mute','role','copy','party','pick','lock','offer','unoffer','accept'].includes(a))return;
+    if(!['modlogin','join','leave','join-open','join-close','mute','role','copy','party','pick','lock','offer','unoffer','accept'].includes(a))return;
     if((a==='pick'||a==='lock')&&!t.closest('#yt'))return;
   }
   if(a==='join-open'){NET.joinOpen=true;ytKey='-';return viewerUI()}
@@ -1238,6 +1243,7 @@ async function act(a,t){
     const cands=S.order.filter(x=>x!==p&&pickOf(x));
     const b=await ask('Vem byter?',`${esc(S.names[p])} är öppen för byte med ${pickTxt(q)}. Välj vem som tar platsen. Bytet sker direkt.`,cands.map(x=>{const m=pickOf(x);return{label:sEmb(m.id,m.s,30)+'<span>'+esc(S.names[x])+' · '+C[m.id].s[m.s][0]+' '+C[m.id].n+'</span>',value:x,cls:'lkc'}}).concat([{label:'Avbryt',value:null}]));
     if(b===null||b===undefined||S.phase!=='trade'||!S.offers.includes(p))return;tradeDone(p,b);return}
+  if(a==='modlogin')return modLogin();
   if(a==='seal')return sealLineup();
   if(a==='plock')return lockPlayer(+t.dataset.i);
   if(a==='join')return join(+t.dataset.i);
@@ -1363,7 +1369,9 @@ async function flush(){
   NET.writing=false;updateNetUI();if(NET.dirty){NET.dirty=false;flush()}
 }
 /* while a clock runs, a heartbeat keeps every phone's countdown in step */
-setInterval(()=>{if(!NET.on||isPlayer()||NET.writing)return;const live=(S.phase.startsWith('draft')&&S.clock)||(S.phase==='trade'&&S.tradeEnd);if(live&&Date.now()-NET.lastW>8000){NET.last='';flush()}},2000);
+setInterval(()=>{if(!NET.on||isPlayer()||NET.writing)return;if(Date.now()-NET.lastW>8000){NET.last='';flush()}},2000);
+/* phones: show when no moderator device has written for a while, so a stopped draft does not look frozen */
+setInterval(()=>{const e=$('#nomod');if(!e)return;const d=NET.lastD,off=isPlayer()&&NET.on&&NET.loaded&&!!d&&+d.now>0&&hostNow()-d.now>25000;e.classList.toggle('on',off)},2000);
 function computeClaims(){
   const by={};
   Object.entries(NET.seats).forEach(([uid,d])=>{if(!d||!Number.isInteger(d.seat)||d.seat<0||d.seat>=N||d.gid!==S.gid)return;const c=by[d.seat];if(!c||(+d.t||0)<(+NET.seats[c].t||0))by[d.seat]=uid});
@@ -1404,7 +1412,7 @@ async function netReset(){
   try{for(const id of Object.keys(NET.seats))await NET.db.doc('seats/'+id).delete();for(const id of Object.keys(NET.picks))await NET.db.doc('picks/'+id).delete();toast('Alla är bortkopplade')}catch(e){toast('Kunde inte koppla bort: '+((e&&e.code)||'fel'))}
 }
 function updateNetUI(){
-  const bs=$('#b-set');if(bs)bs.hidden=isPlayer()||S.phase!=='setup';const b=$('#b-role');if(b){b.hidden=!NET.admin||!NET.on;b.textContent=isPlayer()?'Moderatorläge':'Moderator ✓';b.classList.toggle('on',!isPlayer());b.title=isPlayer()?'Bli moderator och styr draften':'Du är moderator. Klicka för att lämna moderatorläget.'}
+  const bl=$('#b-login');if(bl)bl.hidden=NET.admin||!NET.on||MOD_HASH.startsWith('__');const bs=$('#b-set');if(bs)bs.hidden=isPlayer()||S.phase!=='setup';const b=$('#b-role');if(b){b.hidden=!NET.admin||!NET.on;b.textContent=isPlayer()?'Moderatorläge':'Moderator ✓';b.classList.toggle('on',!isPlayer());b.title=isPlayer()?'Bli moderator och styr draften':'Du är moderator. Klicka för att lämna moderatorläget.'}
   const n=$('#net');
   if(n){
     const cnt=Object.keys(NET.claims).length,nn=Object.keys(NET.nick).length;
@@ -1577,6 +1585,21 @@ function takeState(d){
   if(s.phase==='lottery'){const rest=s.names.map((_,i)=>i).filter(i=>!(s.locks&&s.locks[i])&&!s.order.includes(i));
     for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}s.order=s.order.concat(rest)}
   if(!Array.isArray(s.nicks))s.nicks=[];s.tradeT=Date.now();return s;
+}
+/* moderator login: the password is checked against its SHA-256 hash, then this device is remembered as a moderator device */
+const MOD_HASH='__MODHASH__';
+async function modLogin(){
+  const v=await new Promise(res=>{const m=$('#md');
+    m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Moderator"><h2>Moderator</h2><div class="md-body"><p style="margin:0 0 10px">Ange moderatorlösenordet.</p><input id="mpw" type="password" autocomplete="current-password" class="cp" style="min-height:52px;font-size:18px"><p class="set-err" id="mpw-e"></p></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Logga in</button></div></form>`;
+    m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
+    m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))done(null)};
+    m.querySelector('form').onsubmit=async e=>{e.preventDefault();const pw=$('#mpw').value;
+      const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lank:'+pw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+      if(h===MOD_HASH)done(true);else{$('#mpw-e').textContent='Fel lösenord.';sfx.deny();$('#mpw').select()}};
+    setTimeout(()=>{const i=$('#mpw');i&&i.focus()},60)});
+  if(!v)return;
+  try{localStorage.setItem('lank-admin','1');localStorage.setItem('lank-role','host')}catch(e){}
+  toast('Du är inloggad som moderator');setTimeout(()=>location.reload(),600);
 }
 async function switchRole(){
   if(isPlayer()){
