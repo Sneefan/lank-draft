@@ -805,9 +805,9 @@ function banner(big,sub,txt='',list='',fx=''){return new Promise(res=>{const b=b
 
 function pickFx(o){return new Promise(async res=>{
   const fx=$('#fx');fx.style.setProperty('--c',o.color);
-  fxOpen=true;$('#fx-intro').innerHTML=o.intro;$('#fx-player').innerHTML=o.player;$('#fx-emb').innerHTML=o.emb;$('#fx-name').textContent=o.title;$('#fx-sub').innerHTML=o.sub;
+  fxOpen=true;$('#fx-stamp').textContent=o.stamp||'The pick is in';$('#fx-intro').innerHTML=o.intro;$('#fx-player').innerHTML=o.player;$('#fx-emb').innerHTML=o.emb;$('#fx-name').textContent=o.title;$('#fx-sub').innerHTML=o.sub;
   fx.className='';void fx.offsetWidth;fx.className='on';
-  const n=ovNew({k:'fx',st:0,hold:false,intro:o.intro,player:o.player});
+  const n=ovNew({k:'fx',st:0,hold:false,intro:o.intro,player:o.player,stamp:o.stamp||''});
   let stage=0,skip=false,ready=false,roll=null,hold=null;const wk=[];
   const sl=ms=>new Promise(r=>{if(skip)return r();const t=setTimeout(r,ms);wk.push(()=>{clearTimeout(t);r()})});
   closer=()=>{if(hold){const h=hold;hold=null;fx.classList.remove('hold');h();return}if(stage<3){skip=true;roll&&roll.stop();wk.splice(0).forEach(f=>f())}else if(ready){closer=null;fx.className='';fxOpen=false;pendHide=false;ovEnd(n);publish();res()}};
@@ -1142,12 +1142,33 @@ function lineupShow(v){return new Promise(async res=>{
   sfx.boom();sfx.horn();shake();confetti(S.p1.map(c=>C[c].c).concat('#8fdcff','#ffffff'));
   o.classList.add('done');setTimeout(()=>done=true,500);
 })}
+/* trade lottery: everyone open for trade gets the class and spec of another open player, at random (nobody keeps their own) */
+function tradeLottery(){
+  const op=(S.offers||[]).filter(p=>S.order.includes(p)&&pickOf(p));if(op.length<2)return null;
+  const rnd=n=>{const r=new Uint32Array(1);crypto.getRandomValues(r);return r[0]%n};
+  let perm;do{perm=[...op];for(let i=perm.length-1;i>0;i--){const j=rnd(i+1);[perm[i],perm[j]]=[perm[j],perm[i]]}}while(perm.some((x,i)=>x===op[i]));
+  const o2=order2(),p1=[...S.p1],p2=[...S.p2];
+  op.forEach((p,i)=>{const src=perm[i];p1[S.order.indexOf(p)]=S.p1[S.order.indexOf(src)];p2[o2.indexOf(p)]=S.p2[o2.indexOf(src)]});
+  S.p1=p1;S.p2=p2;S.swaps=op.map((p,i)=>({a:p,b:perm[i],t:Date.now()}));return op;
+}
 async function sealLineup(){
   if(busy)return;busy=true;if(mdClose)mdClose(null);
+  const open=S.phase==='trade'?(S.offers||[]).filter(p=>S.order.includes(p)):[];
+  if(open.length===1){S.tradeEnd=0;save();await banner('Ingen lottning',`Bara ${esc(S.names[open[0]])} vågade`,'Det behövs minst två som är öppna för byte. Alla behåller sina val.')}
+  else if(open.length>=2){S.tradeEnd=0;save();
+    await banner('Byteslotteriet',`${open.length} spelare chansade`,'Klass och spec lottas nu om mellan alla som var öppna för byte. Ingen får behålla sin egen!');
+    const before=Object.fromEntries(open.map(p=>[p,pickOf(p)])),op=tradeLottery();
+    if(op){S.offers=[];pendHide=false;save();
+      for(let i=0;i<op.length;i++){const p=op[i],q=pickOf(p),o=before[p],s=C[q.id].s[q.s];
+        await pickFx({stamp:'Byte!',color:C[q.id].c,intro:`Byteslotteriet · ${i+1} av ${op.length} · var <b>${C[o.id].s[o.s][0]} ${C[o.id].n}</b>`,player:esc(S.names[p])+nickTag(p),emb:combo(q.id,q.s,150,64),title:s[0],
+          sub:`${C[q.id].n} · <span class="rl" style="--rc:${ROLES[SL[q.slot].r].c}">${SL[q.slot].n}</span><br><span style="font-size:.85em;color:var(--mute)">Tidigare ${esc(S.names[S.swaps[i].b])}s val</span>`})}
+      render();
+      await banner('BOOOM!','Så blev det','',op.map((p,i)=>{const q=pickOf(p);return`<span style="--c:${C[q.id].c};animation-delay:${.7+i*.15}s">${sEmb(q.id,q.s,34)}${esc(S.names[p])} <b>→ ${C[q.id].s[q.s][0]} ${C[q.id].n}</b></span>`}).join(''),'swap')}
+  }
   S.phase='final';S.offers=[];save();
   await banner('Klart!','LANK:s raid är draftad','Northrend, här kommer vi.');busy=false;render();await lineupShow();
 }
-const TRADE_TXT='Flagga dig som öppen för byte, så kan vem som helst ta din plats direkt. Ni byter klass och spec rakt av, och du kan inte säga nej!';
+const TRADE_TXT='Flagga dig som öppen för byte. När tiden är slut lottas klass och spec om mellan alla som är öppna. Du vet inte vad du får!';
 function openTrade(){S.offers=[];S.swaps=[];S.tradeT=Date.now();S.tradeEnd=S.tradeTime?Date.now()+S.tradeTime*1000:0}
 function doSwap(a,b){
   const o2=order2(),ia=S.order.indexOf(a),ib=S.order.indexOf(b),ja=o2.indexOf(a),jb=o2.indexOf(b);
@@ -1172,17 +1193,15 @@ function renderTrade(){
   const extra=p=>{
     if(!S.order.includes(p))return'<span class="tr-act"><span class="tr-lk">Låst</span></span>';
     const off=S.offers.includes(p);let b='';
-    if(!isPlayer())b=off?`<button type="button" class="tbtn open" data-act="unoffer" data-p="${p}" title="Klicka för att stänga">Öppen för byte ✓</button><button type="button" class="tbtn go" data-act="accept" data-p="${p}">Byt med…</button>`
-      :`<button type="button" class="tbtn" data-act="offer" data-p="${p}">Öppna för byte</button>`;
-    else if(me===p)b=off?`<button type="button" class="tbtn open" data-act="unoffer" data-p="${p}" title="Tryck för att stänga">Du är öppen för byte ✓</button>`:`<button type="button" class="tbtn" data-act="offer" data-p="${p}">Öppna mig för byte</button>`;
-    else if(off)b=inD?`<button type="button" class="tbtn go" data-act="accept" data-p="${p}">Byt direkt</button>`:'<span class="tr-off">Öppen för byte</span>';
+    if(isPlayer()&&me===p)b=off?`<button type="button" class="tbtn open" data-act="unoffer" data-p="${p}" title="Tryck för att stänga">Du är öppen för byte ✓</button>`:`<button type="button" class="tbtn" data-act="offer" data-p="${p}">Öppna mig för byte</button>`;
+    else if(off)b='<span class="tr-off">Öppen för byte</span>';
     return`<span class="tr-act">${b}</span>`};
   $('#s-trade').innerHTML=`
   <div class="fin-hero trade-hero"><h1 class="lank">TRADE</h1><h2>Tradefönstret är öppet</h2>
     <div class="trclock${l!==null&&l<=10?' warn':''}" id="trc"><span>${S.tradeTime||S.tradeEnd?'Tid kvar':'Ingen tidsgräns'}</span><b>${trTxt(l)}</b></div>
-    ${inD?`<div class="tr-me${meOpen?' on':''}">${meOpen?'Du är öppen för byte. Vem som helst kan ta din plats!':'Du är inte öppen för byte.'}<button type="button" class="tbtn${meOpen?' open':''}" data-act="${meOpen?'unoffer':'offer'}" data-p="${me}">${meOpen?'Stäng':'Öppna mig för byte'}</button></div>`:''}
-    <p class="hint2">Den som är <b class="tr-gamble">öppen för byte</b> kan bli bytt med av vem som helst, direkt och utan att kunna säga nej. Man byter klass och spec rakt av. Line-upen spikas ${S.tradeTime||S.tradeEnd?'när tiden är slut':'när moderatorn är klar'}.</p>
-    ${isPlayer()?'':'<div class="fin-act"><button class="big" data-act="seal">Spika line-upen</button></div>'}</div>
+    ${inD?`<div class="tr-me${meOpen?' on':''}">${meOpen?'Du är öppen för byte. När tiden är slut lottas du om!':'Du är inte öppen för byte.'}<button type="button" class="tbtn${meOpen?' open':''}" data-act="${meOpen?'unoffer':'offer'}" data-p="${me}">${meOpen?'Stäng':'Öppna mig för byte'}</button></div>`:''}
+    <p class="hint2">När tiden är slut lottas klass och spec om mellan alla som är <b class="tr-gamble">öppna för byte</b>. Var och en får någon annans val. Ingen kan välja vem, inte ens moderatorn.</p>
+    ${isPlayer()||S.tradeEnd?'':'<div class="fin-act"><button class="big" data-act="seal">Avsluta tradefönstret</button></div>'}</div>
   <div class="panel lu-static"><h3>Line-up · inte spikad än</h3><div class="lu-list">${lineupRows(extra)}</div></div>
   ${S.swaps.length?`<div class="panel grp"><h3>Byten</h3><ul class="swaps">${S.swaps.map(x=>`<li><b>${esc(S.names[x.a])}</b><i>⇄</i><b>${esc(S.names[x.b])}</b></li>`).join('')}</ul></div>`:''}`;
 }
@@ -1201,7 +1220,7 @@ async function sendTrade(kind,p){
     /* show the new state at once; the moderator's next update confirms it */
     if(kind==='offer'&&!S.offers.includes(me)){S.offers=[...S.offers,me];renderTrade()}
     else if(kind==='unoffer'&&S.offers.includes(me)){S.offers=S.offers.filter(x=>x!==me);renderTrade()}
-    if(kind==='offer')toast('Du är öppen för byte. Vem som helst kan ta din plats!')}catch(e){netFail(e)}
+    if(kind==='offer')toast('Du är öppen för byte. När tiden är slut lottas du om!')}catch(e){netFail(e)}
 }
 function renderFinal(){
   const o2=order2();
@@ -1237,8 +1256,10 @@ async function act(a,t){
   if(a==='join-close'){NET.joinOpen=false;ytKey='-';return viewerUI()}
   if(a==='offer'||a==='unoffer'){const p=+t.dataset.p;if(S.phase!=='trade'||!S.order.includes(p))return;
     if(isPlayer())return sendTrade(a,p);
+    return;
     S.offers=a==='offer'?[...new Set([...S.offers,p])]:S.offers.filter(x=>x!==p);sfx.blip();save();render();return}
-  if(a==='accept'){const p=+t.dataset.p;if(S.phase!=='trade'||!S.offers.includes(p))return;const q=pickOf(p);if(!q)return;
+  if(a==='accept')return;
+  if(false){const p=+t.dataset.p;if(S.phase!=='trade'||!S.offers.includes(p))return;const q=pickOf(p);if(!q)return;
     if(isPlayer()){const me=mySeat();if(me===null||me===p||!pickOf(me))return;t.disabled=true;sendTrade('accept',p);return}
     const cands=S.order.filter(x=>x!==p&&pickOf(x));
     const b=await ask('Vem byter?',`${esc(S.names[p])} är öppen för byte med ${pickTxt(q)}. Välj vem som tar platsen. Bytet sker direkt.`,cands.map(x=>{const m=pickOf(x);return{label:sEmb(m.id,m.s,30)+'<span>'+esc(S.names[x])+' · '+C[m.id].s[m.s][0]+' '+C[m.id].n+'</span>',value:x,cls:'lkc'}}).concat([{label:'Avbryt',value:null}]));
@@ -1403,7 +1424,7 @@ function checkTrade(){
     if(seat===undefined||!S.order.includes(seat))continue;
     if(pk.kind==='offer'&&pk.p===seat){if(!S.offers.includes(seat)){S.offers.push(seat);ch=true}}
     else if(pk.kind==='unoffer'&&pk.p===seat){S.offers=S.offers.filter(x=>x!==seat);ch=true}
-    else if(pk.kind==='accept'&&Number.isInteger(pk.p)&&pk.p!==seat&&S.offers.includes(pk.p)){tradeDone(pk.p,seat);ch=false}
+    else if(false&&Number.isInteger(pk.p)&&pk.p!==seat&&S.offers.includes(pk.p)){tradeDone(pk.p,seat);ch=false}
   }
   if(ch){save();render()}
 }
@@ -1469,7 +1490,7 @@ function vRollStop(){clearTimeout(vrT);vrT=null;if(vrSnd){vrSnd.stop();vrSnd=nul
 function vfxSet(o){const fx=$('#fx');fx.style.setProperty('--c',o.color);$('#fx-intro').innerHTML=o.intro;$('#fx-player').innerHTML=o.player;$('#fx-emb').innerHTML=o.emb;$('#fx-name').textContent=o.title;$('#fx-sub').innerHTML=o.sub}
 function vFx(o,p){
   const fx=$('#fx'),st=+o.st||0,ps=p?+p.st||0:-1;
-  if(!p){fx.style.setProperty('--c','#7d8a9b');$('#fx-intro').innerHTML=o.intro||'';$('#fx-player').innerHTML=o.player||'';$('#fx-emb').innerHTML='';$('#fx-name').textContent='';$('#fx-sub').innerHTML='';
+  if(!p){$('#fx-stamp').textContent=o.stamp||'The pick is in';fx.style.setProperty('--c','#7d8a9b');$('#fx-intro').innerHTML=o.intro||'';$('#fx-player').innerHTML=o.player||'';$('#fx-emb').innerHTML='';$('#fx-name').textContent='';$('#fx-sub').innerHTML='';
     fx.className='';void fx.offsetWidth;fx.className='on';fx.onclick=null;if(st<3)sfx.whoosh()}
   if(st>=1&&ps<1){fx.classList.add('s1');if(st===1)sfx.stamp()}
   fx.classList.toggle('hold',!!o.hold&&st<2);
