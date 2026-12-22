@@ -48,11 +48,19 @@ window.LankLoot={
   },
   retry(){state=''},
   get failed(){return state==='fail'},
+  /* on the front page: the best of the whole place for the reader */
+  best(c,g){
+    C=c;if(!DB())return wait();if(anyRole()&&!c.cls)return `<p class="g-lead2">${tr('Välj roll eller klass, så visas det bästa för dig här.','Choose a role or a class to see the best items for you here.')}</p>`;
+    const seen=new Set(),l=g.stops.flatMap(x=>x.loot?known(x.loot[c.mode]).map(e=>[norm(e)[0],x]):[]).filter(([id])=>fits(id)&&rank(id)<2&&!seen.has(id)&&seen.add(id));
+    const p=l.filter(([id])=>rank(id)===0),b=(p.length?p:l).slice(0,5),who=c.cls?cl(c.cls).n:c.roleName;
+    if(!b.length)return `<p class="g-lead2">${tr(`Inget BiS för ${who} på ${mode(g)}. Hela listan kan ändå ha uppgraderingar.`,`Nothing BiS for ${who} on ${mode(g)}. The full list may still hold upgrades.`)}</p>`;
+    return `<p class="g-lead2">${p.length?tr(`BiS i phase 1 för ${who} på ${mode(g)}`,`BiS in phase 1 for ${who} on ${mode(g)}`):tr(`Pre-raid BiS för ${who} på ${mode(g)}`,`Pre-raid BiS for ${who} on ${mode(g)}`)}${(p.length?p:l).length>5?tr(`, 5 av ${(p.length?p:l).length}`,`, 5 of ${(p.length?p:l).length}`):''}.</p>${rows(b.map(([id,x])=>[id,x.lootn||x.n]))}`;
+  },
   /* on a boss page */
   block(c,g,s){
-    if(!s.loot)return'';C=c;const head=`<section class="g-sec"><h2>${tr('Loot för dig','Loot for you')}</h2>`;if(!DB())return head+wait()+'</section>';
+    C=c;if(!DB())return wait();
     const l=known(s.loot[c.mode]),f=l.filter(e=>fits(norm(e)[0])),rest=l.filter(e=>!f.includes(e)),who=c.cls?cl(c.cls).n:c.roleName;
-    return `${head}${f.length?rows(f):`<p class="g-mut">${tr(`Inget här passar ${who||'dig'} på ${mode(g)}.`,`Nothing here suits ${who||'you'} on ${mode(g)}.`)}</p>`}${rest.length?`<details class="g-more"><summary>${tr(`Visa ${rest.length} till från den här bossen`,`Show ${rest.length} more from this boss`)}</summary>${rows(rest)}</details>`:''}</section>`;
+    return `${f.length?rows(f):`<p class="g-mut">${tr(`Inget här passar ${who||'dig'} på ${mode(g)}.`,`Nothing here suits ${who||'you'} on ${mode(g)}.`)}</p>`}${rest.length?`<details class="g-more"><summary>${tr(`Visa ${rest.length} till som passar andra`,`Show ${rest.length} more that suit others`)}</summary>${rows(rest)}</details>`:''}`;
   },
   /* the loot page: every boss */
   page(c,g,s){

@@ -26,6 +26,15 @@ Flaggorna i sidhuvudet byter språk. Valet sparas på enheten, svenska är stand
 
 En guide är en fil, `guides/<slug>.js`, och bilder i `guides/img/`. Utgå från `guides/utgarde-keep.js`, formatet beskrivs överst i `guides/guides.js`. Sätt sedan `ready:1`, `hero` och `t` på guidens rad i `guides/catalog.js`, där också alla phases står. Öka `?v=` på guides-filerna i `index.html` när något i `guides/` ändras, så att ingen får en gammal version.
 
+Alla guider följer samma standard, oavsett om det är en dungeon eller raid, 10 eller 25 spelare. Varje sida har fyra delar i samma ordning, och sidan bygger dem själv av fälten i guidens fil:
+
+1. **Introduction**: vad striden går ut på, typ, svårighet 1 till 5, tidsgräns, vad ni ska ha med (`sum`, `about`) och vägen dit (`route`).
+2. **Quick Strats**: högst tre korta punkter per roll (`role`), klasstips (`tips`) och en kort version för chatten (`copy`).
+3. **Mechanics & Strategy**: ordning, skiss, förmågor per fas, fiender, vanliga misstag och achievement (`order`, `arena`, `phases`, `mobs`, `wipes`, `ach`).
+4. **Loot**: `loot`, eller `noloot` med en mening om var looten finns i stället.
+
+En boss är en sida. Är faserna helt olika strider delas bossen upp med `parts`, se Malygos i `guides/the-eye-of-eternity.js`. Rubrikerna är på engelska i båda språken.
+
 För en raid: `raid:true` och `modes` för 10 och 25 spelare, `guides/the-obsidian-sanctum.js` är mönstret. Har den flera flyglar delar `wings` upp listan, se `guides/naxxramas.js`.
 
 Loot skrivs bara som item-id, `loot:{n:[...],h:[...]}`. Namn, värden, vem ett item passar och BiS ligger i `guides/items.js`, som skrivs av ett skript och aldrig ändras för hand:

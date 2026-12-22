@@ -39,19 +39,20 @@ stops:[
   ['MR',L('Rogue eller Hunter: bestämt vem som tar enrage från eldelementalerna.','Rogue or Hunter: decided who removes enrage from the fire elementals.')]
  ],
  more:[
-  {h:L('Så kommer ni dit','Getting there'),t:[L('Flyg till Wyrmrest Temple mitt i Dragonblight. Ingången är en spricka i marken under templet. Samma håla leder till fler raider, välj portalen till Obsidian Sanctum.','Fly to Wyrmrest Temple in the middle of Dragonblight. The entrance is a crack in the ground below the temple. The same cavern leads to other raids, so pick the portal to the Obsidian Sanctum.')]},
+  {intro:1,h:L('Så kommer ni dit','Getting there'),t:[L('Flyg till Wyrmrest Temple mitt i Dragonblight. Ingången är en spricka i marken under templet. Samma håla leder till fler raider, välj portalen till Obsidian Sanctum.','Fly to Wyrmrest Temple in the middle of Dragonblight. The entrance is a crack in the ground below the temple. The same cavern leads to other raids, so pick the portal to the Obsidian Sanctum.')]},
   {h:L('Så många drakar lever','How many drakes are alive'),list:[
    [L('Ingen','None'),L('Döda alla tre först. En lugn strid och en bra första raid. Tier 7-handskar och ett item till.','Kill all three first. A calm fight and a good first raid. Tier 7 gloves and one more item.')],
    [L('En','One'),L('Ett extra item. Tenebron är lättast att lämna kvar, för hennes portal går att strunta i.','One extra item. Tenebron is the easiest to leave up, because you can ignore her portal.')],
    [L('Två','Two'),L('Ytterligare ett item, med högre item level.','Another item, with a higher item level.')],
    [L('Tre','Three'),L('Dessutom {Reins of the Black Drake|Reins of the Twilight Drake}. En av phasens svåraste strider.','Also {Reins of the Black Drake|Reins of the Twilight Drake}. One of the hardest fights of the phase.')]
   ]},
-  {h:L('Quest','Quest'),list:[['Sartharion Must Die!',L('Veckoquest från Archmage Lan\'dalock i Dalaran, när den är den som gäller den veckan.','Weekly quest from Archmage Lan\'dalock in Dalaran, in the weeks when this is the one on offer.')]]}
+  {intro:1,h:L('Quest','Quest'),list:[['Sartharion Must Die!',L('Veckoquest från Archmage Lan\'dalock i Dalaran, när den är den som gäller den veckan.','Weekly quest from Archmage Lan\'dalock in Dalaran, in the weeks when this is the one on offer.')]]}
  ]},
 
 /* ------------------------------------------------------------------ 1 trash */
 {id:'vakterna',n:L('Vakterna runt lavan','The guards around the lava'),short:L('Vakterna','The guards'),sub:'Trash',map:0,pin:[470,300],
  sum:L('Några få grupper vid varje drake. Allt trash måste bort före Sartharion, även om drakarna ska leva.','A few packs at each drake. All trash must die before Sartharion, even if the drakes stay alive.'),
+ noloot:L('Vi har inga särskilda drops att lista här. Looten kommer från Sartharion.','We have no special drops to list here. The loot comes from Sartharion.'),
  route:[L('Ni kommer in från öster. Sartharion ligger på plattan rakt fram.','You enter from the east. Sartharion lies on the platform straight ahead.'),L('**Shadron** är till höger, **Vesperon** till vänster och **Tenebron** på andra sidan, bakom Sartharion.','**Shadron** is on the right, **Vesperon** on the left and **Tenebron** on the far side, behind Sartharion.'),L('Ska en drake leva: gå längs väggen bakom den. Då går det att ta hans vakter utan att han vaknar.','If a drake is to stay alive, walk along the wall behind it. That way you can take its guards without waking it.'),L('Allt trash sitter ihop med Sartharion. Lämnar ni en grupp kvar kommer den när ni drar honom.','All trash is linked to Sartharion. A pack you leave behind joins when you pull him.')],
  role:{
   T:[L('Dra gruppen till dig, bort från draken intill.','Pull the pack to you, away from the drake next to it.'),L('Guardians **Shockwave** är en kon framåt som stunnar i 2 sekunder. Vänd dem bort från gruppen.','The Guardians\' **Shockwave** is a cone forward that stuns for 2 seconds. Turn them away from the group.'),L('Generals **Mortal Strike** halverar din healing i 5 sekunder.','The General\'s **Mortal Strike** halves healing on you for 5 seconds.')],
@@ -69,6 +70,8 @@ stops:[
 /* ------------------------------------------------------------------ 2 the drakes on their own */
 {id:'drakarna',n:L('Tenebron, Shadron och Vesperon','Tenebron, Shadron and Vesperon'),short:L('Drakarna','The drakes'),sub:L('De tre drakarna, en i taget','The three drakes, one at a time'),boss:1,map:0,pin:[390,191],img:'os-tenebron.webp',img2:'os-shadron.webp',
  sum:L('Tre enkla strider med varsin portal. Lär er portalerna här, de kommer tillbaka om ni lämnar en drake vid liv.','Three simple fights with one portal each. Learn the portals here, they come back if you leave a drake alive.'),
+ about:{t:L('Tre korta strider','Three short fights'),d:2,b:L('En healer och en tank som går in i portalen','A healer and a tank who enter the portal')},
+ noloot:L('Drakarna släpper ingen egen loot om ni dödar dem först. Allt kommer från Sartharion.','The drakes drop no loot of their own if you kill them first. Everything comes from Sartharion.'),
  role:{
   T:[L('Vänd draken bort från gruppen. **Shadow Breath** går framåt.','Turn the drake away from the group. **Shadow Breath** goes forward.'),L('Stå kvar hos draken när de andra går in i portalen.','Stay with the drake when the others enter the portal.'),L('Andra tanken: gå med in i portalen hos Shadron, och plocka whelps hos Tenebron.','Second tank: go into the portal at Shadron, and pick up whelps at Tenebron.')],
   H:[L('En av er stannar hos tanken, en följer med in i portalen.','One of you stays with the tank, one goes into the portal.'),L('I portalen tickar shadow-skada på alla. Den slutar när ni är ute.','Shadow damage ticks on everyone inside the portal. It stops when you are out.'),L('Gå ur **Shadow Fissure**. Den smäller efter 5 sekunder.','Step out of **Shadow Fissure**. It blows up after 5 seconds.')],
@@ -95,6 +98,7 @@ stops:[
 /* ------------------------------------------------------------------ 3 sartharion */
 {id:'sartharion',n:'Sartharion',short:'Sartharion',sub:L('Bossen, utan drakar','The boss, without drakes'),boss:2,map:0,pin:[376,288],img:'os-sartharion.webp',
  sum:L('Han är snäll. Det är golvet som dödar er. Var 30:e sekund går en våg av lava över plattan och ni måste stå i luckan.','He is kind. The floor is what kills you. Every 30 seconds a wave of lava crosses the platform and you must stand in the gap.'),
+ about:{t:L('Rörelse','Movement'),d:2,b:L('Kameran helt utzoomad','The camera zoomed all the way out')},
  route:[L('Dra honom så att han står på tvären, med nosen åt höger sett från ingången. Tanken står vid den högra kanten.','Pull him so that he stands sideways, with his nose to the right as seen from the entrance. The tank stands by the right edge.'),L('Alla andra står på ingångens sida om honom.','Everyone else stands on the entrance side of him.'),L('Lämna aldrig plattan. Den som står utanför får **Pyrobuffet** och dör fort.','Never leave the platform. Anyone outside gets **Pyrobuffet** and dies quickly.')],
  role:{
   T:[L('Håll honom på tvären hela striden. Då träffar varken eld eller svans någon annan.','Keep him sideways for the whole fight. Then neither fire nor tail hits anyone else.'),L('**Våg från höger: stå kvar.** Våg från vänster: ta några steg åt sidan och tillbaka.','**Wave from the right: stay.** Wave from the left: take a few steps aside and back.'),L('Offtank: samla eldelementalerna och håll dem **i luckan**. Träffas de av en våg gör de fem gånger så mycket skada.','Off tank: gather the fire elementals and keep them **in the gap**. If a wave hits them they do five times as much damage.')],
@@ -146,6 +150,7 @@ stops:[
 /* ------------------------------------------------------------------ 4 with drakes up */
 {id:'med-drakar',n:L('Sartharion med drakar','Sartharion with drakes'),short:L('Med drakar','With drakes'),sub:L('Hard mode','Hard mode'),map:0,pin:[400,383],img:'os-sartharion.webp',img2:'os-vesperon.webp',
  sum:L('Drakarna landar mitt i striden, en i taget. Allt handlar om att döda en innan nästa kommer.','The drakes land during the fight, one at a time. It is all about killing one before the next arrives.'),
+ about:{t:L('Rörelse, adds och tung tankskada','Movement, adds and heavy tank damage'),d:5,b:L('Två tanks, och en turordning för healers cooldowns','Two tanks, and an order for the healers\' cooldowns')},
  order:[L('30 sekunder: **Tenebron**','30 seconds: **Tenebron**'),L('75 sekunder: **Shadron**','75 seconds: **Shadron**'),L('120 sekunder: **Vesperon**','120 seconds: **Vesperon**'),L('Sist **Sartharion**','Last **Sartharion**')],
  orderWhy:L('Tiderna gäller från det att ni drar Sartharion. En drake som är död sedan tidigare kommer förstås inte. Börja med Tenebron ensam vid liv, sedan två, sedan tre.','The times count from when you pull Sartharion. A drake that is already dead does not come, of course. Start with only Tenebron alive, then two, then three.'),
  role:{
