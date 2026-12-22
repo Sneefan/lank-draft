@@ -12,7 +12,9 @@ import glob, html, json, os, re, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ZONES = {206, 3456, 4493, 4500,  # Utgarde Keep, Naxxramas, The Obsidian Sanctum, The Eye of Eternity
-         4265, 4277, 4494, 4196}  # The Nexus, Azjol-Nerub, Ahn'kahet, Drak'Tharon Keep
+         4265, 4277, 4494, 4196,  # The Nexus, Azjol-Nerub, Ahn'kahet, Drak'Tharon Keep
+         4415, 4416, 4264, 4272,  # The Violet Hold, Gundrak, Halls of Stone, Halls of Lightning
+         4228, 4100, 1196}  # The Oculus, The Culling of Stratholme, Utgarde Pinnacle
 CLASS = {'Death Knight': 'deathknight', 'Druid': 'druid', 'Hunter': 'hunter', 'Mage': 'mage', 'Paladin': 'paladin',
          'Priest': 'priest', 'Rogue': 'rogue', 'Shaman': 'shaman', 'Warlock': 'warlock', 'Warrior': 'warrior'}
 # list in WowSims -> class, the specs it is for (index in CLASSES in index.html), role
