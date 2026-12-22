@@ -8,7 +8,9 @@
 .g-card>span,.g-card>svg{position:relative;z-index:1}
 .g-card b{display:block;font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.1;letter-spacing:-.02em}.g-card small{display:block;margin-top:8px;color:var(--soft);font-size:16px}
 .gp :is(.g-card,.g-big) svg{flex:none;width:22px;height:22px;margin-left:auto;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.g-cat+.g-cat{margin-top:56px}.g-cat>h2{margin-bottom:16px}.g-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:20px}
+.g-kinds{display:inline-flex;gap:4px;margin-top:20px;padding:4px;border:1px solid var(--line);border-radius:12px}
+.g-kinds a{display:grid;place-items:center;min-height:44px;padding:0 20px;border-radius:9px;color:var(--mute);font-size:16px;font-weight:500}.g-kinds a:hover{color:var(--ink)}.g-kinds [aria-current]{background:rgba(143,216,255,.14);color:var(--ink);font-weight:600}
+.g-head h1{outline:none}.g-cat+.g-cat{margin-top:56px}.g-cat>h2{margin-bottom:16px}.g-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-bottom:20px}
 .g-all2{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
 .g-all2 a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-top:1px solid var(--line);color:var(--ink);font-size:17px;font-weight:500}.g-all2 a:hover{color:var(--ice)}
 .g-all2 small{flex:none;color:var(--mute);font-size:14px;font-weight:400}
@@ -183,6 +185,7 @@
  .gp{padding-top:12px}.g-over{grid-template-columns:minmax(0,1fr);gap:20px}.g-pick>div{grid-template-columns:repeat(2,minmax(0,1fr))}.g-facts{grid-template-columns:repeat(2,auto)}
 }
 @media(max-width:720px){
+ .g-kinds{display:flex}.g-kinds a{flex:1;padding:0 8px}
  .g-chips{margin:0 -20px}.g-chips .g-route{padding:0 20px 8px}
  .g-bar{flex-wrap:nowrap;gap:8px;margin:0 -20px;padding:8px 20px}
  .g-roles{flex:1}.g-roles button{flex:1;padding:0 2px}.g-roles button:not(:last-child) span:last-child:not(.pip){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
