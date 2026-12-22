@@ -3,233 +3,364 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LANK – Pick of the Lich</title>
-<meta name="description" content="A hype-styled raid draft night for a ten-player World of Warcraft guild named LANK, set in a frozen Northrend theme. Enter ten names, watch the pick order revealed one by one, then draft classes and afterwards specs in reverse order with broadcast-style pick announcements, synth sound effects and particle bursts. Ends with a raid roster sorted into tank, healer and damage slots. Resembles a sports league draft show.">
+<title>LANK</title>
+<meta name="description" content="LANK är en World of Warcraft-guild på väg till Northrend. Här finns raiden, raid-draften och dungeon-grupperna.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Oswald:wght@400;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 @property --k{syntax:"<color>";inherits:true;initial-value:#7d8a9b}
-:root{color-scheme:dark;--bg:#040912;--ink:#eaf6ff;--mute:#8ea9c6;--ice:#8fdcff;--ice2:#d8f5ff;--deep:#1a5fa8;--line:rgba(143,220,255,.16);--panel:rgba(7,18,35,.8);--red:#ff4d5e;--c:#8fdcff}
+:root{color-scheme:dark;--bg:#070C16;--sf:#0F1726;--line:#22304A;--ink:#EAF2FB;--soft:#C6D5E6;--mute:#9DB0C8;--ice:#8FD8FF;--on-ice:#06121F;--ok:#7BE0A8;--warn:#FFD166;--red:#FF7B88;--c:#8FD8FF;--nav:0px}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-3;background:
- radial-gradient(60% 50% at 12% -5%,rgba(50,130,220,.38),transparent 70%),
- radial-gradient(45% 40% at 90% 5%,rgba(90,230,255,.16),transparent 70%),
- radial-gradient(90% 60% at 50% 115%,rgba(25,70,150,.5),transparent 70%),
- linear-gradient(#06101f,#02050b)}
-.aur{position:fixed;inset:-20% -10% auto;height:70vh;z-index:-2;pointer-events:none;filter:blur(60px);opacity:.5;
- background:conic-gradient(from 200deg at 50% 60%,transparent,rgba(80,255,220,.25),rgba(80,160,255,.3),transparent 40%);animation:aur 18s ease-in-out infinite alternate}
-@keyframes aur{from{transform:translateX(-8%) skewX(-8deg)}to{transform:translateX(8%) skewX(8deg)}}
-#bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:not-allowed}
+a{color:var(--ice);text-decoration:none}a:hover{color:#C9ECFF}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:17px;font-weight:600;letter-spacing:0}h3{font-size:16px;font-weight:600;letter-spacing:0}
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none}
+body.on-start #bg{display:block}
 #fxc{position:fixed;inset:0;z-index:70;pointer-events:none}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 
-/* header */
-.top{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(3,9,18,.7);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;flex-wrap:wrap}
-.brand{display:flex;align-items:baseline;gap:10px}
-.lk{font:900 26px/1 Cinzel,'Trajan Pro',Georgia,serif;letter-spacing:.08em;background:linear-gradient(180deg,#fff,#9fdcff 55%,#3c8ad8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.bt{font:500 14px Oswald,Impact,'Arial Narrow',sans-serif;color:var(--mute);letter-spacing:.06em}
-.phase{margin-left:auto;font:500 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.08em;color:var(--ice);padding:6px 12px;border:1px solid var(--line);border-radius:99px;text-transform:uppercase}
-.tools{display:flex;gap:8px}
-.tb{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);font:500 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.05em}
-.tb:hover{border-color:var(--ice);background:rgba(143,220,255,.08)}
-.tb[hidden]{display:none}
-main{max-width:1320px;margin:0 auto;padding:20px 20px 110px}
+/* header: the logo, the functions and one button with who you are */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px 28px;padding:12px 32px;border-bottom:1px solid var(--line);background:var(--bg)}
+body.on-start .top{border-color:transparent;background:rgba(7,12,22,.86)}
+body.viewer .top{z-index:62}
+.lk{font:700 22px/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:var(--ink)}
+.top .lk{display:inline-flex;align-items:center;min-height:44px}
+.tabs{display:flex;gap:4px}
+.tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute);font-size:15px;font-weight:500;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ice)}
+.bdg{padding:2px 8px;border-radius:99px;background:#1B3A4F;color:#C9ECFF;font-size:13px;font-weight:600;line-height:1.4}
+.bdg.turn{background:var(--ice);color:var(--on-ice)}
+.pop{position:relative}
+.who{margin-left:auto}
+.who>button{display:flex;align-items:center;gap:10px;min-height:44px;max-width:min(300px,60vw);padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px;font-weight:500;white-space:nowrap}
+.who>button:hover{border-color:var(--ice)}
+.who>button b{overflow:hidden;text-overflow:ellipsis;font-weight:500}.who>button span{color:var(--mute)}
+.menu{position:absolute;z-index:5;right:0;top:52px;width:256px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--sf);box-shadow:0 18px 40px -12px #000}
+.tabs .menu{right:auto;left:0}
+.menu button,.menu a{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:15px;text-align:left}
+.menu button:hover,.menu a:hover{background:var(--line)}
+#bn{display:none}
+
+main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 #app.shake main{animation:shake .5s}
 @keyframes shake{0%,100%{transform:none}15%{transform:translate(-10px,5px)}30%{transform:translate(9px,-6px)}45%{transform:translate(-7px,-4px)}60%{transform:translate(6px,4px)}80%{transform:translate(-3px,2px)}}
-.screen{display:none}.screen.on{display:block;animation:rise .5s both}
+.screen{display:none}.screen.on{display:block;animation:fade .3s both}
+@keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:inset 0 1px 0 rgba(200,240,255,.08),0 20px 50px -30px #000}
-h2,h3{font:700 20px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em;margin:0 0 12px;text-transform:uppercase}
-h3{font-size:16px;color:var(--ice)}
-.hint2{color:var(--mute);font-size:14px;margin:6px 0 0}
-.big{min-height:56px;padding:0 30px;border:0;border-radius:12px;font:700 20px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#02101e;background:linear-gradient(180deg,#e6f8ff,#8fdcff 50%,#4aa6e8);box-shadow:0 0 0 1px rgba(255,255,255,.4) inset,0 10px 40px -8px rgba(110,200,255,.8);position:relative;overflow:hidden;transition:transform .15s,filter .15s}
-.big::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:sweep 2.8s infinite}
-.big:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.big:disabled{filter:grayscale(1) brightness(.5);cursor:not-allowed;transform:none}
-.big:disabled::after{display:none}
-@keyframes sweep{from{left:-50%}to{left:150%}}
-.ghostbtn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font:500 15px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em}
-.ghostbtn:hover{color:var(--ink);border-color:var(--ice)}
+@keyframes blink{50%{opacity:.25}}
+@keyframes slam{0%{transform:scale(2.3);opacity:0;filter:blur(8px)}60%{transform:scale(.95);opacity:1;filter:blur(0)}100%{transform:scale(1);opacity:1}}
+@keyframes ring{from{transform:translate(-50%,-50%) scale(.2);opacity:1}to{transform:translate(-50%,-50%) scale(3.2);opacity:0}}
 
-/* emblems */
-.emb{--s:64px;width:var(--s);height:var(--s);flex:none;position:relative;display:inline-grid;place-items:center;border-radius:calc(var(--s)*.16);overflow:hidden;color:color-mix(in srgb,var(--c) 82%,#fff);
- background:linear-gradient(155deg,color-mix(in srgb,var(--c) 26%,#0c1828),#060b15 70%);border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 calc(var(--s)*.4) calc(var(--s)*-.18) var(--c)}
-.emb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.crest{--s:64px;width:var(--s);height:var(--s);flex:none;display:inline-grid;place-items:center;position:relative}
-.crest img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 calc(var(--s)*.08) color-mix(in srgb,var(--c) 75%,transparent)) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+/* buttons */
+.big{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;border-radius:12px;background:var(--ice);color:var(--on-ice);font-size:17px;font-weight:600;text-align:center;transition:background .15s}
+.big:hover{background:#BDE8FF;color:var(--on-ice)}
+.big:disabled{background:#1B2940;color:var(--mute)}
+.ghostbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:15px;font-weight:500;transition:border-color .15s}
+.ghostbtn:hover{border-color:var(--ice);color:var(--ink)}
+.ghostbtn:disabled{color:var(--mute);opacity:.6;border-color:var(--line)}
+.ghostbtn.dim{color:var(--mute)}
+.ghostbtn[aria-pressed=true]{border-color:var(--ice);background:rgba(143,216,255,.12)}
+.big+.ghostbtn,.tall{min-height:52px}
+.hint2{margin:0;color:var(--mute);font-size:15px;line-height:1.55}
+
+/* class and spec art */
+.emb{--s:64px;position:relative;flex:none;display:inline-block;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.2);overflow:hidden;background:var(--sf)}
+.emb img{display:block;width:100%;height:100%;object-fit:cover}
+.crest{--s:64px;flex:none;display:inline-block;width:var(--s);height:var(--s)}
+.crest img{display:block;width:100%;height:100%;object-fit:contain}
 .combo{position:relative;display:inline-block}
 .combo .badge{position:absolute;right:-8%;bottom:-4%}
-.combo .badge .emb{box-shadow:0 0 0 3px #050b16,0 6px 18px rgba(0,0,0,.7),0 0 20px -4px var(--c)}
-.emb svg{width:64%;height:64%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
-.emb svg .s,.pip svg .s{fill:currentColor;fill-opacity:.2}.emb svg .f,.pip svg .f{fill:currentColor;stroke:none}
-.emb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.emb.q{--c:#456;color:#6b819a;font:700 18px Oswald,Impact,'Arial Narrow',sans-serif}
-.pip{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:var(--c)}
-.pip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.combo .badge .emb{box-shadow:0 0 0 3px #04070E}
+.pip{display:inline-grid;place-items:center;width:26px;height:26px;color:var(--c)}
+.pip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pip svg .s{fill:currentColor;fill-opacity:.2}.pip svg .f{fill:currentColor;stroke:none}
+.nick{color:var(--warn);font-weight:500;white-space:nowrap}
 
-/* setup */
-.hero{text-align:center;padding:26px 0 30px;position:relative}
-.lank{font:900 clamp(84px,17vw,200px)/.9 Cinzel,'Trajan Pro',Georgia,serif;letter-spacing:.06em;margin:0;
- background:linear-gradient(105deg,#7cc8ff 0%,#fff 18%,#9ddcff 30%,#2b6fb8 55%,#d8f5ff 75%,#62b4f5 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
- filter:drop-shadow(0 0 28px rgba(110,200,255,.55)) drop-shadow(0 6px 0 rgba(0,20,50,.8));animation:shine 7s linear infinite}
-@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
-.hero .sub{font:500 clamp(16px,2.6vw,26px) Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--ice2);margin:10px 0 0}
-.hero .sub2{color:var(--mute);margin:8px 0 0}
-.setup{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
-.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nm{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25);overflow:hidden}
-.nm>span:first-child{width:44px;text-align:center;font:700 18px Oswald,Impact,'Arial Narrow',sans-serif;color:var(--ice);align-self:stretch;display:grid;place-items:center;background:rgba(143,220,255,.07)}
-.nm input{flex:1;min-height:50px;border:0;background:transparent;color:var(--ink);font:600 17px Inter;padding:0 14px}
-.nm input:focus{outline:none}.nm:focus-within{border-color:var(--ice);box-shadow:0 0 20px -6px var(--ice)}
-.comp{display:grid;gap:8px}
-.cr{display:grid;grid-template-columns:30px minmax(0,1fr) 44px 34px 44px;gap:8px;align-items:center}
-.cr b{font:500 16px Inter}
-.cr .v{text-align:center;font:700 22px Oswald,Impact,'Arial Narrow',sans-serif}
-.cr button{height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);font:700 20px Oswald,Impact,'Arial Narrow',sans-serif}
-.cr button:hover{border-color:var(--ice)}
-.tot{display:flex;justify-content:space-between;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);font:500 16px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.05em}
-.tot .bad{color:var(--red)}.tot .good{color:#7dffb0}
-.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-.sets label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.sets select{min-height:46px;border-radius:10px;border:1px solid var(--line);background:#081628;color:var(--ink);font:500 16px Inter;padding:0 10px}
-.rules{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px;color:#c3d6ea}
-.rules li{padding-left:22px;position:relative}.rules li::before{content:"";position:absolute;left:4px;top:.55em;width:8px;height:8px;transform:rotate(45deg);background:var(--ice);box-shadow:0 0 8px var(--ice)}
-.go{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:26px}
-.go p{margin:0;color:var(--red);min-height:1.5em;font-weight:500;text-align:center}
+/* start: the guild's home page */
+.home{display:flex;flex-direction:column;gap:64px;max-width:1136px;margin:0 auto;padding:56px 0 24px}
+.hm{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+.hm h1{padding-left:.06em;font:700 clamp(84px,16vw,208px)/.95 Cinzel,Georgia,serif;letter-spacing:.06em}
+.hm>p{margin:0;color:var(--soft);font-size:21px;line-height:1.45}
+.nowb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px;margin-top:16px;padding:12px 12px 12px 24px;border:1px solid var(--line);border-radius:16px;background:var(--sf);font-size:17px;text-wrap:balance}
+.nowb .big{min-height:48px;padding:0 24px;border-radius:10px;font-size:16px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:44px;margin-bottom:12px}
+.hd>:last-child:not(h2){margin-left:auto}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ice);font-size:15px;font-weight:500}.lnk:hover{color:#C9ECFF}
+.team{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:24px 12px;margin:0;padding:0;list-style:none}
+.team li{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:15px;font-weight:600;line-height:1.25;text-align:center;color:var(--c);overflow-wrap:anywhere}
+.team .emb{--s:72px!important}
+.two{display:flex;flex-wrap:wrap;gap:40px 72px}
+.two>section{flex:1 1 320px}.two>nav{flex:1 1 420px}
+.news{margin:0;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:17px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.news-t{margin:12px 0 0;color:var(--mute);font-size:14px}
+.empty{margin:0;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:17px}
+.fr{display:flex;align-items:center;gap:16px;min-height:72px;border-top:1px solid var(--line);color:var(--ink);transition:background .15s}
+.fr:hover{background:var(--sf);color:var(--ink)}
+.fr b{font-size:19px;font-weight:600}.fr span{margin-left:auto;color:var(--mute);font-size:15px;text-align:right}
+.fr svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fr .turn{color:var(--ice);font-weight:600}
 
-/* lottery */
-.lot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
-.stage{position:relative;overflow:hidden;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:30px 20px}
-.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(100,190,255,.18),transparent 60%);pointer-events:none}
-.ghost{position:absolute;top:50%;left:50%;transform:translate(-50%,-56%);font:700 clamp(200px,30vw,380px)/1 Oswald,Impact,'Arial Narrow',sans-serif;color:rgba(143,220,255,.05);pointer-events:none;white-space:nowrap}
-.st-lbl{font:700 clamp(20px,3vw,30px) Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.2em;color:var(--ice);text-transform:uppercase;position:relative}
+/* the six steps of the draft, with the moderator's tools on the same row */
+#steps{display:none}body.on-raid #steps{display:flex}
+#steps{flex-wrap:wrap;align-items:center;gap:12px 24px;min-height:76px;padding:16px 0}
+#steps ol{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0;padding:0;list-style:none;font-size:15px}
+#steps li{display:flex;align-items:center;gap:8px;color:var(--mute)}
+#steps li i{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;font-size:13px;font-weight:600;font-style:normal}
+#steps li.done i{color:var(--ink)}
+#steps li[aria-current]{color:var(--ink);font-weight:600}#steps li[aria-current] i{border-color:var(--ice);background:var(--ice);color:var(--on-ice)}
+#steps p{display:none;margin:0;font-weight:600}#steps p span{color:var(--mute);font-weight:400}
+#steps div{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.howto{display:grid;gap:12px;margin:0;padding:0;list-style:none}.howto b{color:var(--ink)}
+
+/* step 1 */
+.cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px 64px;padding:8px 0 32px}
+.cols>section{flex:999 1 520px;display:grid;gap:20px}
+.cols>aside{flex:1 1 260px;max-width:320px}
+.pg{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}.pg .hint2{margin-left:auto}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:40px;border-bottom:1px solid var(--line)}
+.nm{display:flex;align-items:center;gap:10px;min-height:60px;border-top:1px solid var(--line)}
+.nm>i{flex:none;width:22px;color:var(--mute);font-size:15px;font-style:normal;font-variant-numeric:tabular-nums}
+.nm input{flex:1;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:transparent;font-size:17px;font-weight:600}
+.nm input::placeholder{color:#7C90AA;font-weight:400}
+.nm input:not([readonly]):hover{background:var(--sf)}
+.pico{display:inline-flex;align-items:center;gap:8px;flex:none;color:var(--mute);font-size:14px}
+.pico .on{color:var(--ok)}
+.pico svg{width:18px;height:18px;fill:none;stroke:var(--warn);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.lockb{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--mute)}
+.lockb:hover{background:var(--sf);color:var(--ink)}
+.lockb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lockb svg .s{fill:none}
+.rs{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}.rs p{flex:1 1 320px;margin:0;color:var(--soft);font-size:15px;line-height:1.55}
+#net{display:grid;gap:14px;justify-items:start}
+.qr{display:block;width:100%;max-width:216px;height:auto;border-radius:12px}
+.cnt{margin:0;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}.cnt span{color:var(--mute);font-size:15px;font-weight:400}
+.go{position:sticky;bottom:var(--nav);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:0 -32px;padding:16px 32px;border-top:1px solid var(--line);background:var(--sf)}
+.go p{flex:1 1 260px;margin:0;color:var(--soft)}.go p.bad{color:var(--warn)}
+
+/* step 2 */
+.lot{display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px 56px}
+.stage{position:relative;flex:999 1 560px;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 0;text-align:center}
+.st-no{min-height:1em;color:var(--ice);font-size:clamp(64px,8vw,104px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.st-lbl{position:relative;color:var(--soft);font-size:20px;font-weight:500}
 .st-lbl.slam{animation:slam .55s both}
-.st-nm{font:900 clamp(40px,7.5vw,96px)/1.05 Cinzel,'Trajan Pro',Georgia,serif;position:relative;transition:filter .2s,opacity .2s;overflow-wrap:anywhere}
+.st-nm{position:relative;font-size:clamp(40px,7vw,96px);font-weight:700;line-height:1.05;letter-spacing:-.02em;transition:filter .2s,opacity .2s;overflow-wrap:anywhere}
 .stage.rolling .st-nm{color:var(--ice);filter:blur(1.5px);opacity:.85}
-.stage.hit .st-nm{animation:slam .6s both;color:#fff;text-shadow:0 0 30px var(--ice),0 0 80px #3aa0ff}
-.st-sub{color:var(--mute);font:500 18px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em;position:relative;min-height:1.5em}
+.stage.hit .st-nm{animation:slam .6s both;text-shadow:0 0 30px var(--ice),0 0 80px #3aa0ff}
+.st-sub{position:relative;min-height:1.5em;color:var(--mute);font-size:17px}
+.nickrev{display:inline-block;margin-bottom:6px;color:var(--warn);font-size:clamp(30px,5vw,60px);font-weight:700;line-height:1.1;text-shadow:0 0 30px #ffb020;animation:slam .6s both}
 .ring{position:absolute;top:45%;left:50%;width:280px;height:280px;border-radius:50%;border:3px solid var(--ice);opacity:0;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 40px var(--ice),inset 0 0 40px var(--ice)}
 .stage.hit .ring{animation:ring .9s ease-out}
-@keyframes ring{from{transform:translate(-50%,-50%) scale(.2);opacity:1}to{transform:translate(-50%,-50%) scale(3.2);opacity:0}}
-@keyframes slam{0%{transform:scale(2.3);opacity:0;filter:blur(8px)}60%{transform:scale(.95);opacity:1;filter:blur(0)}100%{transform:scale(1);opacity:1}}
-.st-act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px;position:relative}
-.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px;position:relative}
-.chip{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(143,220,255,.06);font:500 14px Inter;transition:all .5s}
-.chip.gone{opacity:.18;text-decoration:line-through;transform:scale(.9)}
-.order ol,.board{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.order li{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;min-height:46px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid transparent;overflow:hidden}
-.order li b{font:700 22px Oswald,Impact,'Arial Narrow',sans-serif;color:var(--mute);text-align:center}
-.order li span{font:700 18px Cinzel,'Trajan Pro',Georgia,serif;color:#5b7088;letter-spacing:.05em;padding-right:10px;overflow-wrap:anywhere}
-.order li.in{border-color:var(--line);background:linear-gradient(90deg,rgba(143,220,255,.16),rgba(0,0,0,.2))}
-.order li.in b{color:var(--ice)}.order li.in span{color:var(--ink)}
-.order li.new{animation:flip .7s cubic-bezier(.2,1.3,.4,1) both}
-@keyframes flip{from{transform:perspective(600px) rotateX(90deg);background:rgba(143,220,255,.6)}to{transform:none}}
+.st-act{position:relative;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.pool{position:relative;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;max-width:640px;margin-top:22px;color:var(--soft);font-size:16px}
+.chip{transition:opacity .5s}.chip.gone{opacity:.35;text-decoration:line-through}
+.side{flex:1 1 300px;max-width:340px}
+.side h2{margin-bottom:10px}.side .hint2{margin:14px 10px 0;font-size:14px}
+.ol{margin:0;padding:0;list-style:none}
+.ol li{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px;border-radius:8px;color:var(--mute)}
+.ol li>b{flex:none;width:20px;color:var(--mute);font-size:14px;font-weight:400;font-variant-numeric:tabular-nums}
+.ol li>b svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ol .bn{flex:1 0 auto;max-width:65%;display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;font-weight:500;overflow-wrap:anywhere}
+.ol small{margin-left:auto;font-size:15px;text-align:right;color:var(--c)}
+.ol .in,.ol .done,.ol .now{color:var(--ink)}
+.ol li.now{background:var(--sf)}.ol .now .bn{font-weight:700}
+.ol li.new{animation:flip .7s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes flip{from{transform:perspective(600px) rotateX(90deg);background:rgba(143,216,255,.6)}to{transform:none}}
 
-/* draft */
-.draft{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
-.dl{display:grid;gap:18px}
-.dr{display:grid;gap:16px;position:sticky;top:80px}
-.otc{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:18px;padding:20px 24px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);
- background:linear-gradient(100deg,color-mix(in srgb,var(--c) 22%,#061428),#061325 55%,#040c18);box-shadow:0 0 60px -25px var(--c)}
-.otc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c);box-shadow:0 0 20px var(--c)}
-.otc::after{content:"";position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-20deg);animation:osweep 1.4s .2s both}
-@keyframes osweep{from{left:-40%}to{left:130%}}
-.live{display:inline-flex;align-items:center;gap:8px;font:700 15px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ffd0d4}
-.live i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.25}}
-.who{font:900 clamp(34px,5.5vw,62px)/1.05 Cinzel,'Trajan Pro',Georgia,serif;margin:4px 0;animation:slam .6s both;overflow-wrap:anywhere}
-.meta{color:var(--mute);font:500 15px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em}
-.otc-cls{display:grid;justify-items:center;gap:6px;font:700 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
-.clock{position:relative;width:96px;height:96px;display:grid;place-items:center;text-align:center}
-.clock svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.clock circle{fill:none;stroke-width:6}
-.clock .bgc{stroke:rgba(255,255,255,.08)}
-.clock .fg{stroke:var(--ice);stroke-linecap:round;stroke-dasharray:263.9;transition:stroke-dashoffset 1s linear,stroke .3s;filter:drop-shadow(0 0 6px var(--ice))}
-.clock b{font:700 24px/1 Oswald,Impact,'Arial Narrow',sans-serif;position:relative}
-.clock small{display:block;font:500 11px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;margin-top:2px}
-.clock>div{position:relative}
-.clock.warn .fg{stroke:#ffb84d}.clock.warn b{color:#ffb84d;animation:blink .5s infinite}
-.clock.over .fg{stroke:var(--red)}.clock.over b{color:var(--red)}
-.clock.off .fg{stroke:rgba(143,220,255,.25)}
-.h{margin:4px 0 -4px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.cards.specs{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
-.card{--c:#8fdcff;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px 14px;border-radius:16px;border:1px solid var(--line);text-align:center;
- background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),rgba(255,255,255,.01)),var(--panel);transition:transform .18s,border-color .18s,box-shadow .18s;overflow:hidden}
-.card:hover{transform:translateY(-5px);border-color:var(--c);box-shadow:0 14px 34px -14px var(--c)}
-.card.sel{border-color:var(--c);animation:pulse 1.4s infinite;transform:translateY(-5px)}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 2px var(--c),0 0 26px -8px var(--c)}50%{box-shadow:0 0 0 2px var(--c),0 0 60px -4px var(--c)}}
-.card .cn{font:700 17px Cinzel,'Trajan Pro',Georgia,serif;color:var(--c);line-height:1.2}
-.card .roles{display:flex;gap:5px;justify-content:center}
-.card .ct{font-size:14px;color:#b8cbe0;line-height:1.4}
-.card .rl{font:700 13px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:99px;color:var(--rc);border:1px solid color-mix(in srgb,var(--rc) 50%,transparent);background:color-mix(in srgb,var(--rc) 12%,transparent)}
-.card .cnt{position:absolute;top:8px;right:10px;font:500 12px Oswald,Impact,'Arial Narrow',sans-serif;color:var(--mute)}
-.card.off{cursor:not-allowed;filter:grayscale(.85) brightness(.55)}
-.card.off:hover{transform:none;box-shadow:none;border-color:var(--line)}
-.tag{position:absolute;left:0;right:0;top:42%;transform:rotate(-8deg);padding:6px;font:700 13px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;background:rgba(160,20,40,.9);color:#fff;box-shadow:0 4px 18px #000}
-.tag.full{background:rgba(40,60,90,.95)}
-.lock{position:sticky;bottom:64px;z-index:5;display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(4,12,24,.92);backdrop-filter:blur(10px);box-shadow:0 20px 50px -10px #000}
-.lk-txt{flex:1;display:grid}
-.lk-txt b{font:700 22px Cinzel,'Trajan Pro',Georgia,serif}
-.lk-txt small{color:var(--mute);font-size:14px}
-.lk-btn{min-height:56px;padding:0 34px;border:0;border-radius:12px;font:700 22px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#05101c;background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--c,#8fdcff) 85%,#fff) 40%,color-mix(in srgb,var(--c,#8fdcff) 80%,#000));box-shadow:0 0 30px -6px var(--c,#8fdcff);position:relative;overflow:hidden}
-.lk-btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);animation:sweep 1.8s infinite}
-.lk-btn:disabled{background:#1c2a3b;color:#5d728a;box-shadow:none;cursor:not-allowed}.lk-btn:disabled::after{display:none}
-.board li{display:grid;grid-template-columns:24px 40px minmax(0,1fr);align-items:center;gap:10px;padding:6px 8px;border-radius:10px;border:1px solid transparent}
-.board li>b{font:700 16px Oswald,Impact,'Arial Narrow',sans-serif;color:var(--mute);text-align:center}
-.board .bn{display:block;font:700 15px Inter;overflow-wrap:anywhere}
-.board small{display:block;font-size:13px;color:var(--mute)}
-.board li.now{background:rgba(143,220,255,.1);border-color:var(--ice);box-shadow:0 0 22px -10px var(--ice)}
-.board li.now small{color:var(--ice)}
-.board li.done small{color:var(--c)}
-.board li.wait{opacity:.6}
-.need{display:grid;gap:6px}
-.need div{display:flex;align-items:center;gap:10px;font-size:15px}
-.need b{margin-left:auto;font:700 18px Oswald,Impact,'Arial Narrow',sans-serif}
-.slots{display:grid;gap:6px}
-.gl{font:500 12px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:8px 0 2px}
-.slot{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;padding:6px 8px;border-radius:10px;border:1px dashed rgba(143,220,255,.2);min-height:50px}
-.slot.on{border-style:solid;border-color:color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,transparent),transparent)}
-.slot .sl{display:block;font:500 11px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.slot .sn{display:block;font:700 14px Inter;overflow-wrap:anywhere}
-.slot .ss{font-size:12px;color:var(--c)}
-.slot .em0{width:36px;height:36px;border-radius:8px;border:1px dashed rgba(143,220,255,.25)}
+/* steps 3 and 4 */
+.draft{display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px 56px;padding-top:4px}
+.dl{flex:999 1 600px;display:grid;gap:24px}
+.otc{display:flex;align-items:flex-end;gap:16px 24px}
+.otc p{margin:0 0 6px;color:var(--mute)}
+.otc h1{font-size:clamp(36px,4.6vw,60px);line-height:1.05;letter-spacing:-.02em}
+.otc h1 .crest{margin-right:14px;vertical-align:-.12em}
+#otc-net{color:var(--ok)}
+.clock{flex:none;margin-left:auto;text-align:right}
+.clock b{display:block;font-size:56px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.clock small{display:block;margin-top:6px;color:var(--mute);font-size:15px}
+.warnt,.clock.warn b{color:var(--warn)}.clock.warn b{animation:blink 1s infinite}
+.clock.over b{color:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cards.specs{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:152px;padding:14px 8px;border:2px solid transparent;border-radius:14px;background:var(--sf);text-align:center;transition:border-color .15s}
+.card:hover{border-color:var(--line)}
+.card.sel{border-color:var(--c)}
+.card .cn{font-size:16px;font-weight:600;line-height:1.25}
+.card .ct{color:var(--mute);font-size:14px;line-height:1.4}
+.card .rl{color:var(--soft);font-size:14px;font-weight:600;line-height:1.4}
+.specs .card{min-height:196px;padding:18px 14px}
+.card.off{cursor:not-allowed}.card.off:hover{border-color:transparent}
+.card.off .crest,.card.off .emb{opacity:.35}.card.off .cn{color:var(--mute)}
+.lock{position:sticky;bottom:var(--nav);z-index:5;display:flex;align-items:center;gap:14px 20px;padding:14px 0;background:var(--bg)}
+.lock p{flex:1;margin:0;color:var(--soft);font-size:17px}
+.lk-btn{min-width:220px;min-height:56px;font-size:18px}
+.rbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 24px}
+.rt{padding-top:10px;border-top:2px solid var(--line);color:var(--mute);font-size:14px;line-height:1.45}
+.rt b{display:block;color:var(--soft);font-size:15px;font-weight:600}
+.rt i{font-style:normal;color:var(--c)}
+.rt.can{border-color:var(--ice)}.rt.can b{color:var(--ink)}
 
-/* final */
-.fin-hero{text-align:center;padding:10px 0 24px}
-.fin-hero .lank{font-size:clamp(64px,12vw,140px)}
-.fin-hero h2{font:700 clamp(24px,4vw,40px) Cinzel,'Trajan Pro',Georgia,serif;text-transform:none;letter-spacing:.02em;margin:6px 0 4px}
-.fin-act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
-.grp{margin-top:22px}
-.grp>h3{display:flex;align-items:center;gap:10px}
-.fgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 34px}
-.fgrid .grp{margin-top:14px}
-.pcs{display:flex;flex-wrap:wrap;gap:14px}
-.pcs .pc{width:196px}
-@media(max-width:600px){.pcs .pc{width:calc(50vw - 26px)}}
-.pc{--c:#8fdcff;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 12px 16px;border-radius:16px;overflow:hidden;
- border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--c) 28%,transparent),transparent 65%),var(--panel);animation:rise .6s both;transition:transform .2s}
-.pc:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 18px 40px -16px var(--c)}
-.pc .rlab{font:700 12px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--rc)}
-.pc .pn{font:900 24px/1.1 Cinzel,'Trajan Pro',Georgia,serif;overflow-wrap:anywhere}
-.pc .ps{font:500 15px Inter;color:var(--c)}
-.pc .mini{position:absolute;top:10px;right:10px}
+/* step 5 */
+.trade{display:grid;gap:56px;max-width:1016px;margin:0 auto;padding:32px 0}
+.trade>section:first-child{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+#trc b{display:block;font-size:clamp(88px,13vw,152px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#trc.warn b{color:var(--warn)}
+.tr-n{margin:0;color:var(--soft);font-size:19px}.tr-n b{color:var(--ink)}
+.trade .big{min-height:56px;margin-top:8px;padding:0 32px;font-size:18px}
+.trade .hint2{max-width:36em}
+.trade .big.open{background:var(--ok)}
+.rl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;margin:12px 0 0;padding:0;list-style:none}
+.rl2 li{display:flex;align-items:center;gap:14px;min-height:60px;border-top:1px solid var(--line)}
+.rl2 b{font-size:17px;font-weight:600;overflow-wrap:anywhere}.rl2 b small{color:var(--mute);font-size:14px;font-weight:400}.rl2 span:last-child{margin-left:auto;color:var(--c);font-size:15px;text-align:right}
+.rl2 li.me{border-top-color:var(--ice)}
+
+/* step 6 */
+.fin{display:grid;gap:44px;padding:24px 0}
+.fin-h{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px}
+.fin-h h1{font-size:clamp(40px,6vw,72px);line-height:1.05;letter-spacing:-.02em}
+.fin-h p{margin:12px 0 0;color:var(--soft);font-size:18px}
+.fin-act{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
+.rcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 40px}
+.rcols h2{display:flex;justify-content:space-between;margin-bottom:12px}.rcols h2 span{color:var(--mute);font-weight:400}
+.rcols ul{margin:0;padding:0;list-style:none}
+.rcols li{display:flex;align-items:center;gap:14px;min-height:72px;padding:8px 0;border-top:1px solid var(--line)}
+.rcols li>span:last-child{display:grid;gap:2px}
+.rcols b{font-size:18px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.rcols small{color:var(--c);font-size:14px}.rcols .nick{font-size:14px}
+.md-box .rcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;color:var(--ink)}.md-box .rcols li{min-height:60px}
 .log{width:100%;border-collapse:collapse;font-size:15px}
-.log th{text-align:left;font:500 13px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:8px;border-bottom:1px solid var(--line)}
-.log td{padding:8px;border-bottom:1px solid rgba(143,220,255,.07)}
-.log td b{font:700 16px Oswald,Impact,'Arial Narrow',sans-serif;color:var(--ice)}
+.log th{padding:10px 8px;border-bottom:1px solid var(--line);color:var(--mute);font-size:14px;font-weight:500;text-align:left}
+.log td{padding:10px 8px;border-bottom:1px solid var(--line)}
+details.lg summary{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-weight:500;cursor:pointer;list-style:none}
+details.lg summary::-webkit-details-marker{display:none}details.lg summary:hover{border-color:var(--ice)}details.lg[open] summary{margin-bottom:16px}
 
-/* ticker */
-.ticker{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;height:46px;background:linear-gradient(180deg,#0b1d36,#050d1a);border-top:2px solid var(--ice);box-shadow:0 -10px 30px -10px rgba(110,200,255,.5)}
-.tk-l{flex:none;display:grid;place-items:center;padding:0 18px;font:700 16px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.14em;color:#02101e;background:linear-gradient(180deg,#e6f8ff,#7fd0ff);clip-path:polygon(0 0,100% 0,88% 100%,0 100%);padding-right:30px}
-.tk-t{flex:1;overflow:hidden;display:flex;align-items:center;mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-#tk{display:flex;white-space:nowrap;font:500 16px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase;animation:tick 40s linear infinite}
-#tk,#tk span,#tk i{flex:none}#tk span{padding:0 18px}#tk i{color:var(--ice);font-style:normal}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* dialogs and messages */
+#md{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:16px;background:rgba(4,7,14,.78)}
+#md.on{display:grid}
+.md-box{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--sf);animation:rise .25s both}
+.md-box.wide{width:min(720px,100%)}
+.md-box h2{margin-bottom:12px;font-size:22px;font-weight:700}.md-box h3{margin:20px 0 10px}
+.md-body{margin-bottom:20px;color:var(--soft)}
+.md-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.md-btns button{min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:16px;font-weight:500}
+.md-btns button:hover{border-color:var(--ice)}
+.md-btns .pri{border:0;background:var(--ice);color:var(--on-ice);font-weight:600}.md-btns .pri:hover{background:#BDE8FF}
+.md-btns .lkc{display:inline-flex;align-items:center;gap:10px;flex:1 1 200px;justify-content:flex-start;padding:6px 12px}
+.md-btns .spc.on{border-color:var(--ice);background:rgba(143,216,255,.12);box-shadow:inset 0 0 0 1px var(--ice)}
+.lkinfo{display:block;margin-top:12px;padding-left:14px;border-left:2px solid var(--warn);font-size:15px}.lkinfo b{color:var(--warn)}
+.cp{width:100%;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px}
+textarea.cp{display:block;min-height:200px;font-size:16px;line-height:1.5;resize:vertical}
+.set-err{min-height:1.4em;margin:12px 0 0;color:var(--red);font-weight:500}
+.cr2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:52px}.cr2 b{font-weight:500}
+.stp{display:flex;align-items:center;gap:4px}.stp small{margin-right:4px;color:var(--mute);font-size:14px}
+.stp button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;font-size:18px}.stp button:hover{border-color:var(--ice)}
+.stp .v{width:26px;font-size:18px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;margin-top:6px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}.tot .bad{color:var(--red)}.tot .good{color:var(--ok)}
+.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.sets label{display:grid;gap:6px;color:var(--mute);font-size:15px}
+.sets select{min-height:48px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+#nomod{position:fixed;left:50%;top:calc(var(--hh,68px) + 8px);transform:translateX(-50%);z-index:59;display:none;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border:1px solid var(--red);border-radius:12px;background:#33141D;color:#FFD9DD;font-size:15px;text-align:center}
+#nomod.on{display:block}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 28px);z-index:90;width:max-content;max-width:calc(100% - 24px);padding:12px 20px;border:1px solid var(--line);border-radius:12px;background:#17233A;font-weight:500;text-align:center;opacity:0;transform:translate(-50%,30px);transition:all .3s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* your turn, and choosing who you are */
+#yt{position:fixed;inset:var(--hh,68px) 0 0;z-index:56;display:none;place-items:center;padding:16px;background:rgba(4,7,14,.82)}
+#yt.on{display:grid}
+.yt-box{width:min(860px,100%);max-height:100%;overflow:auto;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--bg);animation:rise .3s both}
+.yt-h{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px}
+.yt-h b{display:block;font-size:clamp(28px,5vw,40px);font-weight:700;line-height:1.1;letter-spacing:-.01em;color:var(--c)}
+.yt-h small{display:block;margin-top:6px;color:var(--soft);font-size:16px}
+.yt-h>div{flex:1}
+.yt-h .ckm{flex:none;font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.yt-box .rbar{margin-bottom:20px}
+.yt-box .lock{bottom:-24px;margin:12px 0 -24px;padding:14px 0 20px}
+.pl-nick{display:grid;gap:8px;margin-bottom:16px}.pl-nick span{color:var(--soft);font-size:15px}
+.pl-nick input{min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--sf);font-size:17px}
+.pl-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seat{min-height:56px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sf);font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.seat:hover{border-color:var(--ice)}.seat:disabled{border-color:transparent;color:var(--mute);font-weight:400}
+.seat small{display:block;font-size:14px;font-weight:400}
+
+/* viewers: the same screen, read-only */
+body.viewer .go,body.viewer .st-act,body.viewer .lockb:not(.on),body.viewer [data-act="netreset"]{display:none!important}
+body.viewer .lockb,body.viewer #s-draft .card,body.viewer .nm input{pointer-events:none}
+body.viewer .fx-hint,body.viewer .tr-hint,body.viewer .lu-hint{visibility:hidden}
+body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
+body.viewer #lu{padding-top:calc(var(--hh,68px) + 12px);padding-bottom:calc(var(--nav) + 8px)}
+/* the draft keeps running behind the other pages, but nothing from it covers them */
+body:not(.on-raid) :is(#fx,#tr,#lu,#yt,#nomod){display:none!important}
+
+/* dungeon rosters */
+.dgp{display:grid;gap:28px;padding-top:28px}
+.dg-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+.dg-ttl{position:relative;display:inline-flex;align-items:center;max-width:100%}
+.dg-ttl select{max-width:100%;min-height:44px;padding:0 36px 0 0;border:0;border-radius:8px;background:none;appearance:none;font-size:32px;font-weight:700;letter-spacing:-.01em;line-height:1.3;text-overflow:ellipsis;field-sizing:content;cursor:pointer}
+.dg-ttl option{background:var(--sf);font-size:16px;font-weight:400}
+.dg-ttl svg{position:absolute;right:4px;width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.dg-end{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.dg{display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px 48px}
+.dg-pl{flex:1 1 280px}
+.dg-plh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;background:none;font-size:17px;font-weight:600;text-align:left}
+.dg-plh span{color:var(--mute);font-weight:400}
+.dg-p{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.dg-p:last-child{border-bottom:1px solid var(--line)}
+button.dg-p:hover{background:var(--sf)}.dg-p:disabled{color:inherit;cursor:default}button.dg-p:disabled:hover{background:none}
+.dg-nm{display:block;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.dg-sp{display:block;margin-top:2px;color:var(--c);font-size:14px;line-height:1.3}
+.dg-sw{display:flex;align-items:center;gap:12px;margin-left:auto;color:var(--mute);font-size:14px}
+.dg-sw i{position:relative;flex:none;width:40px;height:24px;border-radius:12px;background:#2F9E68;transition:background .15s}
+.dg-sw i::after{content:"";position:absolute;top:3px;left:19px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:left .15s}
+.dg-p.out .dg-nm{color:var(--mute)}.dg-p.out .emb{opacity:.35}.dg-p.out .dg-sw i{background:#33445E}.dg-p.out .dg-sw i::after{left:3px}
+.dg-res{flex:999 1 560px;display:grid;gap:16px}
+.dg-go{display:flex;flex-wrap:wrap;gap:12px}
+.dg-gear svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dg-gear svg .s{fill:none}
+.dg-st{margin:0;color:var(--mute);font-size:15px}.dg-st.bad,.dg-st.warn{color:var(--warn)}
+.dg-gs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.dg-gs.one{grid-template-columns:minmax(0,1fr)}
+.dg-g{padding:16px 20px 12px;border-radius:16px;background:var(--sf)}
+.dg-g>h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:44px;margin-bottom:6px;font-size:20px;font-weight:700}
+.dg-miss{color:var(--warn);font-size:14px;font-weight:400}
+.dg-x{margin:0 -12px 0 auto;padding:0 12px;border:0;color:var(--mute);font-size:14px}
+[data-slot]{border-top:1px solid var(--line)}
+.dg-s{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:0;border:0;border-radius:8px;background:none;text-align:left}
+.dg-s .dg-nm{font-size:18px}
+.dg-s>small{margin-left:auto;color:var(--mute);font-size:14px}
+.dg-s .q{flex:none;width:44px;height:44px;border:1px dashed #3A4C6B;border-radius:9px}
+.dg-s.free .dg-nm{color:var(--mute);font-size:16px;font-weight:400}
+.dg-s.bad>small,.dg-s.bad .dg-nt{color:var(--warn)}
+.dg-s.gone .dg-nm{color:var(--mute);text-decoration:line-through}.dg-s.gone .emb{opacity:.35}.dg-s.gone .dg-nt{color:var(--warn)}
+.dg-mv{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143,216,255,.06)}
+.dg img{pointer-events:none}
+.dg-s.sel,.dg-bp.sel{outline:2px solid var(--warn);outline-offset:1px}
+.dg-res.moving .dg-s.free .q{border-color:var(--warn)}
+.dg .over .dg-s,.dg .dg-b.over{outline:2px solid var(--ice);outline-offset:1px;background:rgba(143,216,255,.14)}
+.dg-src{opacity:.35}
+.dg-ghost{position:fixed!important;left:0;top:0;z-index:75;margin:0!important;padding:0 14px!important;border:1px solid var(--ice)!important;border-radius:10px!important;background:#17233A!important;pointer-events:none;box-shadow:0 18px 40px -10px #000}
+.dg-s.roll .dg-nm{color:var(--ice)}
+.dg-s.land{animation:dgland .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes dgland{from{transform:scale(1.06);filter:brightness(2.2)}to{transform:none;filter:none}}
+.dg-buffs{padding:14px 0 8px;border-top:1px solid var(--line)}
+.dg-bi{display:flex;flex-wrap:wrap;gap:8px}
+.dg-bi button{width:36px;height:36px;padding:0;border:0;border-radius:7px;overflow:hidden;background:var(--line)}
+.dg-bi img{display:block;width:100%;height:100%}
+.dg-bi button:hover,.dg-bi button[aria-pressed=true]{outline:2px solid var(--ice);outline-offset:2px}
+.dg-buffs p{min-height:42px;margin:12px 0 0;color:var(--mute);font-size:14px;line-height:21px}.dg-buffs p b{color:var(--ink)}
+.dg-s.gives{background:rgba(143,216,255,.12)}
+.dg-b{padding:12px 0;border-top:1px solid var(--line)}.dg-b h2{margin-bottom:10px}.dg-b p{margin:0;color:var(--mute);font-size:15px}
+.dg-bs{display:flex;flex-wrap:wrap;gap:8px}
+.dg-bp{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px 6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--sf);font-size:15px;font-weight:600;text-align:left}
+.dg-bp b{color:var(--mute);font-weight:400}
+.dg-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.dg-opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.dg-opt:has(input:checked){border-color:var(--ice)}
+.dg-opt input{width:20px;height:20px;margin:0;accent-color:var(--ice)}.dg-opt b{font-weight:600}.dg-opt span{grid-column:2;color:var(--mute);font-size:15px}
+.dg-empty{max-width:560px;margin:0 auto;padding:88px 0;text-align:center}.dg-empty p{margin:12px 0 24px;color:var(--soft);font-size:17px}
 
 /* pick fx overlay */
 #fx{position:fixed;inset:0;z-index:60;display:none;place-items:center;text-align:center;overflow:hidden;cursor:pointer;
@@ -240,15 +371,15 @@ h3{font-size:16px;color:var(--ice)}
  -webkit-mask:radial-gradient(circle,#000 5%,transparent 45%);mask:radial-gradient(circle,#000 5%,transparent 45%);animation:spin 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #fx.s1 .fx-rays{opacity:.3}#fx.s3 .fx-rays{opacity:.65}
-.fx-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(3);opacity:0;white-space:nowrap;font:700 clamp(46px,10vw,140px)/1 Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;
+.fx-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(3);opacity:0;white-space:nowrap;font:800 clamp(32px,7.5vw,112px)/1 Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;
  text-shadow:0 0 30px var(--k),0 0 90px var(--k);transition:top .6s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.3,1.5,.5,1),opacity .25s}
 #fx.s1 .fx-stamp{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #fx.s2 .fx-stamp{top:9%;transform:translate(-50%,-50%) scale(.32);opacity:.8}
 .fx-body{position:relative;display:grid;justify-items:center;gap:8px;padding:20px;max-width:1100px}
-.fx-intro{font:500 clamp(16px,2.4vw,24px) Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a9c4e0;opacity:0}
+.fx-intro{font:500 clamp(16px,2.4vw,24px) Inter,system-ui,sans-serif;color:var(--soft);opacity:0}
 .fx-intro b{color:#fff}
-.fx-player{font:900 clamp(40px,8vw,100px)/1.05 Cinzel,'Trajan Pro',Georgia,serif;opacity:0;letter-spacing:.35em;transition:letter-spacing 1.4s cubic-bezier(.2,.8,.2,1),opacity .6s,transform .6s;overflow-wrap:anywhere}
-.fx-dots{height:30px;font:700 30px/1 Oswald,Impact,'Arial Narrow',sans-serif;color:var(--k);opacity:0;letter-spacing:.3em}
+.fx-player{font:800 clamp(34px,7vw,92px)/1.05 Inter,system-ui,sans-serif;opacity:0;letter-spacing:.35em;transition:letter-spacing 1.4s cubic-bezier(.2,.8,.2,1),opacity .6s,transform .6s;overflow-wrap:anywhere}
+.fx-dots{height:30px;font:800 30px/1 Inter,system-ui,sans-serif;color:var(--k);opacity:0;letter-spacing:.3em}
 #fx.s2 .fx-intro{opacity:1;transition:opacity .5s}
 #fx.s2 .fx-player{opacity:1;letter-spacing:.03em}
 #fx.s2 .fx-dots{opacity:1;animation:blink .6s infinite}
@@ -258,12 +389,12 @@ h3{font-size:16px;color:var(--ice)}
 .fx-emb,.fx-name,.fx-sub,.fx-hint{opacity:0}
 #fx.s3 .fx-emb{animation:embIn .75s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes embIn{from{transform:scale(3.6) rotate(-14deg);opacity:0;filter:blur(10px) brightness(3)}to{transform:none;opacity:1;filter:none}}
-.fx-name{font:900 clamp(46px,9.5vw,128px)/1 Cinzel,'Trajan Pro',Georgia,serif;color:var(--c);text-shadow:0 0 40px var(--c),0 4px 0 #000}
+.fx-name{font:800 clamp(38px,8.6vw,124px)/1 Inter,system-ui,sans-serif;color:var(--c);text-shadow:0 0 40px var(--c),0 4px 0 #000}
 #fx.s3 .fx-name{animation:slam .6s .12s both}
-.fx-sub{font:500 clamp(16px,2.2vw,22px) Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d8e8f8;max-width:760px}
+.fx-sub{font:500 clamp(16px,2.2vw,22px) Inter,system-ui,sans-serif;color:#d8e8f8;max-width:760px}
 .fx-sub .rl{color:var(--rc);font-weight:700}
 #fx.s3 .fx-sub{animation:rise .5s .45s both}
-.fx-hint{position:absolute;bottom:28px;left:0;right:0;font:500 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.fx-hint{position:absolute;bottom:28px;left:0;right:0;font:500 14px Inter,system-ui,sans-serif;color:var(--mute)}
 #fx.s3 .fx-hint{animation:rise .6s 1.2s both}
 .fx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #fx.s3 .fx-flash{animation:flash .7s ease-out}
@@ -277,67 +408,23 @@ h3{font-size:16px;color:var(--ice)}
 #tr::before{content:"";position:absolute;top:50%;left:-40%;width:40%;height:3px;background:linear-gradient(90deg,transparent,var(--ice),transparent);box-shadow:0 0 30px var(--ice)}
 #tr.on::before{animation:bar 1.1s .1s ease-out both}
 @keyframes bar{to{left:110%}}
-.tr-big{font:700 clamp(60px,13vw,220px)/.9 Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.02em;text-transform:uppercase;background:linear-gradient(180deg,#fff,#9fdcff 55%,#2f7fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(110,200,255,.6));animation:trIn .8s cubic-bezier(.2,1.2,.3,1) both}
+.tr-big{font:800 clamp(32px,8.4vw,150px)/.9 Inter,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;background:linear-gradient(180deg,#fff,#9fdcff 55%,#2f7fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(110,200,255,.6));animation:trIn .8s cubic-bezier(.2,1.2,.3,1) both}
 @keyframes trIn{from{transform:translateX(-70vw) skewX(-25deg);opacity:0}to{transform:none;opacity:1}}
-.tr-sub{font:900 clamp(26px,4.5vw,54px) Cinzel,'Trajan Pro',Georgia,serif;margin-top:8px;animation:rise .5s .45s both}
-.tr-txt{color:#c3d6ea;font-size:18px;margin:12px auto 0;max-width:640px;animation:rise .5s .6s both}
+.tr-sub{font:800 clamp(26px,4.5vw,54px) Inter,system-ui,sans-serif;margin-top:8px;animation:rise .5s .45s both}
+.tr-txt{color:var(--soft);font-size:18px;margin:12px auto 0;max-width:640px;animation:rise .5s .6s both}
 .tr-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0;max-width:900px}
-.tr-list span{--c:#8fdcff;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:rgba(0,0,0,.35);font:600 15px Inter;animation:rise .4s both}
-.tr-list b{font:700 15px Oswald,Impact,'Arial Narrow',sans-serif;color:var(--c);min-width:24px}
-.tr-hint{margin-top:30px;font:500 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);animation:rise .5s 1.2s both}
+.tr-list>span{--c:#8fdcff;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:rgba(0,0,0,.35);font:600 15px Inter;animation:rise .4s both}
+.tr-list b{font:800 15px Inter,system-ui,sans-serif;color:var(--c);min-width:24px}
+.tr-hint{margin-top:30px;font:500 14px Inter,system-ui,sans-serif;color:var(--mute);animation:rise .5s 1.2s both}
 
-/* modal + toast */
-#md{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);padding:16px}
-#md.on{display:grid}
-.md-box{width:min(520px,100%);background:#071426;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 30px 80px #000;animation:rise .3s both}
-.md-body{color:#c3d6ea;margin-bottom:18px}
-.md-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
-.md-btns button{min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);font:700 17px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.md-btns .pri{background:linear-gradient(180deg,#e6f8ff,#7fd0ff);color:#02101e;border:0}
-.md-btns .tank{flex:1;min-height:70px;font-size:20px;border-color:#5fb0ff;color:#bfe0ff}
-.md-btns .tank:hover{background:rgba(95,176,255,.18)}
-.cp{width:100%;min-height:220px;background:#030a14;color:var(--ink);border:1px solid var(--line);border-radius:10px;font:14px/1.5 ui-monospace,monospace;padding:10px}
-#nomod{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:59;display:none;max-width:calc(100% - 24px);padding:10px 18px;border-radius:12px;background:#3a1420;border:1px solid var(--red);color:#ffd0d4;font-weight:600;text-align:center;box-shadow:0 10px 30px #000}
-#nomod.on{display:block}
-#toast{position:fixed;left:50%;bottom:70px;transform:translate(-50%,30px);opacity:0;z-index:90;padding:12px 20px;border-radius:12px;background:#0d2440;border:1px solid var(--ice);font-weight:600;transition:all .35s;pointer-events:none}
-#toast.on{opacity:1;transform:translate(-50%,0)}
-
-/* compact draft: everything on one screen */
-.dl{gap:12px}
-.otc{padding:12px 20px;gap:16px}
-.who{font-size:clamp(28px,3.8vw,46px);margin:2px 0}
-.clock{width:78px;height:78px}.clock b{font-size:20px}
-.h{margin:2px 0 -4px;font-size:17px}
-.cards{gap:10px}
-.card{padding:12px 8px 10px;gap:7px}
-.card .ct{font-size:13px}
-.lock{bottom:54px;padding:10px 14px}
-.lk-btn{min-height:50px}
-.board{gap:3px}
-.board li{grid-template-columns:22px 34px minmax(0,1fr);padding:4px 8px;gap:8px}
-.board .bn{font-size:14px}.board small{font-size:12px}
-.dr .panel{padding:14px 16px}
-.rbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
-.rt{--rc:#8fdcff;position:relative;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--rc) 40%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,transparent),rgba(0,0,0,.25));transition:opacity .3s}
-.rt>span:last-child{display:grid;min-width:0}
-.rt b{font:700 13px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.rt .left{font:700 22px/1.1 Oswald,Impact,'Arial Narrow',sans-serif;color:var(--rc)}
-.rt .wh{font-size:12px;line-height:1.35;color:#b8cbe0;overflow-wrap:anywhere}
-.rt .wh i{font-style:normal;color:var(--c)}
-.rt.full{opacity:.42;filter:grayscale(.5)}
-.rt.full .left{color:var(--mute)}
-.rt.can{box-shadow:0 0 0 2px var(--rc),0 0 26px -6px var(--rc)}
-.rt.can::after{content:"Du kan ta";position:absolute;top:-9px;right:8px;padding:1px 8px;border-radius:99px;background:var(--rc);color:#04101c;font:700 11px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.rt.f{animation:rtpop .7s cubic-bezier(.2,1.4,.4,1)}
-@keyframes rtpop{0%{transform:scale(1.12);box-shadow:0 0 40px var(--rc)}100%{transform:none}}
 /* line-up */
 #lu{position:fixed;inset:0;z-index:61;display:none;flex-direction:column;align-items:center;gap:12px;padding:20px 20px 14px;cursor:pointer;overflow:hidden;
  background:radial-gradient(80% 55% at 50% 0%,rgba(60,140,230,.28),transparent 70%),rgba(2,6,13,.97);backdrop-filter:blur(6px)}
 #lu.on{display:flex}
 .lu-head{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:center;gap:8px 18px;animation:trIn .7s cubic-bezier(.2,1.2,.3,1) both}
 .lu-head .lk{font-size:clamp(28px,3.6vw,46px)}
-.lu-head b{font:700 clamp(38px,5.5vw,74px)/1 Oswald,Impact,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;background:linear-gradient(180deg,#fff,#9fdcff 55%,#2f7fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(110,200,255,.5))}
-.lu-head small{font:500 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.lu-head b{font:800 clamp(38px,5.5vw,74px)/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:linear-gradient(180deg,#fff,#9fdcff 55%,#2f7fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(110,200,255,.5))}
+.lu-head small{font:500 14px Inter,system-ui,sans-serif;color:var(--mute)}
 .lu-list{width:min(1040px,100%);display:grid;gap:6px}
 #lu .lu-list{flex:1;min-height:0;grid-template-rows:repeat(10,minmax(0,1fr))}
 .lu{--c:#8fdcff;--rc:#8fdcff;position:relative;display:grid;grid-template-columns:168px auto minmax(0,1fr) minmax(0,.85fr);align-items:center;gap:18px;min-height:58px;padding:4px 20px 4px 16px;border-radius:12px;
@@ -345,256 +432,94 @@ h3{font-size:16px;color:var(--ice)}
 #lu .lu{min-height:0}
 .lu::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:4px;background:var(--rc);box-shadow:0 0 14px var(--rc)}
 .lu-role{display:flex;align-items:center;gap:9px}
-.lu-role b{font:700 15px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--rc)}
+.lu-role b{font:800 15px Inter,system-ui,sans-serif;color:var(--rc)}
 .lu .combo .badge{right:-16%;bottom:-10%}
 .lu-who{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
-.lu-who b{font:900 clamp(19px,2.3vw,30px)/1.1 Cinzel,'Trajan Pro',Georgia,serif;overflow-wrap:anywhere}
-.lu-who i{font:500 17px Oswald,Impact,'Arial Narrow',sans-serif;font-style:normal;letter-spacing:.06em;color:#ffd166;text-shadow:0 0 12px rgba(255,190,60,.5)}
-.lu-spec{font:500 17px Inter,system-ui,sans-serif;color:#c3d6ea;text-align:right}
+.lu-who b{font:800 clamp(19px,2.3vw,30px)/1.1 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.lu-who i{font:500 17px Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.06em;color:#ffd166;text-shadow:0 0 12px rgba(255,190,60,.5)}
+.lu-spec{font:500 17px Inter,system-ui,sans-serif;color:var(--soft);text-align:right}
 .lu-spec b{color:var(--c);font-weight:700}
 #lu .lu{opacity:0}
 #lu .lu.in{animation:luIn .6s cubic-bezier(.2,1.3,.4,1) forwards}
 @keyframes luIn{0%{opacity:0;transform:translateX(-90px) skewX(-10deg);filter:brightness(2.6)}100%{opacity:1;transform:none;filter:none}}
-.lu-hint{font:500 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);opacity:0}
+.lu-hint{font:500 14px Inter,system-ui,sans-serif;color:var(--mute);opacity:0}
 #lu.done .lu-hint{animation:rise .5s both}
-.lu-static{margin:6px auto 0;width:min(1080px,100%)}
-.lu-static .lu-list{width:100%}
 @media(max-width:760px){.lu{grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 12px 10px 14px}.lu-role{grid-column:1/-1}.lu>.combo{grid-row:span 2}.lu-who,.lu-spec{grid-column:2}.lu-spec{text-align:left;font-size:14px}.lu-who b{font-size:20px}#lu .lu-list{grid-template-rows:none;overflow:auto}}
-/* live mode + nicks */
-.qrrow{display:flex;gap:14px;align-items:flex-start}.qrrow>div{flex:1}.qr{flex:none;border-radius:10px;box-shadow:0 0 30px -6px rgba(143,220,255,.6)}
-.qrbig{display:grid;justify-items:center;gap:12px;text-align:center}.qrbig .qr{width:min(340px,70vw);height:auto}.qrbig p{margin:0}
-@media(max-width:600px){.qrrow{flex-direction:column;align-items:center}}
-.nick{font-family:Oswald,Impact,'Arial Narrow',sans-serif;font-weight:500;font-size:.62em;letter-spacing:.06em;color:#ffd166;white-space:nowrap;text-shadow:0 0 14px rgba(255,190,60,.5)}
-.fx-player .nick{display:block;font-size:.42em;letter-spacing:.12em;margin-top:6px}
-.nickrev{display:inline-block;font:900 clamp(30px,5.5vw,64px)/1.1 Cinzel,'Trajan Pro',Georgia,serif;color:#ffd166;text-shadow:0 0 30px #ffb020,0 0 80px rgba(255,160,0,.5);animation:slam .6s both;letter-spacing:.02em;text-transform:none;margin-bottom:6px}
-.panel.netp{border-color:rgba(109,251,160,.32);background:radial-gradient(90% 60% at 50% 0%,rgba(109,251,160,.12),transparent 70%),var(--panel);display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
-.netp h2{color:#6dfba0;margin:0}
-.qrwrap{padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 40px -8px rgba(109,251,160,.7)}
-.qrwrap .qr{display:block;box-shadow:none;border-radius:0}
-.ncount{display:flex;gap:16px;justify-content:center;font:500 16px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.ncount b{font-size:24px;color:#6dfba0;margin-right:2px}.ncount .g b{color:#ffd166}
-.legend{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:6px;text-align:left;font-size:14px;color:#c3d6ea}
-.legend li{display:flex;align-items:center;gap:10px}
-.pico{display:inline-flex;gap:4px;align-items:center;flex:none;vertical-align:middle}
-.ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;flex:none}
-.ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ic svg .s{fill:currentColor;fill-opacity:.22}
-.ic.ph{color:#6dfba0;background:rgba(109,251,160,.13);box-shadow:0 0 14px -4px #6dfba0}
-.ic.ho{color:#6a819b;background:rgba(143,220,255,.06)}
-.ic.nk{color:#ffd166;background:rgba(255,209,102,.14);box-shadow:0 0 14px -4px #ffd166}
-.nm .pico{padding:0 8px 0 4px}
-.nm .ic.ph{animation:icpop .5s cubic-bezier(.2,1.5,.4,1)}
-@keyframes icpop{from{transform:scale(.3)}to{transform:none}}
-.board .pico .ic{width:20px;height:20px;border-radius:6px}.board .pico svg{width:13px;height:13px}
-.board .bn{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
-.tbi{display:inline-flex;align-items:center;gap:7px}.tbi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tbi svg .s{fill:currentColor;fill-opacity:.2}.ico{width:44px;padding:0;justify-content:center}.ico svg{width:21px;height:21px}.ico.off{color:var(--mute)}
-.set-box{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}
-/* viewers: same screen, read-only */
-body.viewer #s-setup .go,body.viewer .st-act,body.viewer #s-draft .lock,body.viewer [data-act="restart"],body.viewer .lockb:not(.on),body.viewer [data-act="netreset"]{display:none!important}
-body.viewer .lockb,body.viewer #s-draft .card,body.viewer .nm input{pointer-events:none}
-body.viewer .top{z-index:62}
-body.viewer .fx-hint,body.viewer .tr-hint,body.viewer .lu-hint{visibility:hidden}
-body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
-.trclock{display:inline-flex;align-items:baseline;gap:12px;margin:4px auto 6px;padding:8px 20px;border:1px solid rgba(255,209,102,.45);border-radius:14px;background:rgba(255,209,102,.08);color:#ffd166;font:600 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.trclock b{font-size:38px;letter-spacing:.04em;color:#fff3c4;font-variant-numeric:tabular-nums}
-.trclock.warn b{color:#ff6b6b;animation:blink .6s infinite}
-.tr-gamble{color:#ffd166}
-.tbtn.open{border:0;color:#04101c;background:linear-gradient(180deg,#fff3c4,#ffd166);box-shadow:0 0 0 3px rgba(255,209,102,.28),0 0 24px -2px #ffd166}
-.tr-me{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px auto 4px;padding:10px 14px;max-width:560px;border:1px dashed rgba(255,209,102,.4);border-radius:14px;font-weight:600}
-.tr-me.on{border-style:solid;border-color:#ffd166;background:rgba(255,209,102,.12);color:#fff3c4;animation:offp 1.6s ease-in-out infinite}
-#b-role.on{border-color:#ffd166;color:#ffd166;background:rgba(255,209,102,.12)}
+.fx-player .nick{display:block;font-size:.42em;margin-top:6px}
 #tr.swap .tr-big{background:linear-gradient(180deg,#fff9e0,#ffd166 55%,#ff8a1c);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 34px rgba(255,190,80,.75));animation:trIn .8s cubic-bezier(.2,1.2,.3,1) both,boomP 1.2s .8s ease-in-out 2}
 @keyframes boomP{50%{transform:scale(1.06)}}
-#tr.swap .tr-list span{font-size:18px;padding:8px 16px 8px 8px}#tr.swap .tr-list b{font-size:18px}
-#b-me{border-color:rgba(109,251,160,.45);color:#6dfba0}
-/* your-turn / join popup */
-#yt{position:fixed;inset:0;z-index:56;display:none;align-items:flex-end;justify-content:center;padding:12px;background:rgba(2,6,13,.72);backdrop-filter:blur(4px)}
-#yt.on{display:flex}
-.yt-box{--c:#8fdcff;width:min(820px,100%);max-height:calc(100vh - 24px);overflow:auto;background:#071426;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 30px 80px #000;animation:rise .35s both}
-.yt-box.turn{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 60px -10px var(--c),0 30px 80px #000}
-.yt-h{margin-bottom:12px}.yt-h b{display:block;font:700 clamp(26px,6vw,42px)/1.05 Oswald,Impact,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--c);text-shadow:0 0 24px var(--c)}
-.yt-h small{display:block;margin-top:6px;color:#c3d6ea;font-size:15px}
-#yt .rbar{margin-bottom:10px}
-#yt .lock{position:sticky;bottom:0;margin-top:12px}
-#yt .lk-txt small{display:none}
-@media(max-width:600px){#yt{padding:0}.yt-box{border-radius:18px 18px 0 0;max-height:94vh;padding:14px}#yt .cards{grid-template-columns:repeat(2,minmax(0,1fr))}#yt .cards.specs{grid-template-columns:minmax(0,1fr)}#yt .lock{flex-wrap:nowrap;gap:10px;padding:8px 10px}#yt .lk-btn{width:auto;padding:0 18px;min-height:48px;font-size:18px}#yt .lk-txt b{font-size:17px}#yt .lock .emb,#yt .lock .crest{--s:40px!important}}
-/* trade window */
-.lu.tr{grid-template-columns:150px auto minmax(0,1fr) minmax(0,.8fr) auto}
-.lu.offer{box-shadow:0 0 0 2px #ffd166,0 0 30px -6px #ffd166;animation:offp 1.6s ease-in-out infinite}
-@keyframes offp{50%{box-shadow:0 0 0 2px #ffd166,0 0 46px -2px #ffd166}}
-.tr-act{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
-.tbtn{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font:600 13px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.tbtn:hover{border-color:var(--ice)}
-.tbtn.on{border-color:#ffd166;color:#ffd166;background:rgba(255,209,102,.12)}
-.tbtn.go{border:0;color:#04101c;background:linear-gradient(180deg,#fff3c4,#ffd166);box-shadow:0 0 18px -4px #ffd166}
-.tr-off,.tr-lk{font:500 12px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffd166}.tr-lk{color:var(--mute)}
-.trade-hero .lank{font-size:clamp(56px,9vw,110px)}
-.swaps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.swaps li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}.swaps i{font-style:normal;color:#ffd166;font-weight:700}
-@media(max-width:760px){.lu.tr{grid-template-columns:auto minmax(0,1fr)}.lu.tr .tr-act{grid-column:1/-1;justify-content:flex-start}}
-.md-box{max-height:calc(100vh - 32px);overflow:auto}
-.md-btns .lkc{display:inline-flex;align-items:center;gap:10px;flex:1 1 200px;justify-content:flex-start;text-transform:none;letter-spacing:.02em;font:600 16px Inter,system-ui,sans-serif;padding:6px 12px}
-.md-btns .spc.on{border-color:var(--ice);background:rgba(143,220,255,.16);box-shadow:0 0 0 2px var(--ice)}
-.lkinfo{display:block;margin-top:12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.1);color:#fff3c4;font-size:15px}.lkinfo b{color:#ffd166}
-.md-btns .lkc:hover{border-color:var(--ice);background:rgba(143,220,255,.08)}
-.lockb{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:8px;padding:0;border-radius:10px;border:1px dashed rgba(143,220,255,.25);background:transparent;color:var(--mute)}
-.lockb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lockb svg .s{fill:currentColor;fill-opacity:.2}
-.lockb:hover{border-color:var(--ice);color:var(--ice)}
-.lockb.on{border:0;border-radius:8px;overflow:hidden;box-shadow:0 0 0 2px var(--c),0 0 14px -2px var(--c)}
-.lockb.on .emb{--s:38px!important;border-radius:8px}
-.cr2{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:12px;align-items:center}
-.cr2 b{font:500 16px Inter}
-.stp{display:flex;align-items:center;gap:4px}
-.stp small{font:500 11px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-right:2px}
-.stp button{width:38px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);font:700 18px Oswald,Impact,'Arial Narrow',sans-serif}
-.stp button:hover{border-color:var(--ice)}
-.stp .v{width:24px;text-align:center;font:700 20px Oswald,Impact,'Arial Narrow',sans-serif}
-@media(max-width:480px){.cr2{grid-template-columns:30px minmax(0,1fr) auto}.cr2 .stp:last-child{grid-column:3}}
-.set-box h3{margin-top:4px}
-.set-err{color:var(--red);min-height:1.4em;margin:12px 0 0;font-weight:500}
+#tr.swap .tr-list>span{font-size:18px;padding:8px 16px 8px 8px}#tr.swap .tr-list b{font-size:18px}
 #fx.hold .fx-hint{animation:rise .5s .3s both;color:#ffd166}
 #fx.hold .fx-stamp{animation:hp 1.1s ease-in-out infinite}
 @keyframes hp{50%{text-shadow:0 0 50px var(--k),0 0 160px var(--k),0 0 4px #fff}}
-.pl{max-width:640px;margin:0 auto;display:grid;gap:14px}
-.pl-hero{text-align:center}.pl-hero .lk{font-size:54px}.pl-hero p{margin:4px 0 0;font:500 15px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--ice2)}
-.pl-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.seat{min-height:58px;border-radius:12px;border:1px solid var(--line);background:rgba(143,220,255,.06);font:700 17px Cinzel,'Trajan Pro',Georgia,serif;display:grid;place-content:center;gap:2px;padding:6px;overflow-wrap:anywhere}
-.seat:hover{border-color:var(--ice)}.seat:disabled{opacity:.35;cursor:not-allowed}
-.seat small{font:500 11px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.pl-nick{display:grid;gap:6px;margin-bottom:12px}.pl-nick span{font:500 13px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffd166}
-.pl-nick input{min-height:52px;border-radius:12px;border:1px solid rgba(255,209,102,.4);background:rgba(0,0,0,.3);color:var(--ink);font:600 18px Inter,system-ui,sans-serif;padding:0 14px}
-.pl-me{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
-.pl-me>div{flex:1;display:grid}.pl-me span{font:500 12px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-.pl-me b{font:900 24px/1.15 Cinzel,'Trajan Pro',Georgia,serif;overflow-wrap:anywhere}.pl-me small{color:#ffd166}
-.pl-big{text-align:center;padding:30px 18px}
-.pl-big .t{font:700 clamp(34px,9vw,56px)/1 Oswald,Impact,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--c);text-shadow:0 0 30px var(--c)}
-.pl-big p{color:#c3d6ea;margin:12px 0 0;font-size:17px}
-.pl-big .emb,.pl-big .crest,.pl-big .combo{margin-top:16px}
-.pl-turn{border-color:var(--c);animation:pulse 1.4s infinite}
-#s-player .lock:has(.lk-btn:disabled){display:none}
-#s-player .lk-txt small{display:none}
-@media(max-width:600px){#s-player .lock{flex-wrap:nowrap;gap:10px;padding:8px 10px}#s-player .lk-btn{width:auto;padding:0 18px;min-height:48px;font-size:18px}#s-player .lk-txt b{font-size:17px}#s-player .lock .emb,#s-player .lock .crest{--s:40px!important}}
-@media(max-height:760px) and (min-width:981px){main{padding-top:12px}.card .emb{--s:48px!important}.card .crest{--s:54px!important}.cards.specs .emb{--s:52px!important}.card .ct{display:none}.otc{padding:8px 18px}.clock{width:68px;height:68px}.rt{padding:7px 10px}.rt .left{font-size:18px}.board .emb,.board .crest{--s:28px!important}.board li{grid-template-columns:22px 28px minmax(0,1fr);padding:2px 8px}}
-@media(max-width:980px){.draft,.lot,.setup{grid-template-columns:minmax(0,1fr)}.dr{position:static}.stage{min-height:460px}}
-@media(max-width:600px){main{padding:14px 12px 100px}.names{grid-template-columns:minmax(0,1fr)}.otc{grid-template-columns:minmax(0,1fr) auto;padding:16px}.otc-cls{display:none}.clock{width:80px;height:80px}.lock{flex-wrap:wrap}.lk-btn{width:100%}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.specs{grid-template-columns:minmax(0,1fr)}.bt{display:none}.sets{grid-template-columns:minmax(0,1fr)}.tk-l{font-size:13px;padding:0 22px 0 10px}}
-/* tabs: the raid draft and the dungeon rosters */
-.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.3)}
-.tab{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:500 15px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em;white-space:nowrap}
-.tab:hover{color:var(--ink)}
-.tab[aria-selected=true]{color:#02101e;font-weight:700;background:linear-gradient(180deg,#e6f8ff,#8fdcff 60%,#6cc1f2)}
-.tab-n{display:none;align-items:center;gap:6px;font-size:13px;color:#ffd0d4}
-.tab-n::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1s infinite}
-.tab-n.on{display:inline-flex}
-.tab[aria-selected=true] .tab-n{display:none}
-/* the draft keeps running behind the dungeon tab, but nothing from it covers that tab */
-body.tab-dungeon #fx,body.tab-dungeon #tr,body.tab-dungeon #lu,body.tab-dungeon #yt,body.tab-dungeon #nomod,body.tab-dungeon .draft-only{display:none!important}
-/* dungeon rosters */
-.dg-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin:6px 0 20px}
-.dg-head h1{font:900 clamp(30px,4.4vw,50px)/1.05 Cinzel,'Trajan Pro',Georgia,serif;margin:0}
-.dg-head p{margin:6px 0 0;color:#c3d6ea}
-.dg-pick{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-.dg-pick label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.dg-pick select{min-height:46px;max-width:min(320px,100%);border-radius:10px;border:1px solid var(--line);background:#081628;color:var(--ink);font:500 16px Inter,system-ui,sans-serif;padding:0 10px}
-.dg{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:20px;align-items:start}
-.dg-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.dg-top h2{margin:0}.dg-top span{color:var(--mute);font-size:15px;white-space:nowrap}.dg-top span b{color:var(--ink)}
-.dg-rl{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font:500 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em;color:var(--rc)}
-.dg-rl small{margin-left:auto;font:500 14px Inter,system-ui,sans-serif;letter-spacing:0;color:var(--mute)}
-.dg-p{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:6px;padding:6px 12px 6px 8px;text-align:left;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 11%,transparent)}
-button.dg-p:hover{border-color:var(--c)}
-.dg-p:disabled{color:inherit;cursor:default}
-.dg-nm{display:block;font:700 16px/1.25 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
-.dg-sp{display:block;font-size:14px;line-height:1.3;color:#b8cbe0}
-.dg-sw{display:flex;align-items:center;gap:8px;font-size:13px;color:#6dfba0}
-.dg-sw i{position:relative;width:38px;height:22px;border-radius:99px;background:#2b9a5c;transition:background .15s}
-.dg-sw i::after{content:"";position:absolute;top:3px;left:19px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
-.dg-p.out{border-color:var(--line);background:transparent}
-.dg-p.out .dg-nm{color:var(--mute);text-decoration:line-through}.dg-p.out .emb{filter:grayscale(1) brightness(.6)}.dg-p.out .dg-sp{color:var(--mute)}
-.dg-p.out .dg-sw{color:var(--mute)}.dg-p.out .dg-sw i{background:#33445a}.dg-p.out .dg-sw i::after{left:3px}
-.dg-go{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px}
-.dg-go .ghostbtn{min-height:56px}
-.dg-gear{display:inline-flex;align-items:center;gap:10px;color:var(--ink)}
-.dg-gear svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--ice);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dg-gear svg .s{fill:none}
-.dg-end{display:flex;gap:10px;margin-left:auto}
-.dg-st{min-height:24px;margin:12px 0 14px;color:#c3d6ea;font-size:15px}
-.dg-st.bad{color:#ff8f9a}.dg-st.warn{color:#ffd166}
-.dg-gs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.dg-gs.one{grid-template-columns:minmax(0,1fr)}
-.dg-g h3{font-size:22px;color:var(--ink);text-transform:none;margin-bottom:14px}
-.dg-s{display:grid;grid-template-columns:26px 44px minmax(0,1fr);align-items:center;gap:12px;min-height:64px;padding:8px 12px;margin-bottom:8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 13%,transparent)}
-[data-slot]:last-child .dg-s{margin-bottom:0}
-button.dg-s{width:100%;text-align:left;color:inherit;font:inherit}
-.dg-mv{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s.dg-mv:hover{border-color:var(--c)}
-.dg img{pointer-events:none}
-.dg-g h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.dg-miss{font:500 14px Inter,system-ui,sans-serif;letter-spacing:0;color:#ffd166}
-.dg-x{margin-left:auto;min-height:36px;padding:0 12px;font-size:14px}
-.dg-s.bad{border-color:#ffd166}
-.dg-s.sel,.dg-bp.sel{outline:2px solid #ffd166;outline-offset:1px}
-.dg-res.moving .dg-s.free{border-color:#ffd166}
-.dg .over .dg-s,.dg .dg-b.over{outline:2px solid var(--ice);outline-offset:1px;background:rgba(143,220,255,.18)}
-.dg-src{opacity:.35}
-.dg-ghost{position:fixed!important;left:0;top:0;z-index:75;margin:0!important;pointer-events:none;opacity:.95;background:#0b1d36!important;box-shadow:0 18px 40px -10px #000}
-.dg-bs{display:flex;flex-wrap:wrap;gap:8px}
-.dg-bp{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px 6px 8px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 11%,transparent);color:inherit;font:500 15px Inter,system-ui,sans-serif;text-align:left}
-.dg-bp b{font-weight:500;color:#b8cbe0}
-.dg-b p{margin:0;color:var(--mute);font-size:15px}
-.dg-buffs{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.dg-bi{display:flex;flex-wrap:wrap;gap:6px}
-.dg-bi button{width:32px;height:32px;padding:0;border:1px solid rgba(200,240,255,.28);border-radius:6px;overflow:hidden;background:#0b1d36}
-.dg-bi img{display:block;width:100%;height:100%}
-.dg-bi button:hover,.dg-bi button[aria-pressed=true]{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice)}
-.dg-buffs p{min-height:42px;margin:10px 0 0;font-size:14px;line-height:21px;color:#b8cbe0}.dg-buffs p b{color:var(--ink)}
-.dg-s.gives{outline:2px solid var(--ice);outline-offset:1px}
-.ghostbtn[aria-pressed=true]{border-color:var(--ice);color:var(--ink);background:rgba(143,220,255,.14)}
-.dg-opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
-.dg-opt:has(input:checked){border-color:var(--ice);background:rgba(143,220,255,.12)}
-.dg-opt input{width:20px;height:20px;margin:0;accent-color:#8fdcff}.dg-opt b{color:var(--ink)}.dg-opt span{grid-column:2;font-size:14px;color:#b8cbe0}
-body.tab-dungeon .tools{margin-left:auto}
-.dg-s .dg-nm{font-size:19px}
-.dg-s.free{border:1px dashed rgba(143,220,255,.25);background:none}.dg-s.free .dg-nm{font-size:16px;font-weight:500;color:var(--mute)}
-.dg-s.gone{border-color:var(--red);background:rgba(255,77,94,.08)}
-.dg-s .q{width:44px;height:44px;border-radius:8px;border:1px dashed rgba(143,220,255,.25)}
-.dg-s.roll{border-color:var(--ice);background:rgba(143,220,255,.12)}.dg-s.roll .dg-nm{color:var(--ice)}
-.dg-s.land{animation:dgland .45s cubic-bezier(.2,1.3,.4,1)}
-@keyframes dgland{from{transform:scale(1.06);filter:brightness(2.2)}to{transform:none;filter:none}}
-.dg-b{margin-top:16px;padding:14px 18px}
-.dg-b h3{margin-bottom:8px}
-.dg-b ul{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;font-size:15px}.dg-b li{display:flex;align-items:center;gap:8px}.dg-b li b{color:var(--c)}
-.dg-add{width:100%;margin-top:16px;border-style:dashed}
-.dg-empty{max-width:620px;margin:24px auto;text-align:center;padding:34px 24px}
-.dg-empty p{color:#c3d6ea;margin:0 0 20px}
-@media(max-width:1180px){.top .bt{display:none}}
-@media(max-width:980px){.dg{grid-template-columns:minmax(0,1fr)}.dg-res{order:-1}}
-@media(max-width:760px){.tabs{order:9;flex:1 1 100%}.tab{flex:1;padding:0 8px}.phase{font-size:12px;padding:5px 10px}}
-@media(max-width:600px){.top{padding:10px 12px;gap:10px}.dg-gs{grid-template-columns:minmax(0,1fr)}.dg-go .big,.dg-gear,.dg-end{width:100%}.dg-gear{justify-content:center}.dg-end{margin:0}.dg-end .ghostbtn{flex:1;min-height:48px}.dg-pick,.dg-pick label{width:100%}.dg-pick select{max-width:none;width:100%}#yt .yt-box{max-height:calc(100vh - var(--hh,60px) - 8px);max-height:calc(100dvh - var(--hh,60px) - 8px)}}
+
+@media(max-width:1100px){.rcols{grid-template-columns:repeat(2,minmax(0,1fr))}.team{grid-template-columns:repeat(5,minmax(0,1fr))}.dg-gs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.dg-pl{order:2;flex-basis:100%}.side{max-width:none;flex-basis:100%}}
+@media(max-width:720px){
+ body{--nav:calc(66px + env(safe-area-inset-bottom))}
+ .top{padding:8px 20px}.top .tabs{display:none}
+ #bn{position:fixed;inset:auto 0 0;z-index:21;display:flex;height:var(--nav);padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+ body.viewer #bn{z-index:62}
+ body.turn #bn{display:none}body.turn{--nav:0px}
+ #bn .bi{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:0;background:none;color:var(--mute);font-size:13px;font-weight:500}
+ #bn .bi[aria-current]{color:var(--ice);font-weight:600}
+ #bn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #bn .bdg{position:absolute;top:0;left:calc(50% + 6px);font-size:12px;padding:1px 6px}
+ #bn .pop{flex:1;display:flex}#bn .menu{top:auto;bottom:62px;right:4px}
+ main{padding:0 20px calc(var(--nav) + 28px)}
+ h1{font-size:28px}
+ .home{gap:36px;padding:20px 0 0}.hm{gap:12px}.hm h1{font-size:clamp(72px,23vw,120px)}.hm>p{font-size:17px}
+ .nowb{width:100%;flex-direction:column;align-items:stretch;gap:14px;margin-top:10px;padding:18px;font-weight:600}.nowb .big{min-height:52px}
+ .team{gap:18px 6px}.team li{font-size:13px;gap:8px}.team .emb{--s:52px!important}
+ .two{flex-direction:column;gap:36px}.two>section{order:2;flex:none}.two>nav{flex:none}.fr{min-height:64px}
+ #steps{min-height:0;padding:14px 0}#steps ol{display:none}#steps{flex-wrap:nowrap}#steps p{display:block;line-height:1.35}#steps p span{display:block;font-size:14px}#steps div{gap:8px}#steps .ghostbtn{padding:0 12px}
+ .names{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}
+ .pg .hint2{margin-left:0}.cols{gap:28px}.cols>section,.cols>aside{flex:1 1 100%;max-width:none}
+ .go{margin:0 -20px;padding:12px 20px}.go p{flex-basis:100%;font-size:15px}.go .big{width:100%}
+ .stage{min-height:400px;flex-basis:100%}
+ .otc h1{font-size:32px}.clock b{font-size:34px}.clock small{font-size:14px}
+ .dl{flex-basis:100%}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .card{min-height:112px;gap:6px;padding:10px 4px;border-radius:12px}.card .crest{--s:46px!important}.card .cn{font-size:14px}.card .ct{font-size:12px;line-height:1.3}
+ .cards.specs{grid-template-columns:minmax(0,1fr)}
+ .specs .card{display:grid;grid-template-columns:52px minmax(0,1fr);justify-items:start;gap:0 14px;min-height:92px;padding:12px;text-align:left}
+ .specs .card .emb{--s:52px!important;grid-row:1/span 4}.specs .card .cn{font-size:17px}.specs .card .ct{font-size:14px}
+ .rbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rt{font-size:13px}.rt b{font-size:14px}.yt-box .rt span{display:none}
+ .lock{flex-direction:column;align-items:stretch;gap:8px;padding:12px 0}.lock p{text-align:center;font-size:15px}.lk-btn{min-height:58px}
+ #yt{padding:12px;bottom:var(--nav)}
+ #yt:has(.turn){padding:0;background:var(--bg)}
+ .yt-box{padding:18px}.yt-box .lock{bottom:-18px;margin-bottom:-18px;padding-bottom:16px}
+ .yt-box.turn{display:flex;flex-direction:column;width:100%;height:100%;border:0;border-radius:0;padding:16px 20px 18px}.yt-box.turn .lock{margin-top:auto}
+ .yt-h{margin-bottom:16px}.yt-h small{font-size:15px} 
+ #lu{padding-left:12px;padding-right:12px}.lu-head{flex-direction:column;align-items:center;gap:2px}.lu-head .lk{display:none}
+ #lu .lu-list{grid-template-rows:repeat(10,minmax(0,1fr));overflow:visible}
+ #lu .lu{grid-template-columns:24px 40px minmax(0,1fr);align-content:center;gap:0 12px;padding:2px 10px}#lu .lu-role{grid-column:1;grid-row:1/3}#lu .lu-role b{display:none}
+ #lu .lu>.combo{grid-row:1/3}#lu .lu .crest{--s:36px!important}#lu .lu .badge .emb{--s:18px!important}#lu :is(.lu-who,.lu-spec){grid-column:3;text-align:left}#lu .lu-who b{font-size:17px}#lu .lu-who i{font-size:14px}#lu .lu-spec{font-size:14px}
+ .trade{gap:40px;padding:16px 0}.rl2{grid-template-columns:minmax(0,1fr)}.trade .big{width:100%}
+ .fin{gap:32px;padding:8px 0}.fin-act{width:100%;margin:0}.fin-act .big{width:100%}.fin-act .ghostbtn{flex:1}
+ .rcols,.md-box .rcols{grid-template-columns:minmax(0,1fr);gap:24px}.rcols li{min-height:60px}
+ .sets{grid-template-columns:minmax(0,1fr)}.cr2{grid-template-columns:minmax(0,1fr) auto}.cr2 b{grid-column:1/-1}.cr2 .stp:last-child{grid-column:2}
+ .dgp{gap:16px;padding-top:16px;padding-bottom:84px}.dg{gap:16px}.dg-ttl select{font-size:26px}
+ .dg-end{width:100%;margin:0}.dg-end .ghostbtn{flex:1 1 auto;padding:0 10px}
+ .dg-res{flex-basis:100%}.dg-g{padding:12px 16px 8px}.dg-s{min-height:58px}
+ .dg-go{position:fixed;inset:auto 0 var(--nav);z-index:15;flex-wrap:nowrap;padding:12px 20px;border-top:1px solid var(--line);background:var(--bg)}.dg-go .big{flex:1;padding:0 12px}.dg-gear span{display:none}
+ .dg-empty{padding:56px 0}
+}
+@media(max-height:820px) and (min-width:1000px){.card{min-height:128px}.dl{gap:16px}.ol li{min-height:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div class="aur"></div>
-<canvas id="bg"></canvas>
+<canvas id="bg" aria-hidden="true"></canvas>
 <div id="app">
   <header class="top">
-    <div class="brand"><span class="lk">LANK</span><span class="bt draft-only">Pick of the Lich · Class &amp; Role Draft</span></div>
-    <nav class="tabs" role="tablist" aria-label="Sidans delar">
-      <button type="button" class="tab" role="tab" id="t-raid" data-act="tab" data-t="raid" aria-selected="true">Raid-draft<span class="tab-n" id="t-live"></span></button>
-      <button type="button" class="tab" role="tab" id="t-dungeon" data-act="tab" data-t="dungeon" aria-selected="false">Dungeon-rosters</button>
-    </nav>
-    <div class="phase draft-only" id="phase">Förberedelser</div>
-    <div class="tools">
-      <button class="tb draft-only" data-act="undo" id="b-undo" title="Ångra senaste valet (Ctrl+Z)" hidden>Ångra</button>
-      <button class="tb tbi ico draft-only" data-act="settings" id="b-set" title="Inställningar: raidens platser, max per klass och pick-klocka" aria-label="Inställningar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
-      <button class="tb draft-only" data-act="join-open" id="b-me" hidden>Välj ditt namn</button>
-      <button class="tb draft-only" data-act="role" id="b-role" hidden>Moderatorläge</button>
-      <button class="tb tbi" data-act="modlogin" id="b-login" title="Logga in som moderator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="s" x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Moderator</button>
-      <button class="tb tbi ico" data-act="mute" id="b-mute" title="Ljud på (klicka för att stänga av)" aria-label="Ljud på"></button>
-      <button class="tb draft-only" data-act="restart" id="b-restart" hidden>Ny draft</button>
-    </div>
+    <a class="lk" href="#start" aria-label="LANK, till startsidan">LANK</a>
+    <nav class="tabs" id="tabs" aria-label="Funktioner"></nav>
+    <div class="who pop"><button type="button" id="b-who" data-act="who" aria-haspopup="true" aria-expanded="false"></button><div class="menu" id="who-m" hidden></div></div>
   </header>
   <main>
+    <div id="steps"></div>
+    <section class="screen" id="s-start"></section>
     <section class="screen" id="s-setup"></section>
     <section class="screen" id="s-lottery"></section>
     <section class="screen" id="s-draft"></section>
@@ -602,7 +527,7 @@ body.tab-dungeon .tools{margin-left:auto}
     <section class="screen" id="s-trade"></section>
     <section class="screen" id="s-dungeon"></section>
   </main>
-  <footer class="ticker"><div class="tk-l">LANK LIVE</div><div class="tk-t"><div id="tk"></div></div></footer>
+  <nav id="bn" aria-label="Funktioner"></nav>
 </div>
 
 <div id="fx" aria-live="assertive">
@@ -627,7 +552,7 @@ body.tab-dungeon .tools{margin-left:auto}
 <div id="yt" aria-live="polite"></div>
 <div id="md"></div>
 <div id="toast" role="status"></div>
-<div id="nomod" role="status">Ingen moderator är aktiv just nu. Draften fortsätter när någon loggar in som moderator (knappen uppe till höger).</div>
+<div id="nomod" role="status">Ingen moderator är aktiv just nu. Draften fortsätter när någon loggar in som moderator i menyn uppe till höger.</div>
 <canvas id="fxc"></canvas>
 
 <script>
@@ -690,7 +615,6 @@ if(cfg){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const fullRows=()=>lockedPs().map(p=>{const q=pickOf(p);return`<li class="in lkd" style="--c:${C[q.id].c}"><b>🔒</b><span>${esc(S.names[p])} <small style="font:500 13px Inter;color:var(--mute)">${C[q.id].s[q.s][0]} ${C[q.id].n}</small></span></li>`}).join('');
 const ordSv=n=>{const m=n%100,l=n%10;return n+':'+((l===1||l===2)&&m!==11&&m!==12?'a':'e')};
 const N=10, KEY='lank-wotlk-draft-v1';
 
@@ -709,11 +633,11 @@ const RG={
  F:'<path class="s" d="M17 3v3l-8 8-3-3 8-8z"/><path d="M4 10l6 6M7 13l-3 3"/><path d="M18 13.5v7M14.5 17h7" stroke-width="2.4"/>'
 };
 const CLASSES=[
- {id:'deathknight',n:'Death Knight',c:'#C41E3A',i:'classicon_deathknight',t:'Befriad från Lich Kingens grepp. Nu är det personligt.',s:[
+ {id:'deathknight',n:'Death Knight',c:'#E0566E',i:'classicon_deathknight',t:'Befriad från Lich Kingens grepp. Nu är det personligt.',s:[
   ['Blood','T','blood','Självläkande vägg av blod och is.'],
   ['Frost','M','frost','Dual-wield och Obliterate-crits.'],
   ['Unholy','M','unholy','Sjukdomar, ghouls och Gargoyle.']]},
- {id:'druid',n:'Druid',c:'#FF7C0A',i:'classicon_druid',t:'Fyra roller, en klass. Den ultimata hybriden.',s:[
+ {id:'druid',n:'Druid',c:'#FF8B33',i:'classicon_druid',t:'Fyra roller, en klass. Den ultimata hybriden.',s:[
   ['Balance','R','balance','Starfall och Eclipse-procs.'],
   ['Feral (Bear)','T','bear','Björntank med absurd mängd HP.'],
   ['Feral (Cat)','M','cat','Bleeds, Shred och Savage Roar.'],
@@ -738,11 +662,11 @@ const CLASSES=[
   ['Assassination','M','vial','Mutilate och gift på gift.'],
   ['Combat','M','swords','Killing Spree och Blade Flurry.'],
   ['Subtlety','M','mask','Shadow Dance och Shadowstep.']]},
- {id:'shaman',n:'Shaman',c:'#0070DD',i:'classicon_shaman',t:'Totems, Bloodlust och elementens vrede.',s:[
+ {id:'shaman',n:'Shaman',c:'#4C9BF0',i:'classicon_shaman',t:'Totems, Bloodlust och elementens vrede.',s:[
   ['Elemental','R','bolt','Lava Burst och Thunderstorm.'],
   ['Enhancement','M','axe','Maelstrom Weapon och Feral Spirits.'],
   ['Restoration','H','waves','Chain Heal och Riptide.']]},
- {id:'warlock',n:'Warlock',c:'#8788EE',i:'classicon_warlock',t:'Demoner, DoTs och soulstones.',s:[
+ {id:'warlock',n:'Warlock',c:'#A3A4F5',i:'classicon_warlock',t:'Demoner, DoTs och soulstones.',s:[
   ['Affliction','R','spiral','Haunt och DoTs som aldrig släpper.'],
   ['Demonology','R','horns','Metamorphosis och Felguard.'],
   ['Destruction','R','meteor','Chaos Bolt rakt i ansiktet.']]},
@@ -765,7 +689,7 @@ const rid=()=>Math.random().toString(36).slice(2,10);
 const fresh=(keep)=>({gid:keep&&keep.gid||rid(),nicks:[],phase:'setup',names:keep?keep.names:Array(N).fill(''),comp:keep?keep.comp:{...DEF_MAX},min:keep&&keep.min?keep.min:{...DEF_MIN},max:keep?keep.max:1,clock:keep?keep.clock:600,locks:keep&&Array.isArray(keep.locks)?keep.locks:Array(N).fill(null),trade:keep&&keep.trade===false?false:true,tradeTime:keep&&Number.isFinite(keep.tradeTime)?keep.tradeTime:120,sv:keep&&keep.sv||0,offers:[],swaps:[],v2:1,order:[],rev:0,p1:[],p2:[]});
 let S=fresh(), sel=null, busy=false, closer=null, mdClose=null;
 const valid=d=>d&&typeof d==='object'&&Array.isArray(d.names)&&d.names.length===N&&d.comp&&Array.isArray(d.p1)&&Array.isArray(d.p2)&&Array.isArray(d.order)&&typeof d.phase==='string';
-function save(){if(isPlayer())return ticker();S.sv=(S.sv||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ticker();publish()}
+function save(){if(isPlayer())return;S.sv=(S.sv||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}publish()}
 const cap=()=>S.max||99;
 const order2=()=>[...S.order].reverse();
 const clsOf=p=>S.p1[S.order.indexOf(p)];
@@ -829,13 +753,14 @@ function slotOptions(r,id){
   return opts;
 }
 function roleFree(r,id){const rem=baseRem();S.p2.forEach(x=>rem[x.slot]--);return roleSlots(r,id).some(sl=>rem[sl]>0)}
+/* places per role in the spec draft: how many are left, who has them, and which ones the player's class can take */
 function rolesBar(r2,cls){
-  const ro=roster(),o2=order2(),can=cls?rolesFor(order2()[S.p2.length],cls.id):[];
-  return '<div class="rbar">'+SLOTS.filter(s=>S.comp[s[0]]).map(([k,n,r])=>{
+  const ro=roster(),can=cls?rolesFor(order2()[S.p2.length],cls.id):[];
+  return '<div class="rbar">'+SLOTS.filter(s=>S.comp[s[0]]).map(([k,n])=>{
     const tot=S.comp[k],mn=minOf(k),got=ro[k],left=tot-got.length;
     const fits=r2&&left>0&&can.some(x=>slotOptions(x,cls.id).includes(k));
-    const who=got.map(p=>{const q=pickOf(p);return q?'<i style="--c:'+C[q.id].c+'">'+esc(S.names[p])+'</i> '+C[q.id].s[q.s][0]+(q.locked?' (låst)':''):''}).join('<br>');
-    return '<div class="rt '+((r2||got.length)&&!left?'full':'')+(fits?' can':'')+'" style="--rc:'+ROLES[r].c+'">'+pip(r)+'<span><b>'+n+'</b><span class="left">'+(r2||got.length?(left?(mn===tot?left+' av '+tot+' kvar':got.length+' valda · '+mn+'–'+tot):'Fullt'):(mn===tot?tot+(tot>1?' platser':' plats'):mn+'–'+tot+' platser'))+'</span>'+(who?'<span class="wh">'+who+'</span>':'')+'</span></div>'}).join('')+'</div>';
+    const who=got.map(p=>{const q=pickOf(p);return q?'<i style="--c:'+C[q.id].c+'">'+esc(S.names[p])+'</i>':''}).join(', ');
+    return '<div class="rt'+(fits?' can':'')+'"><b>'+n.replace(' DPS','')+'</b>'+(!left?'Fullt':mn===tot?left+' av '+tot+(tot>1?' lediga':' ledig'):got.length+' valda, '+mn+' till '+tot)+(who?'<span><br>'+who+'</span>':'')+'</div>'}).join('')+'</div>';
 }
 function roster(){
   const o2=order2(),out={};
@@ -884,7 +809,9 @@ let W=0,H=0,DPR=1;
 function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const c of[bg,fc]){c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px'}bx.setTransform(DPR,0,0,DPR,0,0);fx2.setTransform(DPR,0,0,DPR,0,0)}
 const resizer=()=>size();addEventListener('resize',resizer);size();
 const flakes=Array.from({length:reduce?40:150},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.4,vy:Math.random()*.6+.2,ph:Math.random()*6.28,a:Math.random()*.6+.2}));
-function snow(){bx.clearRect(0,0,W,H);for(const f of flakes){if(!reduce){f.y+=f.vy*(f.r*.6);f.ph+=.01;f.x+=Math.sin(f.ph)*.35;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}}
+/* it only snows on the start page */
+function snow(){if(!document.body.classList.contains('on-start')){if(!reduce)requestAnimationFrame(snow);return}
+  bx.clearRect(0,0,W,H);for(const f of flakes){if(!reduce){f.y+=f.vy*(f.r*.6);f.ph+=.01;f.x+=Math.sin(f.ph)*.35;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}}
   bx.globalAlpha=f.a;bx.fillStyle=f.r>1.8?'#cfefff':'#fff';bx.beginPath();bx.arc(f.x,f.y,f.r,0,6.283);bx.fill()}bx.globalAlpha=1;if(!reduce)requestAnimationFrame(snow)}
 snow();
 let parts=[],running=false;
@@ -952,23 +879,29 @@ function autoPick(){
   if(!opts.length)return;
   sel=opts[Math.floor(Math.random()*opts.length)];toast('Tiden gick ut! Valet slumpades.');lockIn();
 }
-function updateClock(){const n=$('#ck-n');if(!n)return;const ck=$('#ck'),l=$('#ck-l'),ring=$('#ck-r');
-  if(!S.clock){ck.className='clock off';n.textContent='∞';l.textContent='Ingen klocka';ring.style.strokeDashoffset=0;return}
-  const over=left<=0;n.textContent=over?'+'+fmt(-left):fmt(left);l.textContent=over?'Övertid':'Tid kvar';
-  ck.className='clock'+(over?' over':left<=10?' warn':'');ring.style.strokeDashoffset=263.9*(1-Math.max(0,left)/S.clock)}
-
-/* ---------- ticker ---------- */
-function ticker(){const p=['LANK Pick of the Lich 2026','Class & Role Draft','Wrath of the Lich King','Northrend väntar'];
-  if(S.phase==='lottery')S.order.slice(0,S.rev).forEach((x,k)=>p.push(`Pick #${k+1}: ${S.names[x]}`));
-  S.p1.forEach((c,k)=>p.push(`R1 #${k+1} ${S.names[S.order[k]]} – ${C[c].n}`));
-  const o2=order2();S.p2.forEach((x,k)=>{const id=clsOf(o2[k]);p.push(`R2 #${k+1} ${S.names[o2[k]]} – ${C[id].s[x.s][0]} ${C[id].n} (${SL[x.slot].n})`)});
-  const h=p.map(x=>`<span>${esc(x)}</span><i>◆</i>`).join('');const t=$('#tk');t.innerHTML=h+h;t.style.animationDuration=Math.max(25,p.join('').length*.22)+'s'}
+function updateClock(){
+  const over=left<=0,t=!S.clock?'':over?'+'+fmt(-left):fmt(left);$$('.ckm').forEach(e=>{e.textContent=t;e.classList.toggle('warnt',!!S.clock&&left<=10)});
+  const n=$('#ck-n');if(!n)return;const ck=$('#ck'),l=$('#ck-l');
+  n.textContent=t;l.textContent=!S.clock?'Ingen klocka':over?'övertid':'kvar att välja';
+  ck.className='clock'+(!S.clock?'':over?' over':left<=10?' warn':'')}
 
 /* ---------- screens ---------- */
-const PH={setup:'Förberedelser',lottery:'Draftlotteriet',draft1:'Round 1 · Klassdraft',draft2:'Round 2 · Specdraft',trade:'Tradefönster',final:'Raid roster'};
-function muteBtn(){const b=$('#b-mute');if(!b)return;const m=sfx.muted;
-  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="s" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${m?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/>'}</svg>`;
-  b.title=m?'Ljud av (klicka för att slå på)':'Ljud på (klicka för att stänga av)';b.setAttribute('aria-label',m?'Ljud av':'Ljud på');b.classList.toggle('off',m)}
+const STEPS=[['Förberedelser',['setup']],['Lotteri',['lottery']],['Klass',['draft1']],['Spec',['draft2']],['Tradefönster',['trade']],['Klar',['final']]];
+/* writes only what changed, so focus and open menus survive an update */
+const paint=(e,x)=>{if(e&&e._h!==x){e._h=x;e.innerHTML=x}};
+/* where the draft is, and the moderator's tools for it */
+function renderSteps(){
+  const l=STEPS.filter(([n])=>S.trade!==false||n!=='Tradefönster'||S.phase==='trade'),at=l.findIndex(([,p])=>p.includes(S.phase)),mod=!isPlayer();
+  paint($('#steps'),`<ol>${l.map(([n],i)=>`<li${i===at?' aria-current="step"':i<at?' class="done"':''}><i>${i<at?'✓':i+1}</i>${n}</li>`).join('')}</ol><p><span>Steg ${at+1} av ${l.length}</span> ${l[at]?l[at][0]:''}</p>
+  <div>${mod&&(S.phase.startsWith('draft')||S.phase==='trade'||S.phase==='final')?'<button type="button" class="ghostbtn" data-act="undo" title="Ångra senaste valet (Ctrl+Z)">Ångra</button>':''}${mod&&S.phase!=='setup'?'<button type="button" class="ghostbtn" data-act="restart">Ny draft</button>':''}${S.phase==='setup'?'<button type="button" class="ghostbtn" data-act="howto">Så funkar draften</button>':`<button type="button" class="ghostbtn" data-act="howto" aria-label="Så funkar draften">?</button>`}</div>`);
+}
+function howTo(){ask('Så funkar draften',`<ul class="howto">
+  <li><b>Lotteriet.</b> Ordningen slumpas och avslöjas en i taget, från första till sista valet. Den som har låst klass hamnar först i klassdraften, och därmed sist i specdraften.</li>
+  <li><b>Klass.</b> Ni väljer klass i lottad ordning. Välj på mobilen när det är din tur. Ingen ser valet förrän det avslöjas.</li>
+  <li><b>Spec.</b> Omvänd ordning. Den som valde klass sist väljer spec först.</li>
+  <li><b>Tradefönstret.</b> Den som öppnar sig för byte är med i en lottning när tiden är slut. Klass och spec lottas om mellan alla som är öppna. Ingen ser vilka de är, bara hur många.</li>
+  <li><b>Lås.</b> Med hänglåset kan moderatorn låsa en klass i förväg, eller begränsa vilka specar som går att välja. En enda spec låser helt. Den som är låst är inte med i tradefönstret.</li>
+  <li>Val som skulle göra raiden omöjlig att fylla är spärrade.</li></ul>`,[{label:'Stäng',value:1,cls:'pri'}])}
 function migrate(){
   if(!S.comp||!('T' in S.comp)||'MT' in S.comp||'F' in S.comp){S.comp={...DEF_MAX};S.min={...DEF_MIN};
     if(Array.isArray(S.p2)&&S.p2.some(x=>!SK.includes(x.slot))){S.p2=[];if(S.phase==='final')S.phase='draft2'}}
@@ -982,16 +915,12 @@ function migrate(){
   if(!Number.isFinite(S.tradeTime))S.tradeTime=120;
 }
 function render(){
-  migrate();document.body.classList.toggle('viewer',isPlayer());updateNetUI();muteBtn();
+  migrate();document.body.classList.toggle('viewer',isPlayer());updateNetUI();
   const scr=S.phase.startsWith('draft')?'draft':S.phase;
-  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===(TAB==='dungeon'?'s-dungeon':'s-'+scr)));
-  $('#phase').textContent=PH[S.phase]||'';
-  $('#b-undo').hidden=isPlayer()||!(S.phase.startsWith('draft')||S.phase==='trade'||S.phase==='final');
-  $('#b-restart').hidden=isPlayer()||S.phase==='setup';
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===(TAB==='raid'?'s-'+scr:'s-'+TAB)));
   if(!S.phase.startsWith('draft'))stopClock();
   (({setup:renderSetup,lottery:renderLottery,draft1:renderDraft,draft2:renderDraft,trade:renderTrade,final:renderFinal})[S.phase]||renderSetup)();
-  ticker();
-  viewerUI();updateTabs();if(TAB==='dungeon')renderDungeon();
+  renderSteps();viewerUI();updateTabs();const t=tabOf(TAB);if(t&&t.render)t.render();
 }
 
 const IC={
@@ -1001,11 +930,11 @@ const IC={
   mask:'<svg viewBox="0 0 24 24"><path class="s" d="M2.5 8.5c3.2-1.6 6.3-1.6 9.5 0 3.2-1.6 6.3-1.6 9.5 0 0 5-2.6 8-5.2 8-2.2 0-3-2.2-4.3-2.2S9.9 16.5 7.7 16.5C5.1 16.5 2.5 13.5 2.5 8.5z"/><ellipse cx="7.6" cy="11" rx="1.9" ry="1.3"/><ellipse cx="16.4" cy="11" rx="1.9" ry="1.3"/></svg>',
   gear:'<svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>'};
 function pIcons(p){
-  const on=!!NET.claims[p];
-  let h=on?`<i class="ic ph" title="Ansluten via mobilen, väljer själv">${IC.phone}</i>`:`<i class="ic ho" title="Moderatorn väljer åt spelaren">${IC.host}</i>`;
-  if(on&&!isPlayer()&&NET.nick[p]&&!(S.nicks&&S.nicks[p]))h+=`<i class="ic nk" title="Har ett hemligt nick">${IC.mask}</i>`;
-  return h;
+  if(NET.off)return'';const on=!!NET.claims[p];
+  return(on&&!isPlayer()&&NET.nick[p]&&!(S.nicks&&S.nicks[p])?`<span title="Har ett hemligt nick">${IC.mask}</span>`:'')+(on?'<span class="on">Ansluten</span>':'<span>Inte ansluten</span>');
 }
+/* in the order list: a dot for those who choose on their own phone */
+const pDot=p=>NET.claims[p]?'<i class="dot" title="Ansluten, väljer själv"></i>':'';
 function compErr(){const mn=SK.reduce((a,k)=>a+minOf(k),0),mx=SK.reduce((a,k)=>a+S.comp[k],0);
   if(mn>N)return`Minimum blir ${mn} platser, men raiden har bara ${N}.`;
   if(mx<N)return`Max blir ${mx} platser, men raiden behöver ${N}.`;
@@ -1017,17 +946,17 @@ function compErr(){const mn=SK.reduce((a,k)=>a+minOf(k),0),mx=SK.reduce((a,k)=>a
   if(!feasible(baseRem(),Array(M_()).fill(null),capsFor(lockedCls())))return'De platserna går inte att fylla med WotLK:s klasser och nuvarande max per klass.';return''}
 function settingsHtml(){const mn=SK.reduce((a,k)=>a+minOf(k),0),mx=SK.reduce((a,k)=>a+S.comp[k],0),okT=mn<=N&&mx>=N;
   const stp=(k,n,f,v)=>`<span class="stp"><small>${f==='min'?'Min':'Max'}</small><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="-1" aria-label="${f==='min'?'Lägre minimum':'Lägre max'} ${n}">−</button><span class="v">${v}</span><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="1" aria-label="${f==='min'?'Högre minimum':'Högre max'} ${n}">+</button></span>`;
-  return`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="Inställningar"><h2>Inställningar</h2>
+  return`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="Regler för draften"><h2>Regler för draften</h2>
     <h3>Raidens platser</h3>
-    <div class="comp">${SLOTS.map(([k,n,r])=>`<div class="cr2">${pip(r)}<b>${n}</b>${stp(k,n,'min',minOf(k))}${stp(k,n,'max',S.comp[k])}</div>`).join('')}</div>
+    <div>${SLOTS.map(([k,n])=>`<div class="cr2"><b>${n}</b>${stp(k,n,'min',minOf(k))}${stp(k,n,'max',S.comp[k])}</div>`).join('')}</div>
     <div class="tot"><span>Min ${mn} · Max ${mx}</span><span class="${okT?'good':'bad'}">Raiden: ${N} platser</span></div>
     <p class="hint2">En färdig raid måste ha minst <i>Min</i> och högst <i>Max</i> spelare i varje roll.</p>
     <div class="sets">
       <label>Max per klass<select id="max">${[[1,'1 (unika klasser)'],[2,'2'],[3,'3'],[0,'Obegränsat']].map(([v,t])=>`<option value="${v}" ${S.max===v?'selected':''}>${t}</option>`).join('')}</select></label>
-      <label>Pick-klocka<select id="clock">${[[0,'Av'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min'],[900,'15 min'],[1200,'20 min']].map(([v,t])=>`<option value="${v}" ${S.clock===v?'selected':''}>${t}</option>`).join('')}</select></label>
+      <label>Tid per val<select id="clock">${[[0,'Av'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min'],[900,'15 min'],[1200,'20 min']].map(([v,t])=>`<option value="${v}" ${S.clock===v?'selected':''}>${t}</option>`).join('')}</select></label>
       <label>Tradefönster<select id="trade">${[['off','Av'],['60','På · 1 min'],['120','På · 2 min'],['180','På · 3 min'],['300','På · 5 min'],['600','På · 10 min'],['0','På · ingen tidsgräns']].map(([v,t])=>`<option value="${v}" ${(S.trade===false?'off':String(S.tradeTime))===v?'selected':''}>${t}</option>`).join('')}</select></label>
     </div>
-    <p class="hint2">När pick-klockan går ut slumpas ett giltigt val automatiskt. I tradefönstret kan spelarna flagga sig som öppna för byte. Då kan vem som helst ta deras plats direkt, och line-upen spikas när tiden är slut.</p>
+    <p class="hint2">När tiden för ett val går ut slumpas ett giltigt val. I tradefönstret kan spelarna öppna sig för byte. När fönstret stänger lottas klass och spec om mellan alla som är öppna.</p>
     <p class="set-err" id="set-err">${compErr()}</p>
     <div class="md-btns"><button type="button" class="pri" data-close>Klar</button></div></div>`}
 function openSettings(){
@@ -1068,23 +997,23 @@ async function presentLocked(){const ls=lockedPs(),cs=S.names.map((_,p)=>p).filt
   const items=ls.map(p=>{const q=pickOf(p);return[C[q.id].c,sEmb(q.id,q.s,30),esc(S.names[p]),`${C[q.id].s[q.s][0]} ${C[q.id].n}`]})
     .concat(cs.map(p=>{const l=clsLockOf(p);return[C[l.c].c,cEmb(l.c,30),esc(S.names[p]),C[l.c].n+(l.ss.length?' · '+l.ss.map(j=>C[l.c].s[j][0]).join(' / '):'')]}));
   await banner('Förvalda',items.length>1?'Låsta i förväg':'Låst i förväg',(ls.length?'Helt låsta är inte med i draften. ':'')+(cs.length?'Med låst klass hoppar man över klassdraften men är med i specdraften.':''),items.map(([c,e,n,t],i)=>`<span style="--c:${c};animation-delay:${.7+i*.12}s">${e}${n} <b>${t}</b></span>`).join(''))}
+/* the rules in words */
+function rulesText(){
+  const n=(k,one,many)=>{const a=minOf(k),b=S.comp[k];return a===b?a+' '+(a===1?one:many):a+' till '+b+' '+many},m=s=>s<60?s+' sekunder':s===60?'1 minut':s/60+' minuter';
+  return`${n('T','tank','tankar')}, ${n('H','healer','healers')}, ${n('M','melee','melee')}, ${n('R','ranged','ranged')}. ${S.max===1?'Unika klasser':S.max?'Högst '+S.max+' av varje klass':'Fritt antal av varje klass'}. ${S.clock?m(S.clock)[0].toUpperCase()+m(S.clock).slice(1)+' per val':'Ingen klocka'}. ${S.trade===false?'Inget tradefönster':S.tradeTime?'Tradefönster i '+m(S.tradeTime):'Tradefönster utan tidsgräns'}.`;
+}
 function renderSetup(){
+  const mod=!isPlayer();
   $('#s-setup').innerHTML=`
-  <div class="hero"><h1 class="lank">LANK</h1><p class="sub">Pick of the Lich</p><p class="sub2">Class &amp; Role Draft inför Wrath of the Lich King. Tio spelare, två rundor, en raid.</p></div>
-  <div class="setup">
-    <div class="panel"><h2>Spelarna</h2>
-      <div class="names">${S.names.map((n,i)=>`<label class="nm"><span>${i+1}</span><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="Spelare ${i+1}" autocomplete="off" aria-label="Spelare ${i+1}"${isPlayer()?' readonly':''}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockBtn(i)}</label>`).join('')}</div>
-      <ul class="rules">
-        <li><b>Lotteriet:</b> ordningen slumpas och avslöjas en i taget, från första till sista valet. Spelare med låst klass hamnar alltid först i klassdraften, och därmed sist i specdraften.</li>
-        <li><b>Round 1, klass:</b> man väljer klass i lottad ordning.</li>
-        <li><b>Round 2, spec:</b> omvänd ordning. Den som valde klass sist väljer spec först.</li>
-        <li><b>Lås:</b> klicka på hänglåset. Lås bara klassen så hoppar spelaren över klassdraften, eller begränsa vilka specar hen får välja. En enda spec låser spelaren helt. Låsta spelare är inte med i tradefönstret.</li>
-        <li>Val som skulle göra raiden omöjlig att fylla låses automatiskt.</li>
-      </ul>
-    </div>
-    <div class="panel netp" id="net"></div>
+  <div class="cols">
+    <section>
+      <div class="pg"><h1>Vilka är med?</h1>${mod?'<p class="hint2">Lås med hänglåset om någon redan har sin klass</p>':''}</div>
+      <div class="names">${S.names.map((n,i)=>`<div class="nm"><i>${i+1}</i><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="Spelare ${i+1}" autocomplete="off" aria-label="Spelare ${i+1}"${mod?'':' readonly'}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockBtn(i)}</div>`).join('')}</div>
+      <div class="rs"><p>${rulesText()}</p>${mod?'<button type="button" class="ghostbtn" data-act="settings">Ändra regler</button>':''}</div>
+    </section>
+    <aside id="net"></aside>
   </div>
-  <div class="go"><p id="su-err"></p><button class="big" data-act="go" id="go">Starta draftlotteriet</button></div>`;
+  <div class="go"><p id="su-err"></p><button class="big" data-act="go" id="go">Starta lotteriet</button></div>`;
   validate();updateNetUI();
 }
 function validate(){
@@ -1093,34 +1022,34 @@ function validate(){
   if(nm.some(x=>!x))m=`Fyll i alla tio namn (${nm.filter(Boolean).length}/10).`;
   else if(new Set(nm.map(x=>x.toLowerCase())).size<N)m='Två spelare har samma namn.';
   else m=compErr();
-  err.textContent=m;btn.disabled=!!m;
+  err.textContent=m||'Alla tio namn är ifyllda. Ordningen lottas när du startar.';err.classList.toggle('bad',!!m);btn.disabled=!!m;
 }
 
 function renderLottery(){
   const L=isPlayer()&&Number.isInteger(S.cnt)?S.cnt:S.order.length,done=S.rev>=L,inOrd=p=>{const i=S.order.indexOf(p);return i>-1&&i<S.rev};
   $('#s-lottery').innerHTML=`
   <div class="lot">
-    <div class="stage panel" id="stage">
-      <div class="ghost" id="st-gh">${done?'':'#'+(S.rev+1)}</div>
-      <div class="st-lbl" id="st-lbl">${done?'Ordningen är klar':'Draftlotteriet'}</div>
-      <div class="st-nm" id="st-nm">${done?esc(S.names[S.order[0]])+' börjar':'Vem väljer först?'}</div>
-      <div class="st-sub" id="st-sub">${done?`…och ${esc(S.names[S.order[L-1]])} väljer spec först i Round 2.`:'Ordningen avslöjas från första till sista valet.'}</div>
+    <div class="stage" id="stage">
+      <div class="st-no" id="st-gh">${done?'':S.rev+1}</div>
+      <div class="st-lbl" id="st-lbl">${done?'Ordningen är klar':'Vem får välja som nummer '+(S.rev+1)+'?'}</div>
+      <div class="st-nm" id="st-nm">${done?esc(S.names[S.order[0]])+' börjar':'Lotteriet'}</div>
+      <div class="st-sub" id="st-sub">${done?`${esc(S.names[S.order[L-1]])} väljer klass sist, men spec först.`:'Ordningen avslöjas från första till sista valet.'}</div>
       <span class="ring"></span>
-      <div class="st-act">${done?`<button class="big" data-act="r1">Starta Round 1: klassdraften</button>`:`<button class="big" data-act="reveal" id="st-btn">Avslöja pick #${S.rev+1}</button><button class="ghostbtn" data-act="revall">Avslöja resten direkt</button>`}</div>
+      <div class="st-act">${done?`<button class="big" data-act="r1">Starta klassdraften</button>`:`<button class="big" data-act="reveal" id="st-btn">Avslöja nästa</button><button class="ghostbtn" data-act="revall">Avslöja resten</button>`}</div>
       <div class="pool">${S.names.map((n,p)=>lockOf(p)?'':`<span class="chip ${inOrd(p)?'gone':''}" id="ch${p}">${esc(n)}</span>`).join('')}</div>
     </div>
-    <div class="panel order"><h3>Draftordning · Round 1</h3>
-      <ol>${fullRows()}${Array.from({length:L},(_,i)=>{const p=S.order[i];return`<li class="${i<S.rev?'in':''}" id="lo${i}"><b>${i+1}</b><span>${i<S.rev?esc(S.names[p])+nickTag(p):'? ? ?'}</span></li>`}).join('')}</ol>
-      <p class="hint2">Round 2 (spec) går i omvänd ordning: nummer ${L} börjar.</p>
-    </div>
+    <aside class="side"><h2>Ordning</h2>
+      <ol class="ol order">${boardLocked()}${Array.from({length:L},(_,i)=>{const p=S.order[i];return`<li class="${i<S.rev?'in':''}" id="lo${i}"><b>${i+1}</b><span class="bn">${i<S.rev?esc(S.names[p])+nickTag(p):'Inte avslöjad'}</span></li>`}).join('')}</ol>
+      <p class="hint2">Specdraften går i omvänd ordning, så nummer ${L} börjar där.</p>
+    </aside>
   </div>`;
 }
-function revealRow(k){const p=S.order[k];if(nk(p)){S.nicks=S.nicks||[];S.nicks[p]=nk(p)}const li=$('#lo'+k);if(li){li.className='in new';li.querySelector('span').innerHTML=esc(S.names[p])+nickTag(p)}const ch=$('#ch'+S.order[k]);ch&&ch.classList.add('gone')}
+function revealRow(k){const p=S.order[k];if(nk(p)){S.nicks=S.nicks||[];S.nicks[p]=nk(p)}const li=$('#lo'+k);if(li){li.className='in new';li.querySelector('.bn').innerHTML=esc(S.names[p])+nickTag(p)}const ch=$('#ch'+S.order[k]);ch&&ch.classList.add('gone')}
 async function revealNext(){
   if(busy||S.rev>=S.order.length)return;busy=true;
   const k=S.rev,target=S.order[k],pool=S.order.slice(k).filter(p=>!!clsLockOf(p)===!!clsLockOf(target)),st=$('#stage'),nm=$('#st-nm'),lbl=$('#st-lbl'),sub=$('#st-sub'),btn=$('#st-btn');
-  btn.disabled=true;$('#st-gh').textContent='#'+(k+1);const n=ovNew({k:'roll',i:k,ph:'roll'});
-  lbl.textContent=k===0?'Första valet går till':k===S.order.length-1?'Och sist ut…':`Pick #${k+1}`;lbl.classList.remove('slam');void lbl.offsetWidth;lbl.classList.add('slam');
+  btn.disabled=true;$('#st-gh').textContent=k+1;const n=ovNew({k:'roll',i:k,ph:'roll'});
+  lbl.textContent=k===0?'Första valet går till':k===S.order.length-1?'Och sist ut…':`Val nummer ${k+1}`;lbl.classList.remove('slam');void lbl.offsetWidth;lbl.classList.add('slam');
   sub.textContent='';sfx.whoosh();st.classList.remove('hit');st.classList.add('rolling');
   const dur=pool.length>1?2700:1800,roll=sfx.roll(dur);
   if(pool.length>1){let t=0,d=45,last=-1;while(t<dur-120){let p;do{p=pool[Math.floor(Math.random()*pool.length)]}while(p===last);last=p;nm.textContent=S.names[p];await wait(d);t+=d;d*=1.09}}
@@ -1133,76 +1062,57 @@ async function revealNext(){
   if(nick){await wait(1300);ovUpd(n,{ph:'nick'});lbl.textContent='Även känd som…';lbl.classList.remove('slam');void lbl.offsetWidth;lbl.classList.add('slam');sfx.roll(900);await wait(950);
     sub.innerHTML=`<span class="nickrev">“${esc(nick)}”</span><br>${esc(sub.textContent)}`;sfx.stamp();sfx.chime();shake();burstAt(sub,'#ffd166',160)}
   await wait(700);busy=false;ovEnd(n);
-  if(S.rev>=S.order.length){await wait(900);renderLottery()}else{btn.disabled=false;btn.textContent=`Avslöja pick #${S.rev+1}`}
+  if(S.rev>=S.order.length){await wait(900);renderLottery()}else{btn.disabled=false;btn.textContent='Avslöja nästa'}
 }
 async function revealAll(){if(busy)return;busy=true;while(S.rev<S.order.length){const k=S.rev;S.rev++;revealRow(k);sfx.tick(true);await wait(170)}save();sfx.boom();shake();busy=false;renderLottery()}
 
 function boardItems(r2,ord,k){
-  return ord.map((p,i)=>{const id=clsOf(p);let e,sub,cl,c='#8fdcff';
-    if(!r2){if(i<k){e=cEmb(S.p1[i],34);sub=C[S.p1[i]].n;cl='done';c=C[S.p1[i]].c}else{e='<span class="emb q" style="--s:34px">?</span>';sub=i===k?'Väljer nu…':'Väntar';cl=i===k?'now':'wait'}}
-    else{c=C[id].c;if(i<k){const x=S.p2[i];e=sEmb(id,x.s,34);sub=`${C[id].s[x.s][0]} ${C[id].n} · ${SL[x.slot].n}`;cl='done'}else{e=cEmb(id,34);sub=i===k?`${C[id].n} · väljer nu…`:C[id].n;cl=i===k?'now':'wait'}}
-    return`<li class="${cl}" data-p="${p}" style="--c:${c}"><b>${i+1}</b>${e}<span><span class="bn">${esc(S.names[p])} <span class="pico" data-p="${p}">${pIcons(p)}</span></span><small>${sub}</small></span></li>`}).join('');
+  return ord.map((p,i)=>{const id=clsOf(p);let sub,cl,c='#8FD8FF';
+    if(i<k){cl='done';if(r2){const x=S.p2[i];c=C[id].c;sub=C[id].s[x.s][0]+' '+C[id].n}else{c=C[S.p1[i]].c;sub=C[S.p1[i]].n}}
+    else if(i===k){cl='now';sub='Väljer nu'}else{cl='wait';sub=r2?C[id].n:clsLockOf(p)?'Förvald':'';if(r2)c=C[id].c}
+    return`<li class="${cl}" style="--c:${c}"><b>${i+1}</b><span class="bn">${esc(S.names[p])}<span class="pdot" data-p="${p}">${pDot(p)}</span></span><small>${sub}</small></li>`}).join('');
 }
-function boardLocked(){return lockedPs().map(p=>{const q=pickOf(p);return`<li class="done" style="--c:${C[q.id].c}"><b>🔒</b>${sEmb(q.id,q.s,34)}<span><span class="bn">${esc(S.names[p])}</span><small>Låst · ${C[q.id].s[q.s][0]} ${C[q.id].n}</small></span></li>`}).join('')}
-function compBoard(){
-  const ro=roster(),o2=order2();
-  const grp=[['Tanks',['T']],['Healers',['H']],['Melee DPS',['M']],['Ranged DPS',['R']]];
-  return`<div class="slots">${grp.map(([g,ks])=>{const rows=ks.flatMap(k=>Array.from({length:S.comp[k]},(_,j)=>[k,ro[k][j]]));if(!rows.length)return'';
-    return`<div class="gl">${g}</div>`+rows.map(([k,p])=>{if(p===undefined)return`<div class="slot"><span class="em0"></span><span><span class="sl">${SL[k].n}</span><span class="sn" style="color:var(--mute)">Ledig</span></span></div>`;
-      const id=clsOf(p),x=S.p2[o2.indexOf(p)];return`<div class="slot on" style="--c:${C[id].c}">${sEmb(id,x.s,36)}<span><span class="sl">${SL[k].n}</span><span class="sn">${esc(S.names[p])}</span><span class="ss">${C[id].s[x.s][0]} ${C[id].n}</span></span></div>`}).join('')}).join('')}</div>`;
-}
+function boardLocked(){return lockedPs().map(p=>{const q=pickOf(p);return`<li class="done" style="--c:${C[q.id].c}"><b title="Låst i förväg">${IC.lock}</b><span class="bn">${esc(S.names[p])}</span><small>${C[q.id].s[q.s][0]} ${C[q.id].n}</small></li>`}).join('')}
 function renderDraft(){
   const r2=S.phase==='draft2',ord=r2?order2():S.order,k=r2?S.p2.length:S.p1.length,p=ord[k];
   if(p===undefined){if(isPlayer())return;S.phase=r2?(S.trade?'trade':'final'):'draft2';if(S.phase==='trade')openTrade();save();return render()}
-  const nx=ord.slice(k+1,k+3).map(i=>esc(S.names[i])),cls=r2?C[clsOf(p)]:null,col=cls?cls.c:'#8fdcff';
+  const nx=ord.slice(k+1,k+2).map(i=>esc(S.names[i])),cls=r2?C[clsOf(p)]:null,col=cls?cls.c:'#8fdcff';
   const cards=r2?specCards(cls):classCards();
   $('#s-draft').innerHTML=draftHtml(r2,cls,col,p,k,nx,ord,cards);
   updateLock();startClock(S.phase+':'+k);updateClock();updateNetUI();setTimeout(checkRemote,60);
   if(!r2&&!isPlayer()&&clsLockOf(p))setTimeout(()=>{if(!busy&&!fxOpen&&!closer&&S.phase==='draft1'&&S.order[S.p1.length]===p&&clsLockOf(p)){sel=clsLockOf(p).c;lockIn()}},900);
 }
+const rolesTxt=id=>classRoles(id).map(r=>ROLES[r].n.replace(' DPS','')).join(', ');
 function classCards(){
   return CLASSES.map(c=>{const st=classStatus(c.id);
-    return`<button type="button" class="card ${st.ok?'':'off'}" data-act="pick" data-v="${c.id}" style="--c:${c.c}" ${st.ok?'':'aria-disabled="true"'} aria-label="${c.n}">
-      ${S.max!==1&&st.ok&&st.n?`<span class="cnt">${st.n}/${S.max||'∞'}</span>`:''}${cEmb(c.id,60)}<span class="cn">${c.n}</span><span class="roles">${classRoles(c.id).map(pip).join('')}</span>
-      ${st.ok?'':`<span class="tag ${st.why}">${st.why==='taken'?'Tagen: '+esc(st.by):'Ingen plats i raiden'}</span>`}</button>`}).join('');
+    return`<button type="button" class="card${st.ok?'':' off'}" data-act="pick" data-v="${c.id}" style="--c:${c.c}"${st.ok?'':' aria-disabled="true"'}>${cEmb(c.id,60)}<span class="cn">${c.n}</span><span class="ct">${st.ok?rolesTxt(c.id)+(S.max!==1&&st.n?`<br>${st.n} av ${S.max||'∞'} tagna`:''):st.why==='taken'?'Tagen av '+esc(st.by):'Ingen plats i raiden'}</span></button>`}).join('');
 }
 function specCards(cls){
   const cp=order2()[S.p2.length],al=cp===undefined?null:allowedSpecs(cp,cls.id);
   return cls.s.map(([n,r,ic,t],i)=>{const ban=al&&!al.includes(i),ok=!ban&&slotOptions(r,cls.id).length>0;
-    return`<button type="button" class="card ${ok?'':'off'}" data-act="pick" data-v="${i}" style="--c:${cls.c};--rc:${ROLES[r].c}" ${ok?'':'aria-disabled="true"'} aria-label="${n} ${ROLES[r].n}">
-      ${sEmb(cls.id,i,64)}<span class="cn">${n}</span><span class="rl">${ROLES[r].n}</span><span class="ct">${t}</span>
-      ${ok?'':`<span class="tag full">${ban?'Bortvald i förväg':roleFree(r,cls.id)?'Då går raiden inte att fylla':ROLES[r].n+'-platserna är fulla'}</span>`}</button>`}).join('');
+    return`<button type="button" class="card${ok?'':' off'}" data-act="pick" data-v="${i}" style="--c:${cls.c}"${ok?'':' aria-disabled="true"'}>${sEmb(cls.id,i,64)}<span class="cn">${n}</span><span class="rl">${ROLES[r].n}</span><span class="ct">${ok?t:ban?'Bortvald i förväg':roleFree(r,cls.id)?'Då går raiden inte att fylla':'Rollen är full'}</span></button>`}).join('');
 }
 function draftHtml(r2,cls,col,p,k,nx,ord,cards){
   return`
   <div class="draft">
-    <div class="dl">
-      <div class="otc" style="--c:${col}">
-        <div><div class="live"><i></i>On the clock</div><div class="who">${esc(S.names[p])}</div>
-          <div class="meta" id="otc-net" style="color:#6dfba0"></div><div class="meta">${r2?'Round 2 · Spec':'Round 1 · Klass'} · Pick ${k+1} av ${ord.length} · ${nx.length?'Härnäst: '+nx.join(', '):'Sista valet!'}</div></div>
-        ${r2?`<div class="otc-cls">${cEmb(cls.id,60)}<span>${cls.n}</span></div>`:'<span></span>'}
-        <div class="clock" id="ck"><svg viewBox="0 0 96 96"><circle class="bgc" cx="48" cy="48" r="42"/><circle class="fg" id="ck-r" cx="48" cy="48" r="42"/></svg><div><b id="ck-n"></b><small id="ck-l"></small></div></div>
-      </div>
-      ${rolesBar(r2,cls)}
-      <h2 class="h">${r2?`Välj spec för din ${cls.n}`:'Välj klass'}</h2>
-      <div class="cards ${r2?'specs':''}">${cards}</div>
+    <section class="dl">
+      <div class="otc"><div><p>Val ${k+1} av ${ord.length}. ${nx.length?'Härnäst: '+nx[0]:'Det är sista valet.'} <span id="otc-net"></span></p><h1>${r2?cEmb(cls.id,52):''}${esc(S.names[p])} väljer ${r2?'spec':'klass'}</h1></div>
+        <div class="clock" id="ck"><b id="ck-n"></b><small id="ck-l"></small></div></div>
+      ${r2?rolesBar(r2,cls):''}
+      <div class="cards${r2?' specs':''}">${cards}</div>
       ${isPlayer()?'':'<div class="lock" id="lock"></div>'}
-    </div>
-    <aside class="dr">
-      <div class="panel"><h3>${r2?'Ordning · Round 2':'Ordning · Round 1'}</h3><ol class="board">${r2?'':boardLocked()}${boardItems(r2,ord,k)}${r2?boardLocked():''}</ol></div>
-    </aside>
+    </section>
+    <aside class="side"><h2>Ordning</h2><ol class="ol">${r2?'':boardLocked()}${boardItems(r2,ord,k)}${r2?boardLocked():''}</ol>
+      ${r2?'':`<p class="hint2">Specdraften går i omvänd ordning, så ${esc(S.names[ord[ord.length-1]])} börjar där.</p>`}</aside>
   </div>`;
 }
 function updateLock(){
-  const l=$('#lock');if(!l)return;const r2=S.phase==='draft2';let h;
-  if(sel===null)h=`<div class="lk-txt"><b>${r2?'Välj en spec':'Välj en klass'}</b><small>Klicka på ett kort och lås in med knappen eller Enter.</small></div><button type="button" class="lk-btn" disabled>Lock in</button>`;
-  else if(!r2){const c=C[sel];h=`${cEmb(c.id,56)}<div class="lk-txt"><b style="color:${c.c}">${c.n}</b><small>${c.t}</small></div><button type="button" class="lk-btn" data-act="lock" style="--c:${c.c}">Lock in</button>`}
-  else{const p=order2()[S.p2.length],id=clsOf(p),s=C[id].s[sel];h=`${sEmb(id,sel,56)}<div class="lk-txt"><b style="color:${C[id].c}">${s[0]} ${C[id].n}</b><small>${ROLES[s[1]].n} · ${s[3]}</small></div><button type="button" class="lk-btn" data-act="lock" style="--c:${C[id].c}">Lock in</button>`}
-  l.innerHTML=h;
-  $$('.screen.on .card,#yt .card').forEach(x=>x.classList.toggle('sel',sel!==null&&x.dataset.v===String(sel)));
+  const l=$('#lock');if(!l)return;const r2=S.phase==='draft2',id=r2?clsOf(order2()[S.p2.length]):sel;
+  const s=sel===null?null:r2?C[id].s[sel]:null,n=sel===null?'':r2?s[0]:C[id].n;
+  l.innerHTML=`<p>${sel===null?(r2?'Välj en spec.':'Välj en klass.'):r2?s[3]:C[id].t}</p><button type="button" class="big lk-btn" data-act="lock"${sel===null?' disabled':''}>Lås in${n?' '+n:''}</button>`;
+  $$('.screen.on .card,#yt .card').forEach(x=>{const on=sel!==null&&x.dataset.v===String(sel);x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
 }
-
-function fxOpt1(k,p,id){const c=C[id];return{color:c.c,intro:`Med det <b>${ordSv(k+1)}</b> valet i Pick of the Lich väljer`,player:esc(S.names[p])+nickTag(p),emb:cEmb(id,150),title:c.n,
+function fxOpt1(k,p,id){const c=C[id];return{color:c.c,intro:`Med det <b>${ordSv(k+1)}</b> valet väljer`,player:esc(S.names[p])+nickTag(p),emb:cEmb(id,150),title:c.n,
   sub:`${c.t}<br><span style="font-size:.85em;color:var(--mute)">Kan spela: ${classRoles(id).map(r=>`<span class="rl" style="--rc:${ROLES[r].c}">${ROLES[r].n}</span>`).join(' · ')}</span>`}}
 function fxOpt2(k,p,id,si,slot){const s=C[id].s[si];return{color:C[id].c,intro:`Med det <b>${ordSv(k+1)}</b> specvalet väljer`,player:esc(S.names[p])+nickTag(p),emb:combo(id,si,150,64),title:s[0],
   sub:`${C[id].n} · <span class="rl" style="--rc:${ROLES[SL[slot].r].c}">${SL[slot].n}</span><br><span style="font-size:.85em;color:var(--mute)">${s[3]}</span>`}}
@@ -1213,11 +1123,11 @@ async function lockIn(remote){
     if(!C[sel]||!classStatus(sel).ok){sel=null;return}
     busy=true;const k=S.p1.length,p=S.order[k],c=C[sel];
     pendHide=true;fxOpen=true;S.p1.push(sel);sel=null;save();stopClock();
-    await pickFx({...fxOpt1(k,p,c.id),hold:!!remote,...(clsLockOf(p)?{stamp:'Förvald',intro:`Låst i förväg · pick <b>${k+1}</b> går automatiskt till`}:{})});
+    await pickFx({...fxOpt1(k,p,c.id),hold:!!remote,...(clsLockOf(p)?{stamp:'Förvald',intro:`Låst i förväg · val <b>${k+1}</b> går automatiskt till`}:{})});
     busy=false;
     if(S.p1.length===S.order.length){S.phase='draft2';save();
       const o2=order2();
-      await banner('Round 2','Specdraften','Omvänd ordning! Den som valde klass sist väljer spec först.',o2.map((x,i)=>{const id=clsOf(x);return`<span style="--c:${C[id].c};animation-delay:${.7+i*.08}s"><b>${i+1}</b>${cEmb(id,30)}${esc(S.names[x])}</span>`}).join(''))}
+      await banner('Specdraften','Nu väljer ni spec','Omvänd ordning! Den som valde klass sist väljer spec först.',o2.map((x,i)=>{const id=clsOf(x);return`<span style="--c:${C[id].c};animation-delay:${.7+i*.08}s"><b>${i+1}</b>${cEmb(id,30)}${esc(S.names[x])}</span>`}).join(''))}
     render();
   }else if(S.phase==='draft2'){
     const k=S.p2.length,p=order2()[k],id=clsOf(p),s=C[id].s[sel];if(!s||!allowedSpecs(p,id).includes(sel)){sel=null;return}const opts=slotOptions(s[1],id);
@@ -1237,11 +1147,11 @@ async function lockIn(remote){
   }
 }
 
-function lineupRows(extra){
+function lineupRows(){
   const ro=roster(),o2=order2(),rows=[];
   SLOTS.forEach(([k])=>(ro[k]||[]).forEach(p=>{const q=pickOf(p);if(q)rows.push({k,p,id:q.id,x:q})}));
   return rows.map(({k,p,id,x})=>{const s=C[id].s[x.s],r=SL[k].r;
-    return`<div class="lu${extra?' tr':''}${extra&&isPlayer()&&p===mySeat()&&S.offers&&S.offers.includes(p)?' offer':''}" style="--c:${C[id].c};--rc:${ROLES[r].c}"><span class="lu-role">${pip(r)}<b>${SL[k].n}</b></span>${combo(id,x.s,50,24)}<span class="lu-who"><b>${esc(S.names[p])}</b>${nk(p)?`<i>“${esc(nk(p))}”</i>`:''}</span><span class="lu-spec"><b>${s[0]}</b> ${C[id].n}</span>${extra?extra(p):''}</div>`}).join('');
+    return`<div class="lu" style="--c:${C[id].c};--rc:${ROLES[r].c}"><span class="lu-role">${pip(r)}<b>${SL[k].n}</b></span>${combo(id,x.s,50,24)}<span class="lu-who"><b>${esc(S.names[p])}</b>${nk(p)?`<i>“${esc(nk(p))}”</i>`:''}</span><span class="lu-spec"><b>${s[0]}</b> ${C[id].n}</span></div>`}).join('');
 }
 let luCtl=null;
 function lineupShow(v){return new Promise(async res=>{
@@ -1299,42 +1209,21 @@ async function sealLineup(){
 }
 const TRADE_TXT='Flagga dig som öppen för byte. När tiden är slut lottas klass och spec om mellan alla som är öppna. Du vet inte vad du får!';
 function openTrade(){S.offers=[];S.swaps=[];S.tradeT=Date.now();S.tradeEnd=S.tradeTime?Date.now()+S.tradeTime*1000:0}
-function doSwap(a,b){
-  const o2=order2(),ia=S.order.indexOf(a),ib=S.order.indexOf(b),ja=o2.indexOf(a),jb=o2.indexOf(b);
-  if(a===b||ia<0||ib<0||ja<0||jb<0||!S.p2[ja]||!S.p2[jb])return false;
-  [S.p1[ia],S.p1[ib]]=[S.p1[ib],S.p1[ia]];[S.p2[ja],S.p2[jb]]=[S.p2[jb],S.p2[ja]];
-  S.offers=S.offers.filter(x=>x!==a&&x!==b);S.swaps.push({a,b,t:Date.now()});return true;
-}
-function tradeDone(a,b){
-  if(!doSwap(a,b))return;save();render();swapFx(a,b);
-}
-/* BOOOM: shown on the big screen and every phone at once, closes by itself */
-function swapFx(a,b){const qa=pickOf(a),qb=pickOf(b);if(!qa||!qb)return;
-  const item=(p,q)=>`<span style="--c:${C[q.id].c}">${sEmb(q.id,q.s,34)}${esc(S.names[p])} <b>→ ${C[q.id].s[q.s][0]} ${C[q.id].n}</b></span>`;
-  banner('BOOOM!',`${esc(S.names[a])} bytte med ${esc(S.names[b])}`,'',item(a,qa)+item(b,qb),'swap');
-  const c=closer;setTimeout(()=>{if(closer===c&&c)c()},4200);
-}
-const pickTxt=q=>`<b style="color:${C[q.id].c}">${C[q.id].s[q.s][0]} ${C[q.id].n}</b> (${SL[q.slot].n})`;
 const tradeLeft=()=>S.tradeEnd?Math.ceil((S.tradeEnd-hostNow())/1000):null;
 const canTrade=p=>S.order.includes(p)&&!rawLock(p);
 const openN=()=>(S.offers||[]).filter(canTrade).length;
 const trTxt=l=>l===null?(S.tradeTime?fmt(S.tradeTime):'∞'):fmt(Math.max(0,l));
 function renderTrade(){
   const me=isPlayer()?mySeat():null,inD=me!==null&&canTrade(me),meOpen=inD&&S.offers.includes(me),l=tradeLeft();
-  const extra=p=>{
-    if(!canTrade(p))return'<span class="tr-act"><span class="tr-lk">Låst</span></span>';
-    const off=S.offers.includes(p);let b='';
-    if(isPlayer()&&me===p)b=off?`<button type="button" class="tbtn open" data-act="unoffer" data-p="${p}" title="Tryck för att stänga">Du är öppen för byte ✓</button>`:`<button type="button" class="tbtn" data-act="offer" data-p="${p}">Öppna mig för byte</button>`;
-    return`<span class="tr-act">${b}</span>`};
+  const n=openN(),ro=roster();
   $('#s-trade').innerHTML=`
-  <div class="fin-hero trade-hero"><h1 class="lank">TRADE</h1><h2>Tradefönstret är öppet</h2>
-    <div class="trclock${l!==null&&l<=10?' warn':''}" id="trc"><span>${S.tradeTime||S.tradeEnd?'Tid kvar':'Ingen tidsgräns'}</span><b>${trTxt(l)}</b></div>
-    ${inD?`<div class="tr-me${meOpen?' on':''}">${meOpen?'Du är öppen för byte. När tiden är slut lottas du om!':'Du är inte öppen för byte.'}<button type="button" class="tbtn${meOpen?' open':''}" data-act="${meOpen?'unoffer':'offer'}" data-p="${me}">${meOpen?'Stäng':'Öppna mig för byte'}</button></div>`:''}
-    <div class="trclock"><span>Öppna för byte</span><b>${openN()}</b></div>
-    <p class="hint2">Ingen vet vilka som har öppnat, bara hur många. När tiden är slut lottas klass och spec om mellan alla som är <b class="tr-gamble">öppna för byte</b>. Var och en får någon annans val. Ingen kan välja vem, inte ens moderatorn.</p>
-    ${isPlayer()||S.tradeEnd?'':'<div class="fin-act"><button class="big" data-act="seal">Avsluta tradefönstret</button></div>'}</div>
-  <div class="panel lu-static"><h3>Line-up · inte spikad än</h3><div class="lu-list">${lineupRows(extra)}</div></div>
-  ${S.swaps.length?`<div class="panel grp"><h3>Byten</h3><ul class="swaps">${S.swaps.map(x=>`<li><b>${esc(S.names[x.a])}</b><i>⇄</i><b>${esc(S.names[x.b])}</b></li>`).join('')}</ul></div>`:''}`;
+  <div class="trade"><section><h1>Vill du chansa på något annat?</h1>
+    <div id="trc" class="${l!==null&&l<=10?'warn':''}"><b role="timer">${trTxt(l)}</b></div>
+    <p class="tr-n"><b>${n===0?'Ingen':n===1?'1 spelare':n+' spelare'}</b> är ${n>1?'öppna':'öppen'} för byte.${n?' Vilka är hemligt.':''}</p>
+    ${inD?`<button type="button" class="big${meOpen?' open':''}" data-act="${meOpen?'unoffer':'offer'}" data-p="${me}" aria-pressed="${meOpen}">${meOpen?'Du är öppen. Ångra':'Öppna mig för byte'}</button>`:me!==null?'<p class="hint2">Du är låst och är inte med i lottningen.</p>':''}
+    ${isPlayer()||S.tradeEnd?'':'<button class="big" data-act="seal">Avsluta tradefönstret</button>'}
+    <p class="hint2">${S.tradeTime||S.tradeEnd?'När tiden är slut':'När moderatorn avslutar'} lottas klass och spec om mellan alla som är öppna. Alla som är med får någon annans val. Den som är låst är inte med.</p></section>
+  <section><h2>Line-up just nu</h2><ul class="rl2">${SK.flatMap(k=>ro[k]).map(p=>{const q=pickOf(p);return q?`<li${p===me?' class="me"':''} style="--c:${C[q.id].c}">${sEmb(q.id,q.s,38)}<b>${esc(S.names[p])}${canTrade(p)?'':' <small>låst</small>'}</b><span>${C[q.id].s[q.s][0]} ${C[q.id].n}</span></li>`:''}).join('')}</ul></section></div>`;
 }
 let trLast=null;
 setInterval(()=>{
@@ -1353,16 +1242,18 @@ async function sendTrade(kind,p){
     else if(kind==='unoffer'&&S.offers.includes(me)){S.offers=S.offers.filter(x=>x!==me);renderTrade()}
     if(kind==='offer')toast('Du är öppen för byte. När tiden är slut lottas du om!')}catch(e){netFail(e)}
 }
+/* a roster in four columns, one per role. ps = [{n,nick,c,s}] */
+const rosterCols=ps=>`<div class="rcols">${SLOTS.map(([k,n])=>{const l=ps.filter(x=>roleOf(x)===k);return l.length?`<div><h2>${n.replace(' DPS','')}<span>${l.length}</span></h2><ul>${l.map(x=>`<li style="--c:${C[x.c].c}">${sEmb(x.c,x.s,44)}<span><b>${esc(x.n)}</b>${x.nick?`<span class="nick">“${esc(x.nick)}”</span>`:''}<small>${specName(x)}</small></span></li>`).join('')}</ul></div>`:''}).join('')}</div>`;
 function renderFinal(){
-  const o2=order2();
+  const o2=order2(),r=savedRoster(),lg=$('#s-final .lg'),open=!!lg&&lg.open;
   $('#s-final').innerHTML=`
-  <div class="fin-hero"><h1 class="lank">LANK</h1><h2>Raiden är satt.</h2><p class="hint2">Wrath of the Lich King · 10-man roster</p>
-    <div class="fin-act">${saveBtn()}<button class="ghostbtn" data-act="copy">Kopiera roster</button><button class="ghostbtn" data-act="party">Visa line-up igen</button><button class="ghostbtn" data-act="restart">Ny draft</button></div></div>
-  <div class="panel lu-static"><h3>Line-up</h3><div class="lu-list">${lineupRows()}</div></div>
-  <div class="panel grp"><h3>Draftlogg</h3><div style="overflow-x:auto"><table class="log"><thead><tr><th>R1</th><th>Spelare</th><th>Klass</th><th>R2</th><th>Spec</th><th>Plats</th></tr></thead><tbody>
-  ${S.order.map((p,i)=>{const id=S.p1[i],j=o2.indexOf(p),x=S.p2[j];return`<tr><td><b>#${i+1}</b></td><td>${esc(S.names[p])}</td><td style="color:${C[id].c}">${C[id].n}</td><td><b>#${j+1}</b></td><td>${C[id].s[x.s][0]}</td><td>${SL[x.slot].n}</td></tr>`}).join('')}
-  ${lockedPs().map(p=>{const q=pickOf(p);return`<tr><td>–</td><td>${esc(S.names[p])}</td><td style="color:${C[q.id].c}">${C[q.id].n}</td><td>–</td><td>${C[q.id].s[q.s][0]}</td><td>${SL[q.slot].n} · låst</td></tr>`}).join('')}
-  </tbody></table></div></div>`;
+  <div class="fin"><div class="fin-h"><div><h1>Raiden är satt</h1><p>${r?'Sparad som '+esc(r.name)+'.':canDg()?'Spara rostern, så kan ni göra dungeon-grupper av den.':'Northrend, här kommer vi.'}</p></div>
+    <div class="fin-act">${saveBtn()}<button class="ghostbtn tall" data-act="copy">Kopiera till Discord</button><button class="ghostbtn tall" data-act="party">Spela upp igen</button></div></div>
+  ${rosterCols(finalPlayers())}
+  <details class="lg"${open?' open':''}><summary>Visa draftloggen</summary><div style="overflow-x:auto"><table class="log"><thead><tr><th>Klassval</th><th>Spelare</th><th>Klass</th><th>Specval</th><th>Spec</th><th>Plats</th></tr></thead><tbody>
+  ${S.order.map((p,i)=>{const id=S.p1[i],j=o2.indexOf(p),x=S.p2[j];return`<tr><td>${i+1}</td><td>${esc(S.names[p])}</td><td style="color:${C[id].c}">${C[id].n}</td><td>${j+1}</td><td>${C[id].s[x.s][0]}</td><td>${SL[x.slot].n}</td></tr>`}).join('')}
+  ${lockedPs().map(p=>{const q=pickOf(p);return`<tr><td>Låst</td><td>${esc(S.names[p])}</td><td style="color:${C[q.id].c}">${C[q.id].n}</td><td>Låst</td><td>${C[q.id].s[q.s][0]}</td><td>${SL[q.slot].n}</td></tr>`}).join('')}
+  </tbody></table></div></details></div>`;
 }
 function rosterText(){const ro=roster(),o2=order2();let t='**LANK – WotLK Raid Roster**\n';
   SK.forEach(k=>ro[k].forEach(p=>{const q=pickOf(p);if(!q)return;const id=q.id,x=q;t+=`${SL[k].n}: ${S.names[p]}${nk(p)?" ("+nk(p)+")":""} – ${C[id].s[x.s][0]} ${C[id].n}\n`}));
@@ -1379,24 +1270,21 @@ function undo(){
   sel=null;clockKey='';save();render();toast('Senaste valet är ångrat');
 }
 async function act(a,t){
-  if(a==='tab')return setTab(t.dataset.t);
+  if(a==='who')return menuToggle($('#b-who'),$('#who-m'));
+  if(a==='more')return menuToggle(t,t.nextElementSibling);
+  if(a==='howto')return howTo();
+  if(a==='news')return editNews();
+  if(a==='raid-show')return showRaid();
   if(a.startsWith('dg-'))return dgAct(a,t);
   if(isPlayer()){
-    if(!['modlogin','join','leave','join-open','join-close','mute','role','copy','party','pick','lock','offer','unoffer','accept'].includes(a))return;
+    if(!['modlogin','join','leave','join-open','join-close','mute','role','copy','party','pick','lock','offer','unoffer'].includes(a))return;
     if((a==='pick'||a==='lock')&&!t.closest('#yt'))return;
   }
-  if(a==='join-open'){NET.joinOpen=true;ytKey='-';return viewerUI()}
+  if(a==='join-open'){NET.joinOpen=true;ytKey='-';setTab('raid');return viewerUI()}
   if(a==='join-close'){NET.joinOpen=false;ytKey='-';return viewerUI()}
   if(a==='offer'||a==='unoffer'){const p=+t.dataset.p;if(S.phase!=='trade'||!canTrade(p))return;
     if(isPlayer())return sendTrade(a,p);
-    return;
-    S.offers=a==='offer'?[...new Set([...S.offers,p])]:S.offers.filter(x=>x!==p);sfx.blip();save();render();return}
-  if(a==='accept')return;
-  if(false){const p=+t.dataset.p;if(S.phase!=='trade'||!S.offers.includes(p))return;const q=pickOf(p);if(!q)return;
-    if(isPlayer()){const me=mySeat();if(me===null||me===p||!pickOf(me))return;t.disabled=true;sendTrade('accept',p);return}
-    const cands=S.order.filter(x=>x!==p&&pickOf(x));
-    const b=await ask('Vem byter?',`${esc(S.names[p])} är öppen för byte med ${pickTxt(q)}. Välj vem som tar platsen. Bytet sker direkt.`,cands.map(x=>{const m=pickOf(x);return{label:sEmb(m.id,m.s,30)+'<span>'+esc(S.names[x])+' · '+C[m.id].s[m.s][0]+' '+C[m.id].n+'</span>',value:x,cls:'lkc'}}).concat([{label:'Avbryt',value:null}]));
-    if(b===null||b===undefined||S.phase!=='trade'||!S.offers.includes(p))return;tradeDone(p,b);return}
+    return}
   if(a==='modlogin')return modLogin();
   if(a==='seal')return sealLineup();
   if(a==='plock')return lockPlayer(+t.dataset.i);
@@ -1416,13 +1304,13 @@ async function act(a,t){
     await banner('Lotteriet','Vem väljer först?','Ordningen är dragen. Den avslöjas nu, en i taget, från första till sista valet.');render()}
   else if(a==='reveal')revealNext();
   else if(a==='revall')revealAll();
-  else if(a==='r1'){S.phase='draft1';save();await banner('Round 1','Klassdraften','Välj klass i lottad ordning. Sist ut här väljer spec först i Round 2.');render()}
+  else if(a==='r1'){S.phase='draft1';save();await banner('Klassdraften','Nu väljer ni klass','I lottad ordning. Den som väljer klass sist väljer spec först.');render()}
   else if(a==='pick'){const v=S.phase==='draft2'?+t.dataset.v:t.dataset.v;
     if(t.getAttribute('aria-disabled')==='true'){sfx.deny();return}
     if(sel===v){lockIn();return}sel=v;sfx.blip();updateLock()}
   else if(a==='lock')lockIn();
   else if(a==='undo')undo();
-  else if(a==='mute'){sfx.muted=!sfx.muted;muteBtn();if(!sfx.muted)sfx.blip()}
+  else if(a==='mute'){sfx.muted=!sfx.muted;updateWho();if(!sfx.muted)sfx.blip()}
   else if(a==='restart'){if(busy)return;const uns=S.phase==='final'&&!savedRoster();
     const ok=await ask('Starta en ny draft?','Alla val och lottningen nollställs. Namnen och inställningarna sparas.'+(uns?' <b>Rostern är inte sparad</b> och försvinner om du inte sparar den först.':''),[{label:'Avbryt',value:false},...(uns?[{label:'Ny draft utan att spara',value:true},{label:'Spara roster först',value:'save',cls:'pri'}]:[{label:'Ny draft',value:true,cls:'pri'}])]);
     if(ok==='save'&&!await saveRoster())return;
@@ -1432,7 +1320,7 @@ async function act(a,t){
 }
 document.addEventListener('pointerdown',()=>sfx.unlock(),{once:true});
 document.addEventListener('click',e=>{sfx.unlock();const t=e.target.closest('[data-act]');if(t&&!t.disabled)act(t.dataset.act,t)});
-document.addEventListener('input',e=>{const t=e.target;if(t.matches('.nm input')){S.names[+t.dataset.i]=t.value;save();validate()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('.nm input')){S.names[+t.dataset.i]=t.value;save();validate()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='dg-r'&&canDg()){DG.sel=null;saveState({rid:t.value})};if(t.id==='max'){S.max=+t.value;save();refreshCfg()}if(t.id==='clock'){S.clock=+t.value;save();refreshCfg()}if(t.id==='trade'){if(t.value==='off')S.trade=false;else{S.trade=true;S.tradeTime=+t.value}save()}});
 document.addEventListener('keydown',e=>{
   const tag=document.activeElement?document.activeElement.tagName:'';
@@ -1449,7 +1337,8 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- QR code (byte mode, ECC M, v1-9), drawn locally ---------- */
-const JOIN_URL=location.origin+location.pathname;
+/* the code leads straight to the draft, past the start page (and keeps ?room=) */
+const JOIN_URL=location.origin+location.pathname+location.search+'#raid';
 const qrSvg=(()=>{
   const ECW=[0,10,16,26,18,24,16,18,22,22],NB=[0,1,1,1,2,2,4,4,4,5];
   const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
@@ -1490,7 +1379,6 @@ const qrSvg=(()=>{
     let d='';for(let y=0;y<sz;y++)for(let x=0;x<sz;x++)if(M[y][x])d+=`M${x+4},${y+4}h1v1h-1z`;
     const w=sz+8;return`<svg class="qr" viewBox="0 0 ${w} ${w}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR-kod till draften"><rect width="${w}" height="${w}" fill="#fff"/><path d="${d}" fill="#04101e"/></svg>`};
 })();
-function showQR(){ask('Scanna för att gå med',`<div class="qrbig">${qrSvg(JOIN_URL,340)}<p>Öppna kameran och scanna. Tryck på ditt namn och ange gärna ett hemligt nick.</p></div>`,[{label:'Stäng',value:1,cls:'pri'}])}
 /* ---------- live mode: secret picks from phones (db) ---------- */
 const NET={on:false,off:false,role:'player',admin:false,owner:false,db:null,user:null,uid:null,seats:{},picks:{},claims:{},nick:{},myDoc:null,loaded:false,sent:'',sentT:0,used:new Set(),rej:null,ro:false,err:'',writing:false,dirty:false,last:'',lastW:0,subH:false,subP:false,subS:false,alerted:'',skew:null,skewH:'',core:'',lastD:undefined};
 /* one device id per browser: only the device named in game/state (hid) drives the draft */
@@ -1559,7 +1447,6 @@ function checkTrade(){
     if(seat===undefined||!canTrade(seat))continue;
     if(pk.kind==='offer'&&pk.p===seat){if(!S.offers.includes(seat)){S.offers.push(seat);ch=true}}
     else if(pk.kind==='unoffer'&&pk.p===seat){S.offers=S.offers.filter(x=>x!==seat);ch=true}
-    else if(false&&Number.isInteger(pk.p)&&pk.p!==seat&&S.offers.includes(pk.p)){tradeDone(pk.p,seat);ch=false}
   }
   if(ch){save();render()}
 }
@@ -1568,21 +1455,35 @@ async function netReset(){
   try{for(const id of Object.keys(NET.seats))await NET.db.doc('seats/'+id).delete();for(const id of Object.keys(NET.picks))await NET.db.doc('picks/'+id).delete();toast('Alla är bortkopplade')}catch(e){toast('Kunde inte koppla bort: '+((e&&e.code)||'fel'))}
 }
 function updateNetUI(){
-  const bl=$('#b-login');if(bl)bl.hidden=NET.admin||!NET.on||MOD_HASH.startsWith('__');const bs=$('#b-set');if(bs)bs.hidden=isPlayer()||S.phase!=='setup';const b=$('#b-role');if(b){b.hidden=!NET.admin||!NET.on;b.textContent=isPlayer()?'Moderatorläge':'Moderator ✓';b.classList.toggle('on',!isPlayer());b.title=isPlayer()?'Bli moderator och styr draften':'Du är moderator. Klicka för att lämna moderatorläget.'}
+  updateWho();
   const n=$('#net');
   if(n){
-    const cnt=Object.keys(NET.claims).length,nn=Object.keys(NET.nick).length;
+    const cnt=Object.keys(NET.claims).length;
     const txt=!NET.on?(NET.off?'Kunde inte ansluta till servern, så mobilerna kan inte vara med just nu. Här väljer du åt alla.':NET.err==='timeout'?'Når inte servern än. Du kan köra draften här ändå.':'Ansluter…')
-      :isPlayer()?'Du ser samma skärm som storskärmen. När det är din tur dyker en popup upp där du väljer i hemlighet.':'Spelarna scannar koden, väljer sitt namn och kan ange ett hemligt nick som avslöjas i lotteriet.';
-    n.innerHTML=`<h2>Scanna och gå med</h2><div class="qrwrap">${qrSvg(JOIN_URL,210)}</div>
-      ${NET.on?`<div class="ncount"><span><b>${cnt}</b>/${N} anslutna</span>${nn?`<span class="g"><b>${nn}</b> med nick</span>`:''}</div>`:''}
-      <p class="hint2">${txt}</p>
-      <ul class="legend"><li><i class="ic ph">${IC.phone}</i>Ansluten via mobilen, väljer själv</li><li><i class="ic ho">${IC.host}</i>Inte ansluten, moderatorn väljer</li><li><i class="ic nk">${IC.mask}</i>Har ett hemligt nick</li></ul>
-      ${NET.err&&NET.on?`<p class="hint2" style="color:var(--red)">Kunde inte spara (${esc(NET.err)}).</p>`:''}${cnt?'<button class="ghostbtn" data-act="netreset">Koppla bort alla</button>':''}`;
+      :'Scanna, välj ditt namn och ange gärna ett hemligt nick. Den som inte är ansluten kan ändå vara med. Då väljer moderatorn.';
+    paint(n,`<h2>Scanna och gå med</h2>${qrSvg(JOIN_URL,216)}${NET.on?`<p class="cnt">${cnt} av ${N} <span>är anslutna</span></p>`:''}<p class="hint2">${txt}</p>
+      ${NET.err&&NET.on?`<p class="set-err">Kunde inte spara (${esc(NET.err)}).</p>`:''}${cnt?'<button class="ghostbtn" data-act="netreset">Koppla bort alla</button>':''}`);
   }
-  $$('.pico[data-p]').forEach(e=>{const h=pIcons(+e.dataset.p);if(e.innerHTML!==h)e.innerHTML=h});
-  const o=$('#otc-net');if(o){const p=curP();o.textContent=p!==undefined&&NET.claims[p]?'● Väljer i hemlighet på mobilen':''}
+  $$('.pico[data-p]').forEach(e=>paint(e,pIcons(+e.dataset.p)));$$('.pdot[data-p]').forEach(e=>paint(e,pDot(+e.dataset.p)));
+  const o=$('#otc-net');if(o){const p=curP();o.textContent=p!==undefined&&NET.claims[p]?'Väljer i hemlighet på mobilen.':''}
+  if(TAB==='start')renderStart();
 }
+/* the one button in the header: who you are here, and what you can change about it */
+const joinedSeat=()=>{const d=NET.myDoc;return isPlayer()&&d&&d.gid===S.gid&&Number.isInteger(d.seat)&&d.seat>=0&&d.seat<N?d.seat:null};
+function updateWho(){
+  const b=$('#b-who');if(!b)return;const s=joinedSeat();
+  paint(b,isPlayer()?(s!==null?`<b>${esc(S.names[s]||'Spelare '+(s+1))}</b><span>${NET.admin?'':'Spelare'}</span>`:'<b>Meny</b>'):`<b>${NET.off?'Utan server':'Moderator'}</b>`);
+  const it=[];
+  if(isPlayer()&&NET.loaded&&NET.uid&&S.gid)it.push(['join-open',s!==null?'Byt namn eller nick':'Välj ditt namn']);
+  it.push(['mute',sfx.muted?'Sätt på ljudet':'Stäng av ljudet']);
+  if(NET.on)it.push(NET.admin?['role',isPlayer()?'Bli moderator':'Lämna moderatorläget']:['modlogin','Logga in som moderator']);
+  paint($('#who-m'),it.map(([a,t])=>`<button type="button" data-act="${a}">${t}</button>`).join(''));
+}
+/* the menus in the header and at the bottom: one open at a time, closed by a click anywhere or Escape */
+const menuClose=()=>$$('.menu').forEach(m=>{m.hidden=true;const b=m.previousElementSibling;b&&b.setAttribute('aria-expanded','false')});
+function menuToggle(b,m){const o=m.hidden;menuClose();m.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o){const f=m.querySelector('a,button');f&&f.focus({preventScroll:true})}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="who"],[data-act="more"],[data-act="mute"]'))menuClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=$('.pop>[aria-expanded=true]');if(b){menuClose();b.focus()}}});
 
 /* everyone listens to the shared state: phones mirror it, the big screen watches for a take-over */
 function stateSub(){
@@ -1635,7 +1536,7 @@ function vFx(o,p){
 function vRoll(o,p){
   const L=Number.isInteger(S.cnt)?S.cnt:S.order.length,k=+o.i;
   const el=()=>({st:$('#stage'),nm:$('#st-nm'),lbl:$('#st-lbl'),sub:$('#st-sub'),gh:$('#st-gh')});
-  const head=(e,slam)=>{e.gh.textContent='#'+(k+1);e.lbl.textContent=k===0?'Första valet går till':k===L-1?'Och sist ut…':`Pick #${k+1}`;if(slam){e.lbl.classList.remove('slam');void e.lbl.offsetWidth;e.lbl.classList.add('slam')}};
+  const head=(e,slam)=>{e.gh.textContent=k+1;e.lbl.textContent=k===0?'Första valet går till':k===L-1?'Och sist ut…':`Val nummer ${k+1}`;if(slam){e.lbl.classList.remove('slam');void e.lbl.offsetWidth;e.lbl.classList.add('slam')}};
   if(!p&&o.ph==='roll'){
     vRollStop();const e=el();if(!e.st)return;head(e,true);e.sub.textContent='';sfx.whoosh();e.st.classList.remove('hit');e.st.classList.add('rolling');
     const nCls=S.names.filter((_,i)=>clsLockOf(i)).length;const pool=S.names.map((_,i)=>i).filter(i=>!lockOf(i)&&!S.order.slice(0,S.rev).includes(i)&&!!clsLockOf(i)===(k<nCls));
@@ -1683,7 +1584,7 @@ function netFail(e){const c=(e&&e.code)||'fel';if(c==='invalid_argument'){NET.ro
 async function join(i){
   if(!NET.on||!NET.uid||NET.ro||!Number.isInteger(i)||i<0||i>=N)return;
   const nick=(($('#pl-nick')||{}).value||'').trim().slice(0,18);sfx.unlock();
-  try{await NET.db.doc('seats/'+NET.uid).set({seat:i,nick,gid:S.gid,t:Date.now()});NET.joinOpen=undefined;ytKey='-';sfx.chime();burst(innerWidth/2,innerHeight/3,'#ffd166',90)}catch(e){netFail(e)}
+  try{await NET.db.doc('seats/'+NET.uid).set({seat:i,nick,gid:S.gid,t:Date.now()});NET.joinOpen=undefined;ytKey='-';viewerUI();sfx.chime();burst(innerWidth/2,innerHeight/3,'#ffd166',90)}catch(e){netFail(e)}
 }
 async function leave(){try{await NET.db.doc('seats/'+NET.uid).delete();sel=null;NET.joinOpen=true;ytKey='-'}catch(e){netFail(e)}}
 async function submitPick(){
@@ -1697,19 +1598,18 @@ async function submitPick(){
 }
 function mySeat(){const d=NET.myDoc;if(!d||d.gid!==S.gid||!Number.isInteger(d.seat))return null;return NET.claims[d.seat]===NET.uid?d.seat:null}
 let ytKey='';
-const ytMsg=(t,p,c='#8fdcff',extra='')=>`<div class="yt-box" style="--c:${c}"><div class="yt-h"><b>${t}</b>${p?`<small>${p}</small>`:''}</div>${extra}</div>`;
+const ytMsg=(t,p,c='#8fdcff',extra='')=>`<div class="yt-box" style="--c:${c}"><div class="yt-h"><div><b>${t}</b>${p?`<small>${p}</small>`:''}</div></div>${extra}</div>`;
 function joinHtml(joined){
-  return`<div class="yt-box"><div class="yt-h"><b>Vem är du?</b><small>Välj ditt namn. Du ser samma skärm som storskärmen och får en popup när det är din tur.</small></div>
-    ${NET.ro?'<p class="hint2" style="color:var(--red)">Du har bara läsrätt just nu. Ladda om sidan och försök igen.</p>':''}
+  return`<div class="yt-box"><div class="yt-h"><div><b>Vem är du?</b><small>Välj ditt namn. Du ser samma sak som storskärmen och väljer här när det är din tur.</small></div></div>
+    ${NET.ro?'<p class="set-err">Du har bara läsrätt just nu. Ladda om sidan och försök igen.</p>':''}
     <label class="pl-nick"><span>Hemligt nick (valfritt)</span><input id="pl-nick" maxlength="18" placeholder="t.ex. Frostbite" autocomplete="off" value="${esc((NET.myDoc&&NET.myDoc.nick)||'')}"></label>
     <div class="pl-seats">${S.names.map((n,i)=>{const tk=!!NET.claims[i]&&NET.claims[i]!==NET.uid;return`<button type="button" class="seat" data-act="join" data-i="${i}" ${tk||NET.ro?'disabled':''}>${esc(n||'Spelare '+(i+1))}${tk?'<small>Upptagen</small>':''}</button>`}).join('')}</div>
     <div class="md-btns" style="margin-top:14px">${joined?'<button type="button" data-act="leave">Lämna min plats</button>':''}<button type="button" data-act="join-close">Bara titta</button></div></div>`;
 }
 function viewerUI(){
-  const y=$('#yt'),me=$('#b-me');if(!y)return;
-  if(!isPlayer()){if(ytKey||y.className){y.className='';y.innerHTML='';ytKey=''}if(me)me.hidden=true;return}
+  const y=$('#yt');if(!y)return;
+  if(!isPlayer()){if(ytKey||y.className){y.className='';y.innerHTML='';ytKey=''}return}
   const d=NET.myDoc,joined=!!d&&d.gid===S.gid&&Number.isInteger(d.seat)&&d.seat>=0&&d.seat<N,seat=joined?d.seat:null,mine=seat!==null&&NET.claims[seat]===NET.uid;
-  if(me){me.hidden=!NET.loaded||!NET.uid||!S.gid;me.textContent=joined?'Du: '+(S.names[seat]||'?'):'Välj ditt namn'}
   let key='',h='';
   if(!NET.loaded){key='load'+NET.err;h=ytMsg('Ansluter…',NET.err==='timeout'?'Når inte draften än. Sidan försöker igen av sig själv.':'')}
   else if(NET.err&&NET.err!=='timeout'){key='err';h=ytMsg('Ingen kontakt','Draften går inte att nå just nu.','#ff6b6b')}
@@ -1719,17 +1619,17 @@ function viewerUI(){
   else if(joined&&!mine){key='wait-seat'+!!NET.claims[seat];h=NET.claims[seat]?ytMsg('Upptagen','Någon annan hann före till den platsen.','#ff6b6b','<div class="md-btns"><button type="button" data-act="join-open">Välj igen</button></div>'):''}
   else if(mine&&S.phase.startsWith('draft')&&curP()===seat&&!S.pin&&!(S.phase==='draft1'&&clsLockOf(seat))){
     const r2=S.phase==='draft2',tk=turnKey(),rej=!!NET.rej&&NET.rej.turn===tk&&NET.rej.t===NET.sentT;
-    if(NET.sent===tk&&!rej){key='sent:'+tk;h=ytMsg('Inskickat!','Ditt val är låst. Håll masken tills det avslöjas på storskärmen.','#6dfba0')}
+    if(NET.sent===tk&&!rej){key='sent:'+tk;h=ytMsg('Inskickat','Ditt val är låst. Håll masken tills det avslöjas på storskärmen.','#6dfba0')}
     else{key='turn:'+tk+(rej?':rej':'');
       if(NET.alerted!==tk){NET.alerted=tk;sfx.horn();try{navigator.vibrate&&navigator.vibrate([120,60,220])}catch(e){}}
       const cls=r2?C[clsOf(seat)]:null,col=cls?cls.c:'#8fdcff';
-      h=`<div class="yt-box turn" style="--c:${col}"><div class="yt-h"><b>Din tur, ${esc(S.names[seat])}!</b><small>${rej?'Ditt förra val gick inte längre. Välj igen.':r2?`Välj spec för din ${cls.n}. Ingen annan ser valet förrän det avslöjas.`:'Välj klass. Ingen annan ser valet förrän det avslöjas.'}</small></div>
+      h=`<div class="yt-box turn" style="--c:${col}"><div class="yt-h"><div><b>Din tur, ${esc(S.names[seat])}</b><small>${rej?'Ditt förra val gick inte längre. Välj igen.':r2?`Välj spec för din ${cls.n}. Ingen annan ser valet förrän det avslöjas.`:'Välj klass. Ingen annan ser valet förrän det avslöjas.'}</small></div><span class="ckm"></span></div>
         ${r2?rolesBar(true,cls):''}<div class="cards ${r2?'specs':''}">${r2?specCards(cls):classCards()}</div><div class="lock" id="lock"></div></div>`}
   }
   if(key!==ytKey){
     const nv=($('#pl-nick')||{}).value;ytKey=key;y.innerHTML=h;y.className=h?'on':'';
     if(nv!==undefined&&$('#pl-nick'))$('#pl-nick').value=nv;
-    if(key.startsWith('turn'))updateLock();
+    if(key.startsWith('turn')){updateLock();updateClock()}
   }
 }
 /* state for a device that becomes the big screen: its own copy if that is the newest, else the shared one */
@@ -1746,7 +1646,7 @@ function takeState(d){
 const MOD_HASH='6655b203411082bd06b4dc35ffcd33bc3edccc2473a32d8519e564bc47945952';
 async function modLogin(){
   const v=await new Promise(res=>{const m=$('#md');
-    m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Moderator"><h2>Moderator</h2><div class="md-body"><p style="margin:0 0 10px">Ange moderatorlösenordet.</p><input id="mpw" type="password" autocomplete="current-password" class="cp" style="min-height:52px;font-size:18px"><p class="set-err" id="mpw-e"></p></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Logga in</button></div></form>`;
+    m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Moderator"><h2>Moderator</h2><div class="md-body"><p style="margin:0 0 10px">Ange moderatorlösenordet.</p><input id="mpw" type="password" autocomplete="current-password" class="cp"><p class="set-err" id="mpw-e"></p></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Logga in</button></div></form>`;
     m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
     m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))done(null)};
     m.querySelector('form').onsubmit=async e=>{e.preventDefault();const pw=$('#mpw').value;
@@ -1800,25 +1700,86 @@ async function netInit(){
   }
   render();
 }
-/* ---------- tabs ---------- */
-let TAB=location.hash==='#dungeons'?'dungeon':'raid';
+/* ---------- the functions of the site ----------
+   To add one: a line here and a <section class="screen" id="s-<id>"> in the page. The menus (first five on a computer, first two
+   on a phone, the rest under Mer), the address and the row on the start page follow from it.
+   status() = a few words for the start page, badge() = [text, is it my turn] in the menus while something is going on,
+   render() = draws the page (the draft draws itself, it runs whichever page is open). */
+const TABS=[
+  {id:'raid',hash:'raid',n:'Raid-draft',short:'Raid',ic:'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.400-8-4.500-8-9V6z"/>',status:()=>raidStatus(),badge:()=>myTurn()?['Din tur',true]:['lottery','draft1','draft2','trade'].includes(S.phase)&&known()?['Pågår',false]:null},
+  {id:'dungeon',hash:'dungeons',n:'Dungeon-rosters',short:'Dungeons',ic:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.500"/><path d="M2.500 20c.4-3.600 2.600-5.500 5.500-5.500s5.100 1.900 5.500 5.500M16 15c3 0 5 1.600 5.500 5"/>',status:()=>dungeonStatus(),render:()=>renderDungeon()}
+];
+const START={id:'start',hash:'start',n:'Start',short:'Start',ic:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',render:()=>renderStart()};
+const tabOf=id=>[START,...TABS].find(t=>t.id===id);
+const hashTab=()=>([START,...TABS].find(t=>'#'+t.hash===location.hash)||START).id;
+let TAB=hashTab();
+/* is the draft's real state here yet, or only this browser's empty one? */
+const known=()=>NET.off||!isPlayer()||(NET.loaded&&!!S.gid);
+const myTurn=()=>ytKey.startsWith('turn');
 function updateTabs(){
-  document.body.classList.toggle('tab-dungeon',TAB==='dungeon');
-  ['raid','dungeon'].forEach(k=>$('#t-'+k).setAttribute('aria-selected',String(TAB===k)));
-  const turn=ytKey.startsWith('turn'),n=$('#t-live');n.textContent=turn?'Din tur!':'Pågår';n.classList.toggle('on',turn||!['setup','final'].includes(S.phase));
+  const cl=document.body.classList;[START,...TABS].forEach(t=>cl.toggle('on-'+t.id,TAB===t.id));cl.toggle('turn',TAB==='raid'&&myTurn());
+  const bdg=t=>{const b=t.badge&&TAB!==t.id&&t.badge();return b?`<span class="bdg${b[1]?' turn':''}">${b[0]}</span>`:''},cur=t=>TAB===t.id?' aria-current="page"':'';
+  const more=(l,c,x)=>l.length?`<div class="pop"><button type="button" class="${c}" data-act="more" aria-haspopup="true" aria-expanded="false"${l.some(t=>t.id===TAB)?' aria-current="true"':''}>${x}Mer</button><div class="menu" hidden>${l.map(t=>`<a href="#${t.hash}"${cur(t)}>${t.n}</a>`).join('')}</div></div>`:'';
+  const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  paint($('#tabs'),TABS.slice(0,5).map(t=>`<a class="tab" href="#${t.hash}"${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(TABS.slice(5),'tab',''));
+  paint($('#bn'),[START,...TABS.slice(0,2)].map(t=>`<a class="bi" href="#${t.hash}"${cur(t)}>${svg(t.ic)}${t.short}${bdg(t)}</a>`).join('')+more(TABS.slice(2),'bi',svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>')));
 }
 function setTab(t){
-  if(t===TAB||!['raid','dungeon'].includes(t))return;
-  TAB=t;dgStop();DG.list.forEach(x=>DG.shown[x.id]=x.roll?x.roll.n:'');history.replaceState(null,'',location.pathname+location.search+(t==='dungeon'?'#dungeons':''));
+  if(t===TAB||!tabOf(t))return;
+  TAB=t;menuClose();dgStop();DG.list.forEach(x=>DG.shown[x.id]=x.roll?x.roll.n:'');
+  if(hashTab()!==t)history.pushState(null,'','#'+tabOf(t).hash);
   sfx.blip();render();scrollTo(0,0);
 }
-addEventListener('hashchange',()=>setTab(location.hash==='#dungeons'?'dungeon':'raid'));
+addEventListener('hashchange',()=>setTab(hashTab()));
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px')).observe($('.top'));
+
+/* ---------- start: the guild's home page ---------- */
+const hasNames=()=>S.names.some(x=>x.trim());
+const raidStatus=()=>!known()?'':myTurn()?'<b class="turn">Din tur</b>':S.phase==='setup'?(hasNames()?'Förbereds':'Inte startad'):S.phase==='final'?'Klar':'Pågår';
+function dungeonStatus(){const r=curRoster();if(!DG.loaded)return'';if(!r)return'Ingen roster än';const n=groupsOf(r).filter(g=>g.some(i=>i!==null)).length;return n?n+(n===1?' grupp':' grupper'):'Inga grupper än'}
+/* what is going on right now: [line, button], or nothing at all */
+function nowLine(){
+  if(!known())return null;const p=curP(),nm=p===undefined?'':esc(S.names[p]);
+  if(myTurn())return S.phase==='draft2'?['Det är din tur att välja spec.','Välj spec']:['Det är din tur att välja klass.','Välj klass'];
+  if(S.phase==='setup')return hasNames()?['Draften förbereds.'+(NET.on?` ${Object.keys(NET.claims).length} av ${N} spelare är med.`:''),isPlayer()&&joinedSeat()===null?'Gå med':'Till draften']:null;
+  if(S.phase==='lottery')return['Lotteriet pågår.','Följ lotteriet'];
+  if(S.phase==='draft1'||S.phase==='draft2')return[(S.phase==='draft1'?'Klassdraften':'Specdraften')+' pågår.'+(nm&&!S.pin?` ${nm} väljer.`:''),'Följ draften'];
+  if(S.phase==='trade')return['Tradefönstret är öppet.','Till tradefönstret'];
+  return['Draften är klar och raiden är satt.','Se raiden'];
+}
+const NEWS={text:'',t:0};
+const newsSet=d=>{NEWS.text=d&&typeof d.text==='string'?d.text.slice(0,600):'';NEWS.t=d&&+d.t||0};
+const newsHtml=()=>esc(NEWS.text).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+function renderStart(){
+  const now=nowLine(),r=DG.list[0],ed=canDg();
+  const news=NEWS.text||ed?`<section><div class="hd"><h2>Senaste nytt</h2>${ed?`<button type="button" class="lnk" data-act="news">${NEWS.text?'Ändra':'Skriv något'}</button>`:''}</div>${NEWS.text?`<div class="news">${newsHtml()}</div>${NEWS.t?`<p class="news-t">${new Date(NEWS.t).toLocaleDateString('sv-SE',{day:'numeric',month:'long'})}</p>`:''}`:'<p class="empty">Ett kort meddelande till guilden, som när nästa raid är. Bara moderatorer ser den här raden.</p>'}</section>`:'';
+  paint($('#s-start'),`<div class="home">
+    <section class="hm"><h1>LANK</h1><p>Guilden som är på väg till Northrend.</p>${now?`<div class="nowb"><span>${now[0]}</span><a class="big" href="#raid">${now[1]}</a></div>`:''}</section>
+    <section><div class="hd"><h2>Vår raid</h2>${r?'<button type="button" class="lnk" data-act="raid-show">Se hela rostern</button>':''}</div>${r?`<ul class="team">${SK.flatMap(k=>r.players.filter(x=>roleOf(x)===k)).map(x=>`<li style="--c:${C[x.c].c}" title="${specName(x)}">${sEmb(x.c,x.s,72)}${esc(x.n)}</li>`).join('')}</ul>`:`<p class="empty">${DG.loaded?'Raiden visas här efter första draften.':DG.err?'Raiden går inte att hämta just nu.':'Hämtar raiden…'}</p>`}</section>
+    <div class="two">${news}<nav aria-label="Verktyg"><div class="hd"><h2>Verktyg</h2></div>${TABS.map(t=>`<a class="fr" href="#${t.hash}"><b>${t.n}</b><span>${t.status()}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</nav></div>
+  </div>`);
+}
+/* the whole roster in a dialog, the same for everyone whatever roster the dungeon page shows */
+function showRaid(){const r=DG.list[0],m=$('#md');if(!r)return;
+  m.innerHTML=`<div class="md-box wide" role="dialog" aria-modal="true" aria-label="${esc(r.name)}"><h2>${esc(r.name)}</h2><div class="md-body">${rosterCols(r.players)}</div><div class="md-btns"><button type="button" class="pri" data-x>Stäng</button></div></div>`;
+  m.classList.add('on');const done=()=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null};mdClose=done;
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))done()};setTimeout(()=>{const b=m.querySelector('[data-x]');b&&b.focus({preventScroll:true})},60)}
+async function editNews(){
+  if(!canDg())return;
+  const v=await new Promise(res=>{const m=$('#md');
+    m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Senaste nytt"><h2>Senaste nytt</h2><div class="md-body"><label for="nw" style="display:block;margin-bottom:10px">Syns för alla på startsidan. Lämna tomt för att ta bort.</label><textarea id="nw" class="cp" maxlength="600">${esc(NEWS.text)}</textarea></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Spara</button></div></form>`;
+    m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
+    m.onclick=e=>{if(e.target.closest('[data-x]'))done(null)};
+    m.querySelector('form').onsubmit=e=>{e.preventDefault();done($('#nw').value.trim())};setTimeout(()=>{const i=$('#nw');i&&i.focus()},60)});
+  if(v===null||v===NEWS.text)return;
+  if(await dgWrite('dungeon/news',v?{text:v,t:Date.now()}:null)){if(!v||NET.off){newsSet(v?{text:v,t:Date.now()}:null);renderStart()}toast(v?'Meddelandet är sparat':'Meddelandet är borttaget')}
+}
 
 /* ---------- saved rosters and dungeon groups ----------
    rosters/{id} = {id,name,t,sig,players:[{n,nick,c,s}],out:[player index],roll:{n,g:[[tank,healer,dps,dps,dps]]}}
    roll.n changes only when the groups are randomized (every screen then plays the reveal); moving players by hand keeps it.
-   dungeon/state = {rid,mode,pick}: the roster every screen shows, and how groups are generated. A moderator device changes them, everyone else sees the same thing live. */
+   dungeon/state = {rid,mode,pick}: the roster every screen shows, and how groups are generated. A moderator device changes them, everyone else sees the same thing live.
+   dungeon/news = {text,t}: the moderators' note on the start page. */
 const DG={list:[],rid:'',mode:'even',pick:'random',sel:null,drag:null,loaded:false,err:'',shown:{},play:0,seq:0};
 const DG_KEY='lank-dungeon-v1',GROUPS=2,MAX_GROUPS=8,DPS=3;
 const canDg=()=>NET.off||(NET.on&&NET.admin);
@@ -1842,7 +1803,7 @@ function dgSetList(l){
 }
 function dgChanged(){
   if(S.phase==='final'&&TAB==='raid'&&!busy)renderFinal();
-  if(TAB==='dungeon')renderDungeon();
+  if(TAB==='dungeon')renderDungeon();else if(TAB==='start')renderStart();
 }
 const dgState=d=>{DG.rid=d&&typeof d.rid==='string'?d.rid:'';DG.mode=d&&d.mode==='fill'?'fill':'even';DG.pick=d&&d.pick==='best'?'best':'random'};
 const saveState=v=>dgWrite('dungeon/state',{rid:DG.rid,mode:DG.mode,pick:DG.pick,...v});
@@ -1850,15 +1811,16 @@ function dgSubs(){
   const fail=e=>{DG.err=(e&&e.code)||'fel';dgChanged()};
   NET.db.collection('rosters').onSnapshot(s=>{DG.err='';dgSetList(s.docs.map(d=>cleanRoster(d.id,d.data())))},fail);
   NET.db.doc('dungeon/state').onSnapshot(s=>{const d=s.exists?s.data():null;dgState(d);dgChanged()},fail);
+  NET.db.doc('dungeon/news').onSnapshot(s=>{newsSet(s.exists?s.data():null);if(TAB==='start')renderStart()},()=>{});
 }
 /* no server: this browser keeps the rosters itself */
 function dgLocal(){let d=null;try{d=JSON.parse(localStorage.getItem(DG_KEY))}catch(e){}
-  dgState(d);dgSetList(d&&Array.isArray(d.list)?d.list.map(x=>x&&cleanRoster(String(x.id),x)):[])}
+  dgState(d);newsSet(d&&d.news);dgSetList(d&&Array.isArray(d.list)?d.list.map(x=>x&&cleanRoster(String(x.id),x)):[])}
 async function dgWrite(path,v){
   if(NET.off){
     const [k,id]=path.split('/');
-    if(k==='dungeon')dgState(v);else{const l=DG.list.filter(x=>x.id!==id);if(v)l.push(cleanRoster(id,v));DG.list=l}
-    try{localStorage.setItem(DG_KEY,JSON.stringify({rid:DG.rid,mode:DG.mode,pick:DG.pick,list:DG.list}))}catch(e){toast('Kunde inte spara i webbläsaren.');return false}
+    if(id==='news')newsSet(v);else if(k==='dungeon')dgState(v);else{const l=DG.list.filter(x=>x.id!==id);if(v)l.push(cleanRoster(id,v));DG.list=l}
+    try{localStorage.setItem(DG_KEY,JSON.stringify({rid:DG.rid,mode:DG.mode,pick:DG.pick,list:DG.list,news:NEWS}))}catch(e){toast('Kunde inte spara i webbläsaren.');return false}
     dgSetList(DG.list);return true;
   }
   try{const r=NET.db.doc(path);await(v?r.set(v):r.delete());return true}catch(e){toast('Kunde inte spara ('+((e&&e.code)||'fel')+'). Försök igen.');return false}
@@ -1875,7 +1837,7 @@ function saveBtn(){
   return canDg()&&DG.loaded?'<button class="big" data-act="dg-save">Spara roster</button>':'';
 }
 function askName(def){return new Promise(res=>{const m=$('#md');
-  m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Spara roster"><h2>Spara roster</h2><div class="md-body"><label for="rn" style="display:block;margin:0 0 8px">Namn på rostern</label><input id="rn" class="cp" maxlength="40" autocomplete="off" style="min-height:52px;font-size:18px" value="${esc(def)}"></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Spara</button></div></form>`;
+  m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Spara roster"><h2>Spara roster</h2><div class="md-body"><label for="rn" style="display:block;margin:0 0 8px">Namn på rostern</label><input id="rn" class="cp" maxlength="40" autocomplete="off" value="${esc(def)}"></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Spara</button></div></form>`;
   m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
   m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))done(null)};
   m.querySelector('form').onsubmit=e=>{e.preventDefault();done($('#rn').value.trim()||def)};
@@ -2029,39 +1991,39 @@ function dgHint(r){
   return{t:DG.pick==='best'?'Spelarna hamnar där de får ut mest av varandras buffs.':'Varje grupp får en tank, en healer och tre dps.'};
 }
 const PLACE=['T','H','D','D','D'],PNAME={T:'Tank',H:'Healer',D:'DPS'};
-const dgPip=k=>pip(k==='D'?'M':k).replace(ROLES.M.n,k==='D'?'DPS':ROLES.M.n);
 function slotHtml(r,i,k,ed){
-  const tag=ed?'button type="button" data-act="dg-tap"':'div',end=ed?'button':'div';
-  if(i===null)return`<${tag} class="dg-s free">${dgPip(k)}<span class="q"></span><span class="dg-nm">Ledig ${PNAME[k]}-plats</span></${end}>`;
+  const tag=ed?'button type="button" data-act="dg-tap"':'div',end=ed?'button':'div',rl=`<small>${PNAME[k]}</small>`;
+  if(i===null)return`<${tag} class="dg-s free"><span class="q"></span><span class="dg-nm">Ledig plats</span>${rl}</${end}>`;
   const x=r.players[i],gone=r.out.includes(i),bad=dgRole(x)!==k,mv=ed&&!gone;
-  return`<${tag} data-pi="${i}"${mv?` data-mv="${i}"`:''} class="dg-s${gone?' gone':bad?' bad':''}${mv?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${dgPip(k)}${sEmb(x.c,x.s,44)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}${gone?' · inaktiv':bad?' · är '+PNAME[dgRole(x)].replace(/^[TH]/,c=>c.toLowerCase()):''}</span></span></${end}>`;
+  return`<${tag} data-pi="${i}"${mv?` data-mv="${i}"`:''} class="dg-s${gone?' gone':bad?' bad':''}${mv?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${sEmb(x.c,x.s,44)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}${gone?' <span class="dg-nt">Inaktiv</span>':bad?` <span class="dg-nt">Är ${PNAME[dgRole(x)].replace(/^[TH]/,c=>c.toLowerCase())}</span>`:''}</span></span>${rl}</${end}>`;
 }
-const hideSlot=k=>`<div class="dg-s free">${dgPip(k)}<span class="q"></span><span class="dg-nm">${PNAME[k]}</span></div>`;
+const hideSlot=k=>`<div class="dg-s free"><span class="q"></span><span class="dg-nm"></span><small>${PNAME[k]}</small></div>`;
 function benchHtml(r,ed){
   const b=benchOf(r);if(!b.length&&!ed)return'';
   const inGroup=DG.sel!==null&&!b.includes(DG.sel),t=ed?'button type="button"':'div',e=ed?'button':'div';
-  return`<div class="panel dg-b" data-bench><h3>Utan grupp</h3>${b.length||inGroup?`<div class="dg-bs">${b.map(i=>{const x=r.players[i];return`<${t}${ed?` data-act="dg-tap" data-mv="${i}"`:''} class="dg-bp${ed?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${sEmb(x.c,x.s,28)}<span>${esc(x.n)} <b>${specName(x)}</b></span></${e}>`}).join('')}${inGroup?'<button type="button" class="ghostbtn" data-act="dg-tap" data-out>Ta ut ur gruppen</button>':''}</div>`:'<p>Dra hit en spelare för att ta ut den ur sin grupp.</p>'}</div>`;
+  return`<div class="dg-b" data-bench><h2>Utan grupp</h2>${b.length||inGroup?`<div class="dg-bs">${b.map(i=>{const x=r.players[i];return`<${t}${ed?` data-act="dg-tap" data-mv="${i}"`:''} class="dg-bp${ed?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${sEmb(x.c,x.s,28)}<span>${esc(x.n)} <b>${specName(x)}</b></span></${e}>`}).join('')}${inGroup?'<button type="button" class="ghostbtn" data-act="dg-tap" data-out>Ta ut ur gruppen</button>':''}</div>`:'<p>Dra hit en spelare för att ta ut den ur sin grupp.</p>'}</div>`;
 }
 function groupsHtml(r,masked){
   const gs=groupsOf(r),ed=canDg()&&!masked;
   return`<div class="dg-gs${gs.length===1?' one':''}">${gs.map((x,g)=>{const miss=masked?'':groupMiss(r,x);
-    return`<div class="panel dg-g" data-group="${g}"><h3>Grupp ${g+1}${miss?`<span class="dg-miss">${miss}</span>`:''}${ed&&gs.length>1?`<button type="button" class="ghostbtn dg-x" data-act="dg-rm" data-g="${g}" aria-label="Ta bort grupp ${g+1}">Ta bort</button>`:''}</h3>${PLACE.map((k,j)=>`<div data-slot="${g}-${j}">${masked?hideSlot(k):slotHtml(r,x[j],k,ed)}</div>`).join('')}${showBuffs&&!masked?buffsHtml(r,x):''}</div>`}).join('')}</div>
-    ${ed&&gs.length<MAX_GROUPS?'<button type="button" class="ghostbtn dg-add" data-act="dg-add">Lägg till grupp</button>':''}
+    return`<div class="dg-g" data-group="${g}"><h2>Grupp ${g+1}${miss?`<span class="dg-miss">${miss}</span>`:''}${ed&&gs.length>1?`<button type="button" class="ghostbtn dg-x" data-act="dg-rm" data-g="${g}" aria-label="Ta bort grupp ${g+1}">Ta bort</button>`:''}</h2>${PLACE.map((k,j)=>`<div data-slot="${g}-${j}">${masked?hideSlot(k):slotHtml(r,x[j],k,ed)}</div>`).join('')}${showBuffs&&!masked?buffsHtml(r,x):''}</div>`}).join('')}</div>
+    ${ed?`<div class="dg-ft"><p class="hint2">Dra en spelare för att flytta den, eller tryck på spelaren och sedan på platsen.</p>${gs.length<MAX_GROUPS?'<button type="button" class="ghostbtn" data-act="dg-add">Lägg till grupp</button>':''}</div>`:''}
     ${masked?'':benchHtml(r,ed)}`;
 }
+/* the whole row turns a player on or off. On a phone the list is folded under the groups. */
+const NARROW=matchMedia('(max-width:900px)');let plOpen=false;
+NARROW.addEventListener('change',()=>{if(TAB==='dungeon')renderDungeon()});
 function playersHtml(r,can){
-  return[['T','Tank'],['H','Healer'],['D','DPS']].map(([k,n])=>{
-    const l=r.players.map((x,i)=>[x,i]).filter(([x])=>dgRole(x)===k);if(!l.length)return'';
-    return`<div class="dg-rl" style="--rc:${ROLES[k==='D'?'M':k].c}">${dgPip(k)}${n}<small>${l.filter(([,i])=>!r.out.includes(i)).length} av ${l.length}</small></div>`+l.map(([x,i])=>{const out=r.out.includes(i);
-      return`<button type="button" class="dg-p${out?' out':''}" role="switch" aria-checked="${!out}" data-act="dg-avail" data-i="${i}"${can&&!out?` data-mv="${i}"`:''} style="--c:${C[x.c].c}"${can?'':' disabled'}>${sEmb(x.c,x.s,36)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}</span></span><span class="dg-sw">${out?'Inaktiv':'Aktiv'}<i></i></span></button>`}).join('')}).join('');
+  return['T','H','D'].flatMap(k=>r.players.map((x,i)=>[x,i]).filter(([x])=>dgRole(x)===k)).map(([x,i])=>{const out=r.out.includes(i);
+    return`<button type="button" class="dg-p${out?' out':''}" role="switch" aria-checked="${!out}" data-act="dg-avail" data-i="${i}"${can&&!out?` data-mv="${i}"`:''} title="${specName(x)}"${can?'':' disabled'}>${sEmb(x.c,x.s,32)}<span class="dg-nm">${esc(x.n)}</span><span class="dg-sw">${out?'Inaktiv':PNAME[dgRole(x)]}${can||out?'<i></i>':''}</span></button>`}).join('');
 }
 function renderDungeon(){
   if(DG.play||DG.drag)return;
   const e=$('#s-dungeon'),r=curRoster(),can=canDg();
-  if(!DG.loaded){e.innerHTML=`<div class="panel dg-empty"><h2>Dungeon-rosters</h2><p>${DG.err?'Kunde inte hämta sparade rosters ('+esc(DG.err)+').':'Hämtar sparade rosters…'}</p></div>`;return}
+  if(!DG.loaded){e.innerHTML=`<div class="dg-empty"><h1>Dungeon-rosters</h1><p>${DG.err?'Kunde inte hämta sparade rosters ('+esc(DG.err)+').':'Hämtar sparade rosters…'}</p></div>`;return}
   if(!r){
     const now=S.phase==='final'&&can;
-    e.innerHTML=`<div class="panel dg-empty"><h2>Ingen sparad roster än</h2><p>${now?'Raiden är färdigdraftad. Spara rostern så kan du generera dungeon-grupper från den.':'När en raid-draft är klar kan moderatorn spara rostern. Sedan genereras dungeon-grupperna här.'}</p>${now?'<button class="big" data-act="dg-save">Spara roster</button>':'<button class="ghostbtn" data-act="tab" data-t="raid">Till raid-draften</button>'}</div>`;return}
+    e.innerHTML=`<div class="dg-empty"><h1>Ingen sparad roster än</h1><p>${now?'Raiden är färdigdraftad. Spara rostern så kan du generera dungeon-grupper från den.':'När en raid-draft är klar kan moderatorn spara rostern. Sedan genereras dungeon-grupperna här.'}</p>${now?'<button class="big" data-act="dg-save">Spara roster</button>':'<a class="ghostbtn" href="#raid">Till raid-draften</a>'}</div>`;return}
   const id=r.roll?r.roll.n:'';
   if(DG.shown[r.id]!==id){
     const known=r.id in DG.shown;DG.shown[r.id]=id;
@@ -2073,17 +2035,18 @@ function paintDungeon(r,masked){
   if(DG.sel!==null&&(!r.players[DG.sel]||r.out.includes(DG.sel)))DG.sel=null;
   const can=canDg(),h=dgHint(r),pl=dgPlan(r),used=groupsOf(r).flat().some(i=>i!==null),mv=can&&!masked&&DG.sel!==null?r.players[DG.sel]:null,e=$('#s-dungeon'),f=document.activeElement,keep=f&&e.contains(f)&&f.dataset.act?`[data-act="${f.dataset.act}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'',slot=f&&f.closest('[data-slot]');
   const stale=!masked&&r.roll&&r.roll.g.flat().some(i=>i!==null&&r.out.includes(i));
-  e.innerHTML=`
-  <div class="dg-head"><div><h1>Dungeon-rosters</h1><p>${can?'Välj aktiva spelare och generera grupper, eller dra spelarna dit du vill ha dem.':'Moderatorn sätter ihop grupperna. Du ser resultatet direkt.'}</p></div>
-    <div class="dg-pick"><label>Roster<select id="dg-r"${can&&!masked?'':' disabled'}>${DG.list.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${can?`<button class="ghostbtn" data-act="dg-del"${masked?' disabled':''}>Ta bort roster</button>`:''}</div></div>
+  const free=can&&!masked,one=DG.list.length<2;
+  e.innerHTML=`<div class="dgp">
+  <div class="dg-head">${free&&!one?`<div class="dg-ttl"><select id="dg-r" aria-label="Byt roster">${DG.list.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>`:`<h1>${esc(r.name)}</h1>`}
+    <div class="dg-end"><button class="ghostbtn" data-act="dg-buffs" aria-pressed="${showBuffs}">${showBuffs?'Dölj':'Visa'} buffs</button><button class="ghostbtn" data-act="dg-copy"${used&&!masked?'':' disabled'}>Kopiera till Discord</button>${can?`<button class="ghostbtn dim" data-act="dg-del"${masked?' disabled':''}>Ta bort roster</button>`:''}</div></div>
   <div class="dg">
-    <div class="panel"><div class="dg-top"><h2>Spelare</h2><span><b>${pl.avail}</b> av ${r.players.length} aktiva</span></div>${playersHtml(r,can&&!masked)}</div>
-    <div class="dg-res${mv?' moving':''}">
-      <div class="dg-go">${can?`<button class="big" data-act="dg-roll"${h.bad||masked?' disabled':''}>Generera grupper</button><button class="ghostbtn dg-gear" data-act="dg-set"${masked?' disabled':''} title="Inställningar för hur grupperna genereras">${IC.gear}<span>${DG.pick==='best'?'Bästa comp':'Slump'}, ${DG.mode==='fill'?'en grupp i taget':'jämna grupper'}</span></button>`:''}<div class="dg-end"><button class="ghostbtn" data-act="dg-buffs" aria-pressed="${showBuffs}">Buffs: ${showBuffs?'på':'av'}</button><button class="ghostbtn" data-act="dg-copy"${used&&!masked?'':' disabled'}>Kopiera</button></div></div>
-      <p role="status" class="dg-st ${masked?'':mv?'warn':stale?'warn':h.bad?'bad':h.warn?'warn':''}">${masked?'Genererar…':mv?`Tryck på platsen dit ${esc(mv.n)} ska.`:stale?'Någon i grupperna är inaktiv. '+(can?'Dra in en ersättare'+(h.bad?'.':' eller generera nya grupper.'):''):h.t}</p>
+    <section class="dg-pl">${NARROW.matches?`<button type="button" class="dg-plh" data-act="dg-pl" aria-expanded="${plOpen}">Vilka är med?<span>${pl.avail} av ${r.players.length} ${plOpen?'▴':'▾'}</span></button>`:`<h2 class="dg-plh">Vilka är med?<span>${pl.avail} av ${r.players.length}</span></h2>`}${NARROW.matches&&!plOpen?'':playersHtml(r,free)}</section>
+    <section class="dg-res${mv?' moving':''}">
+      ${can?`<div class="dg-go"><button class="big" data-act="dg-roll"${h.bad||masked?' disabled':''}>Generera grupper</button><button class="ghostbtn dg-gear" data-act="dg-set"${masked?' disabled':''} aria-label="Så genereras grupperna: ${DG.pick==='best'?'bästa comp':'slump'}, ${DG.mode==='fill'?'en grupp i taget':'jämna grupper'}">${IC.gear}<span>${DG.pick==='best'?'Bästa comp':'Slump'}, ${DG.mode==='fill'?'en grupp i taget':'jämna grupper'}</span></button></div>`:''}
+      <p role="status" class="dg-st ${masked?'':mv||stale||h.warn?'warn':h.bad?'bad':''}">${masked?'Genererar…':mv?`Tryck på platsen dit ${esc(mv.n)} ska.`:stale?'Någon i grupperna är inaktiv. '+(can?'Dra in en ersättare'+(h.bad?'.':' eller generera nya grupper.'):''):can?h.t:'Moderatorn sätter ihop grupperna. Du ser resultatet direkt.'}</p>
       ${groupsHtml(r,masked)}
-    </div>
-  </div>`;
+    </section>
+  </div></div>`;
   if(keep){const b=(slot&&e.querySelector(`[data-slot="${slot.dataset.slot}"] button`))||e.querySelector(keep);b&&b.focus({preventScroll:true})}
 }
 function dgStop(){DG.play=0;DG.sel=null;dragEnd()}
@@ -2097,7 +2060,7 @@ async function playRoll(r){
     if(i===null){el.innerHTML=slotHtml(r,i,k);continue}
     {
       const pool=all.filter(x=>dgRole(r.players[x])===k);
-      el.innerHTML=`<div class="dg-s roll">${dgPip(k)}<span class="q"></span><span class="dg-nm"></span></div>`;const nm=el.querySelector('.dg-nm');
+      el.innerHTML=`<div class="dg-s roll"><span class="q"></span><span class="dg-nm"></span><small>${PNAME[k]}</small></div>`;const nm=el.querySelector('.dg-nm');
       for(let q=0;q<7;q++){nm.textContent=r.players[pool[Math.floor(Math.random()*pool.length)]].n;await wait(45+q*9);if(DG.play!==my)return}
     }
     el.innerHTML=slotHtml(r,i,k);
@@ -2119,6 +2082,7 @@ async function dgAct(a,t){
   if(a==='dg-open'){if(canDg())await saveState({rid:t.dataset.id});setTab('dungeon');return}
   if(a==='dg-buffs'){showBuffs=!showBuffs;try{localStorage.setItem('lank-buffs',showBuffs?'1':'0')}catch(e){}sfx.blip();renderDungeon();return}
   if(a==='dg-buff'){const g=t.closest('[data-group]'),was=t.getAttribute('aria-pressed')==='true';g.querySelectorAll('.dg-bi button').forEach(x=>x.setAttribute('aria-pressed','false'));t.setAttribute('aria-pressed',String(!was));buffShow(t,!was);return}
+  if(a==='dg-pl'){plOpen=!plOpen;renderDungeon();return}
   if(!canDg())return;
   if(a==='dg-set')return dgSettings();
   if(a==='dg-save'){t.disabled=true;await saveRoster();if(t.isConnected)t.disabled=false;return}
