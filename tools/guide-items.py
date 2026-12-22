@@ -11,7 +11,8 @@ and the tier pieces that a tier token turns into. --icons fetches the icons that
 import glob, html, json, os, re, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-ZONES = {206, 3456, 4493, 4500}  # Utgarde Keep, Naxxramas, The Obsidian Sanctum, The Eye of Eternity
+ZONES = {206, 3456, 4493, 4500,  # Utgarde Keep, Naxxramas, The Obsidian Sanctum, The Eye of Eternity
+         4265, 4277, 4494, 4196}  # The Nexus, Azjol-Nerub, Ahn'kahet, Drak'Tharon Keep
 CLASS = {'Death Knight': 'deathknight', 'Druid': 'druid', 'Hunter': 'hunter', 'Mage': 'mage', 'Paladin': 'paladin',
          'Priest': 'priest', 'Rogue': 'rogue', 'Shaman': 'shaman', 'Warlock': 'warlock', 'Warrior': 'warrior'}
 # list in WowSims -> class, the specs it is for (index in CLASSES in index.html), role

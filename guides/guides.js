@@ -15,7 +15,7 @@
        Introduction          sum, about, route
        Quick Strats          role, tips, copy
        Mechanics & Strategy  order, arena, phases, mobs, note, wipes, ach
-       Loot                  loot, or noloot:text that says where the loot is instead
+       Loot                  loot, or noloot:text that says where the loot is instead. A boss that is only there on heroic has both.
      A boss must have about:{t:type of fight, d:difficulty 1-5 (our own judgement), e:time limit (leave out if unknown), b:what to bring}.
      One boss is one page. Is every phase a fight of its own (Malygos), give the boss parts:[{id,n,...},...]: a part has the same fields as a
      stop except loot, and the page puts the parts under the four headings. The front page has the four too: more[] with intro:1 lands in the Introduction.
@@ -116,7 +116,7 @@ function aboutHtml(s){
 }
 const doHtml=d=>all()?`<dl class="g-do">${RK.filter(r=>d[r]).map(r=>`<div><dt>${dotRole(r)}</dt><dd>${tx(d[r])}</dd></div>`).join('')}</dl>`:d[st.role]?`<p class="g-you" style="--c:${X.roles[st.role].c}"><b>${tr('Du:','You:')}</b> ${tx(d[st.role])}</p>`:'';
 function item(a,mob){
-  return `<li class="g-ab">${ico(a.ic)}<div><h4>${X.esc(a.n)}${a.tag?`<span class="g-tag${a.bad?' bad':''}">${a.tag}</span>`:''}${a.prio?`<span class="g-tag pri">${a.prio}</span>`:''}${a.h?'<span class="g-tag">'+(raid()?tr('Bara 25-manna','25-player only'):tr('Bara heroic','Heroic only'))+'</span>':''}</h4><p>${tx(a.w)}</p>${a.num||a.cd?`<p class="g-num">${[a.num&&tx(a.num),a.cd&&tr('Kommer ','Comes ')+tx(a.cd)].filter(Boolean).join('<i></i>')}</p>`:''}${doHtml(a.d)}</div></li>`;
+  return `<li class="g-ab">${ico(a.ic)}<div><h4>${tx(a.n)}${a.tag?`<span class="g-tag${a.bad?' bad':''}">${a.tag}</span>`:''}${a.prio?`<span class="g-tag pri">${a.prio}</span>`:''}${a.h?'<span class="g-tag">'+(raid()?tr('Bara 25-manna','25-player only'):tr('Bara heroic','Heroic only'))+'</span>':''}</h4><p>${tx(a.w)}</p>${a.num||a.cd?`<p class="g-num">${[a.num&&tx(a.num),a.cd&&tr('Kommer ','Comes ')+tx(a.cd)].filter(Boolean).join('<i></i>')}</p>`:''}${doHtml(a.d)}</div></li>`;
 }
 /* what matters to the chosen role first, the rest folded away */
 function items(l){
@@ -160,7 +160,7 @@ function fxSvg(f){
 function arenaHtml(s){
   if(!s.arena)return'';const a=arenaInner(s);
   return `<section class="g-sec"><h3>${tr('Så står ni','Where to stand')}</h3><div class="g-ar" data-stop="${s.id}"><div class="g-field"><svg viewBox="0 0 160 100" aria-hidden="true"><defs><marker id="g-arr" viewBox="0 0 6 6" refX="4" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z"/></marker></defs><g class="gr">${s.arena.ground||GROUND[s.arena.shape]}</g><g class="fx">${a.fx}</g></svg>${a.toks}</div>
-    <div class="g-side"><div class="g-steps" role="group" aria-label="${tr('Läge','Step')}">${a.fs.map((f,i)=>`<button type="button" data-g="frame" data-v="${i}" aria-pressed="${i===a.i}"><i>${i+1}</i>${X.esc(f.n)}</button>`).join('')}</div><div class="g-txt">${a.cap}</div><button type="button" class="ghostbtn" data-g="next">${a.i===a.fs.length-1?tr('Börja om','Start over'):tr('Nästa läge','Next step')}</button></div></div>
+    <div class="g-side"><div class="g-steps" role="group" aria-label="${tr('Läge','Step')}">${a.fs.map((f,i)=>`<button type="button" data-g="frame" data-v="${i}" aria-pressed="${i===a.i}"><i>${i+1}</i>${tx(f.n)}</button>`).join('')}</div><div class="g-txt">${a.cap}</div><button type="button" class="ghostbtn" data-g="next">${a.i===a.fs.length-1?tr('Börja om','Start over'):tr('Nästa läge','Next step')}</button></div></div>
     <p class="g-foot">${tr('En förenklad skiss, inte skalenlig.','A simplified sketch, not to scale.')}</p></section>`;
 }
 /* move the tokens instead of redrawing them, so that they glide */
@@ -188,7 +188,7 @@ function mechHtml(s,part){
   return `${part?`<header class="g-pt">${pic(s.img,'')}<div><h3>${X.esc(s.n)}</h3><p>${tx(s.sum)}</p></div></header>${s.route?list(s.route):''}`:''}
     ${s.order?`<div class="g-sec"><h3>${tr('Ordningen','The order')}</h3><ol class="g-ord">${s.order.map((t,i)=>`<li><i>${i+1}</i><span>${tx(t)}</span></li>`).join('')}</ol><p class="g-mut">${tx(s.orderWhy)}</p></div>`:''}
     ${arenaHtml(s)}
-    ${s.phases?s.phases.map(p=>`<div class="g-sec"><h3 class="g-ph">${p.img&&many?`<img class="${p.undead?'undead':''}" src="${BASE}img/${p.img}" alt="">`:''}${many?X.esc(p.n):tr('Det här gör bossen','What the boss does')}</h3>${items(p.ab)}</div>`).join(''):''}
+    ${s.phases?s.phases.map(p=>`<div class="g-sec"><h3 class="g-ph">${p.img&&many?`<img class="${p.undead?'undead':''}" src="${BASE}img/${p.img}" alt="">`:''}${many?tx(p.n):tr('Det här gör bossen','What the boss does')}</h3>${items(p.ab)}</div>`).join(''):''}
     ${s.mobs?`<div class="g-sec"><h3>${tr('Fienderna här','The enemies here')}</h3>${items(s.mobs)}</div>`:''}
     ${s.note?`<p class="g-note">${tx(s.note)}</p>`:''}
     ${wipes.length?`<div class="g-sec"><h3>${tr('Så går det fel','How it goes wrong')}</h3>${list(wipes.map(w=>w[1]),' x')}</div>`:''}
@@ -196,7 +196,7 @@ function mechHtml(s,part){
 }
 /* the loot of a stop. Trash without a list of its own shows what trash drops in the whole raid, if the guide knows */
 function lootHtml(g,s){
-  const all=g.stops.find(x=>x.kind==='loot'),l=s.loot?s:!s.boss&&!s.noloot&&all&&all.loot?all:null;
+  const all=g.stops.find(x=>x.kind==='loot'),l=s.loot&&(!s.noloot||(s.loot[st.mode]||[]).length)?s:!s.boss&&!s.noloot&&all&&all.loot?all:null;
   return `${l?(l===s?'':`<p class="g-mut">${X.esc(all.lootn)}</p>`)+LankLoot.block(pick(),g,l):`<p class="g-lead2">${tx(s.noloot||'')}</p>`}${all?`<p class="g-tolist"><a href="${href(g.slug,all.id)}">${tr(`All loot i ${X.esc(g.n)}`,`All loot in ${X.esc(g.n)}`)}${chev}</a></p>`:''}`;
 }
 function stopHtml(g,s){
@@ -232,7 +232,7 @@ function guideHtml(g,s){
   const body=intro?introHtml(g,s):s.kind==='loot'?LankLoot.page(pick(),g,s):s.kind==='quiz'?quizHtml(g,s):stopHtml(g,s),four=!s.kind||intro;
   const head=intro
     ?`<header class="g-hero"><img src="${BASE}img/${g.hero}" alt=""><div><a class="g-back" href="${LankCatalog.home(g.slug)[0]}">${LankCatalog.home(g.slug)[1]}</a><h1 tabindex="-1">${X.esc(g.n)}</h1><p>${X.esc(g.lead)}</p></div></header>`
-    :`<header class="g-top${s.img?' im':''}">${s.img?`<div class="g-por">${pic(s.img,'')}${s.img2?pic(s.img2,''):''}</div>`:''}<div><p class="g-crumb"><a href="${href(g.slug)}">${X.esc(g.n)}</a>${s.sub?' <span>'+X.esc(s.sub)+'</span>':''}</p><h1 tabindex="-1">${X.esc(s.n)}</h1>${four?'':`<p>${tx(s.sum)}</p>`}</div></header>`;
+    :`<header class="g-top${s.img?' im':''}">${s.img?`<div class="g-por">${pic(s.img,'')}${s.img2?pic(s.img2,''):''}</div>`:''}<div><p class="g-crumb"><a href="${href(g.slug)}">${X.esc(g.n)}</a>${s.sub?' <span>'+tx(s.sub)+'</span>':''}</p><h1 tabindex="-1">${X.esc(s.n)}</h1>${four?'':`<p>${tx(s.sum)}</p>`}</div></header>`;
   const bosses=g.stops.filter(x=>x.boss||x.img2&&!x.kind),strip=intro&&bosses.length>1?`<ul class="g-strip" aria-label="${tr('Bossar','Bosses')}">${bosses.map(x=>`<li><a href="${href(g.slug,x.id)}">${pic(x.img2&&!x.boss?x.img2:x.img,'')}<span>${X.esc(x.short)}</span></a></li>`).join('')}</ul>`:'';
   const foot=`<nav class="g-pn" aria-label="${tr('Nästa och förra','Next and previous')}">${pv?`<a class="ghostbtn tall" href="${href(g.slug,pv.id)}">${tr('Tillbaka','Back')}</a>`:''}${nx?`<a class="big" href="${href(g.slug,nx.id)}">${tr(`Nästa: ${X.esc(nx.short)}`,`Next: ${X.esc(nx.short)}`)}</a>`:'<a class="big" href="#guides">'+tr('Till alla guider','To all guides')+'</a>'}</nav>`;
   return intro?`<div class="gp g-intro">${head}${strip}${barHtml(g,1)}<article>${body}${foot}</article></div>`
