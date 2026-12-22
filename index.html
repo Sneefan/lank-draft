@@ -519,6 +519,33 @@ button.dg-p:hover{border-color:var(--c)}
 .dg-g h3{font-size:22px;color:var(--ink);text-transform:none;margin-bottom:14px}
 .dg-s{display:grid;grid-template-columns:26px 44px minmax(0,1fr);align-items:center;gap:12px;min-height:64px;padding:8px 12px;margin-bottom:8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 13%,transparent)}
 [data-slot]:last-child .dg-s{margin-bottom:0}
+button.dg-s{width:100%;text-align:left;color:inherit;font:inherit}
+.dg-mv{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s.dg-mv:hover{border-color:var(--c)}
+.dg img{pointer-events:none}
+.dg-g h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dg-miss{font:500 14px Inter,system-ui,sans-serif;letter-spacing:0;color:#ffd166}
+.dg-x{margin-left:auto;min-height:36px;padding:0 12px;font-size:14px}
+.dg-s.bad{border-color:#ffd166}
+.dg-s.sel,.dg-bp.sel{outline:2px solid #ffd166;outline-offset:1px}
+.dg-res.moving .dg-s.free{border-color:#ffd166}
+.dg .over .dg-s,.dg .dg-b.over{outline:2px solid var(--ice);outline-offset:1px;background:rgba(143,220,255,.18)}
+.dg-src{opacity:.35}
+.dg-ghost{position:fixed!important;left:0;top:0;z-index:75;margin:0!important;pointer-events:none;opacity:.95;background:#0b1d36!important;box-shadow:0 18px 40px -10px #000}
+.dg-bs{display:flex;flex-wrap:wrap;gap:8px}
+.dg-bp{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px 6px 8px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 11%,transparent);color:inherit;font:500 15px Inter,system-ui,sans-serif;text-align:left}
+.dg-bp b{font-weight:500;color:#b8cbe0}
+.dg-b p{margin:0;color:var(--mute);font-size:15px}
+.dg-buffs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.dg-buffs h4{margin:0 0 8px;font:500 15px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.04em;color:var(--ice)}
+.dg-buffs dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}
+.dg-buffs dt{color:var(--ink)}.dg-buffs dd{margin:0;color:#b8cbe0;overflow-wrap:anywhere}
+.dg-buffs p{margin:10px 0 0;color:var(--mute)}
+.ghostbtn[aria-pressed=true]{border-color:var(--ice);color:var(--ink);background:rgba(143,220,255,.14)}
+.dg-opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+.dg-opt:has(input:checked){border-color:var(--ice);background:rgba(143,220,255,.12)}
+.dg-opt input{width:20px;height:20px;margin:0;accent-color:#8fdcff}.dg-opt b{color:var(--ink)}.dg-opt span{grid-column:2;font-size:14px;color:#b8cbe0}
+body:not(.tab-dungeon) .dungeon-only{display:none!important}
 body.tab-dungeon .tools{margin-left:auto}
 .dg-s .dg-nm{font-size:19px}
 .dg-s.free{border:1px dashed rgba(143,220,255,.25);background:none}.dg-s.free .dg-nm{font-size:16px;font-weight:500;color:var(--mute)}
@@ -554,6 +581,7 @@ body.tab-dungeon .tools{margin-left:auto}
     <div class="tools">
       <button class="tb draft-only" data-act="undo" id="b-undo" title="Ångra senaste valet (Ctrl+Z)" hidden>Ångra</button>
       <button class="tb tbi ico draft-only" data-act="settings" id="b-set" title="Inställningar: raidens platser, max per klass och pick-klocka" aria-label="Inställningar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="tb tbi ico dungeon-only" data-act="dg-set" id="b-dgset" title="Inställningar: hur slumpen fördelar och antal grupper" aria-label="Inställningar för dungeon-rosters" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="tb draft-only" data-act="join-open" id="b-me" hidden>Välj ditt namn</button>
       <button class="tb draft-only" data-act="role" id="b-role" hidden>Moderatorläge</button>
       <button class="tb tbi" data-act="modlogin" id="b-login" title="Logga in som moderator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="s" x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Moderator</button>
@@ -1400,7 +1428,7 @@ async function act(a,t){
 document.addEventListener('pointerdown',()=>sfx.unlock(),{once:true});
 document.addEventListener('click',e=>{sfx.unlock();const t=e.target.closest('[data-act]');if(t&&!t.disabled)act(t.dataset.act,t)});
 document.addEventListener('input',e=>{const t=e.target;if(t.matches('.nm input')){S.names[+t.dataset.i]=t.value;save();validate()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='dg-r'&&canDg())dgWrite('dungeon/state',{rid:t.value});if(t.id==='max'){S.max=+t.value;save();refreshCfg()}if(t.id==='clock'){S.clock=+t.value;save();refreshCfg()}if(t.id==='trade'){if(t.value==='off')S.trade=false;else{S.trade=true;S.tradeTime=+t.value}save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='dg-r'&&canDg()){DG.sel=null;saveState({rid:t.value})};if(t.id==='max'){S.max=+t.value;save();refreshCfg()}if(t.id==='clock'){S.clock=+t.value;save();refreshCfg()}if(t.id==='trade'){if(t.value==='off')S.trade=false;else{S.trade=true;S.tradeTime=+t.value}save()}});
 document.addEventListener('keydown',e=>{
   const tag=document.activeElement?document.activeElement.tagName:'';
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&TAB==='raid'&&!/INPUT|TEXTAREA|SELECT/.test(tag)){e.preventDefault();undo();return}
@@ -1535,7 +1563,7 @@ async function netReset(){
   try{for(const id of Object.keys(NET.seats))await NET.db.doc('seats/'+id).delete();for(const id of Object.keys(NET.picks))await NET.db.doc('picks/'+id).delete();toast('Alla är bortkopplade')}catch(e){toast('Kunde inte koppla bort: '+((e&&e.code)||'fel'))}
 }
 function updateNetUI(){
-  const bl=$('#b-login');if(bl)bl.hidden=NET.admin||!NET.on||MOD_HASH.startsWith('__');const bs=$('#b-set');if(bs)bs.hidden=isPlayer()||S.phase!=='setup';const b=$('#b-role');if(b){b.hidden=!NET.admin||!NET.on;b.textContent=isPlayer()?'Moderatorläge':'Moderator ✓';b.classList.toggle('on',!isPlayer());b.title=isPlayer()?'Bli moderator och styr draften':'Du är moderator. Klicka för att lämna moderatorläget.'}
+  const bl=$('#b-login');if(bl)bl.hidden=NET.admin||!NET.on||MOD_HASH.startsWith('__');const ds=$('#b-dgset');if(ds)ds.hidden=!canDg();const bs=$('#b-set');if(bs)bs.hidden=isPlayer()||S.phase!=='setup';const b=$('#b-role');if(b){b.hidden=!NET.admin||!NET.on;b.textContent=isPlayer()?'Moderatorläge':'Moderator ✓';b.classList.toggle('on',!isPlayer());b.title=isPlayer()?'Bli moderator och styr draften':'Du är moderator. Klicka för att lämna moderatorläget.'}
   const n=$('#net');
   if(n){
     const cnt=Object.keys(NET.claims).length,nn=Object.keys(NET.nick).length;
@@ -1783,10 +1811,11 @@ addEventListener('hashchange',()=>setTab(location.hash==='#dungeons'?'dungeon':'
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px')).observe($('.top'));
 
 /* ---------- saved rosters and dungeon groups ----------
-   rosters/{id} = {id,name,t,sig,players:[{n,nick,c,s}],out:[player index],roll:{n,g:[[tank,healer,dps,dps,dps]],b:[bench]}}
-   dungeon/state = {rid}: the roster every screen shows. A moderator device changes them, everyone else sees the same thing live. */
-const DG={list:[],rid:'',loaded:false,err:'',shown:{},play:0,seq:0};
-const DG_KEY='lank-dungeon-v1',GROUPS=2,DPS=3;
+   rosters/{id} = {id,name,t,sig,players:[{n,nick,c,s}],out:[player index],roll:{n,g:[[tank,healer,dps,dps,dps]]}}
+   roll.n changes only when the groups are randomized (every screen then plays the reveal); moving players by hand keeps it.
+   dungeon/state = {rid,mode}: the roster every screen shows, and how the randomizer shares out players. A moderator device changes them, everyone else sees the same thing live. */
+const DG={list:[],rid:'',mode:'even',sel:null,drag:null,loaded:false,err:'',shown:{},play:0,seq:0};
+const DG_KEY='lank-dungeon-v1',GROUPS=2,MAX_GROUPS=8,DPS=3;
 const canDg=()=>NET.off||(NET.on&&NET.admin);
 const roleOf=x=>C[x.c].s[x.s][1];
 const dgRole=x=>{const r=roleOf(x);return r==='T'||r==='H'?r:'D'};
@@ -1796,9 +1825,9 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],
 /* only well-formed rosters are used, whatever the database holds */
 function cleanRoster(id,d){
   if(!d||!Array.isArray(d.players)||!d.players.length||!d.players.every(x=>x&&own(C,x.c)&&Number.isInteger(x.s)&&C[x.c].s[x.s]))return null;
-  const ok=i=>Number.isInteger(i)&&!!d.players[i],g=d.roll&&Array.isArray(d.roll.g)&&d.roll.g.length&&d.roll.g.every(x=>Array.isArray(x)&&x.length===2+DPS&&x.every(i=>i===null||ok(i)));
+  const ok=i=>Number.isInteger(i)&&!!d.players[i],g=d.roll&&Array.isArray(d.roll.g)&&d.roll.g.length&&d.roll.g.every(x=>Array.isArray(x)&&x.length===2+DPS&&x.every(i=>i===null||ok(i)))&&(l=>new Set(l).size===l.length)(d.roll.g.flat().filter(i=>i!==null));
   return{id,name:String(d.name||'Roster'),t:+d.t||0,sig:String(d.sig||''),players:d.players.map(x=>({n:String(x.n||'?'),nick:String(x.nick||''),c:x.c,s:x.s})),
-    out:Array.isArray(d.out)?d.out.filter(ok):[],roll:g?{n:String(d.roll.n),g:d.roll.g,b:Array.isArray(d.roll.b)?d.roll.b.filter(ok):[]}:null};
+    out:Array.isArray(d.out)?d.out.filter(ok):[],roll:g?{n:String(d.roll.n||''),g:d.roll.g}:null};
 }
 const curRoster=()=>DG.list.find(x=>x.id===DG.rid)||DG.list[0]||null;
 function dgSetList(l){
@@ -1810,19 +1839,21 @@ function dgChanged(){
   if(S.phase==='final'&&TAB==='raid'&&!busy)renderFinal();
   if(TAB==='dungeon')renderDungeon();
 }
+const dgState=d=>{DG.rid=d&&typeof d.rid==='string'?d.rid:'';DG.mode=d&&d.mode==='fill'?'fill':'even'};
+const saveState=v=>dgWrite('dungeon/state',{rid:DG.rid,mode:DG.mode,...v});
 function dgSubs(){
   const fail=e=>{DG.err=(e&&e.code)||'fel';dgChanged()};
   NET.db.collection('rosters').onSnapshot(s=>{DG.err='';dgSetList(s.docs.map(d=>cleanRoster(d.id,d.data())))},fail);
-  NET.db.doc('dungeon/state').onSnapshot(s=>{const d=s.exists?s.data():null;DG.rid=d&&typeof d.rid==='string'?d.rid:'';dgChanged()},fail);
+  NET.db.doc('dungeon/state').onSnapshot(s=>{const d=s.exists?s.data():null;dgState(d);dgChanged()},fail);
 }
 /* no server: this browser keeps the rosters itself */
 function dgLocal(){let d=null;try{d=JSON.parse(localStorage.getItem(DG_KEY))}catch(e){}
-  DG.rid=d&&d.rid||'';dgSetList(d&&Array.isArray(d.list)?d.list.map(x=>x&&cleanRoster(String(x.id),x)):[])}
+  dgState(d);dgSetList(d&&Array.isArray(d.list)?d.list.map(x=>x&&cleanRoster(String(x.id),x)):[])}
 async function dgWrite(path,v){
   if(NET.off){
     const [k,id]=path.split('/');
-    if(k==='dungeon')DG.rid=v.rid;else{const l=DG.list.filter(x=>x.id!==id);if(v)l.push(cleanRoster(id,v));DG.list=l}
-    try{localStorage.setItem(DG_KEY,JSON.stringify({rid:DG.rid,list:DG.list}))}catch(e){toast('Kunde inte spara i webbläsaren.');return false}
+    if(k==='dungeon')dgState(v);else{const l=DG.list.filter(x=>x.id!==id);if(v)l.push(cleanRoster(id,v));DG.list=l}
+    try{localStorage.setItem(DG_KEY,JSON.stringify({rid:DG.rid,mode:DG.mode,list:DG.list}))}catch(e){toast('Kunde inte spara i webbläsaren.');return false}
     dgSetList(DG.list);return true;
   }
   try{const r=NET.db.doc(path);await(v?r.set(v):r.delete());return true}catch(e){toast('Kunde inte spara ('+((e&&e.code)||'fel')+'). Försök igen.');return false}
@@ -1851,50 +1882,118 @@ async function saveRoster(){
   const name=await askName('Raid '+new Date().toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'}));if(!name)return false;
   const id=rid()+rid();
   if(!await dgWrite('rosters/'+id,{id,name,t:Date.now(),sig,players,out:[],roll:null}))return false;
-  await dgWrite('dungeon/state',{rid:id});sfx.chime();toast('Rostern är sparad');return true;
+  await saveState({rid:id});sfx.chime();toast('Rostern är sparad');return true;
 }
 
-/* groups that can be made from the available players: each needs its own tank and healer, dps are shared out evenly */
+const emptyGroup=()=>Array(2+DPS).fill(null);
+const groupsOf=r=>r.roll?r.roll.g:Array.from({length:GROUPS},emptyGroup);
+/* active players that are in no group */
+const benchOf=r=>{const g=new Set(groupsOf(r).flat());return r.players.map((_,i)=>i).filter(i=>!g.has(i)&&!r.out.includes(i))};
+/* how many of the wanted groups the randomizer can make: each needs its own tank and healer */
 function dgPlan(r){
   const by={T:[],H:[],D:[]};r.players.forEach((x,i)=>{if(!r.out.includes(i))by[dgRole(x)].push(i)});
-  return{by,n:Math.min(GROUPS,by.T.length,by.H.length),avail:by.T.length+by.H.length+by.D.length};
+  const want=groupsOf(r).length;
+  return{by,want,n:Math.min(want,by.T.length,by.H.length),avail:by.T.length+by.H.length+by.D.length};
 }
+/* mode 'fill' completes one group before the next, 'even' gives every group a dps before anyone gets another */
 function makeGroups(r){
-  const {by,n}=dgPlan(r);if(!n)return null;
-  const T=shuffle(by.T),H=shuffle(by.H),D=shuffle(by.D),g=Array.from({length:n},(_,i)=>[T[i],H[i],...Array(DPS).fill(null)]);
-  for(let k=0;k<DPS;k++)for(let i=0;i<n;i++){const d=D.shift();if(d!==undefined)g[i][2+k]=d}
-  return{g,b:[...T.slice(n),...H.slice(n),...D]};
+  const {by,n,want}=dgPlan(r);if(!n)return null;
+  const T=shuffle(by.T),H=shuffle(by.H),D=shuffle(by.D),g=Array.from({length:want},emptyGroup),seats=[];
+  for(let i=0;i<n;i++){g[i][0]=T[i];g[i][1]=H[i]}
+  for(let a=0;a<(DG.mode==='fill'?n:DPS);a++)for(let b=0;b<(DG.mode==='fill'?DPS:n);b++)seats.push(DG.mode==='fill'?[a,b]:[b,a]);
+  seats.forEach(([i,k])=>{const d=D.shift();if(d!==undefined)g[i][2+k]=d});
+  return{g};
+}
+/* what a used group still lacks, counting only active players on a place that fits their role */
+function groupMiss(r,g){
+  if(g.every(i=>i===null))return'';
+  const fits=j=>g[j]!==null&&!r.out.includes(g[j])&&dgRole(r.players[g[j]])===PLACE[j],d=[2,3,4].filter(j=>!fits(j)).length;
+  const m=[...(fits(0)?[]:['tank']),...(fits(1)?[]:['healer']),...(d?[d===1?'en dps':d+' dps']:[])];
+  return m.length?'Saknar '+(m.length>1?m.slice(0,-1).join(', ')+' och ':'')+m[m.length-1]:'';
+}
+/* move a player to a place ({g,j}) or out of the groups (null); whoever stood there takes the mover's old place */
+function movePlayer(r,i,to){
+  const g=groupsOf(r).map(x=>[...x]);let src=null;g.forEach((x,a)=>x.forEach((v,j)=>{if(v===i)src=[a,j]}));
+  if(!to&&!src)return null;
+  if(src)g[src[0]][src[1]]=null;
+  if(to){const o=g[to.g][to.j];g[to.g][to.j]=i;if(src&&o!==null&&o!==i&&!r.out.includes(o))g[src[0]][src[1]]=o}
+  return g;
+}
+const saveGroups=(r,g)=>dgSave(r,{roll:{n:r.roll?r.roll.n:'',g}});
+function freePlace(r,i,g){
+  const x=groupsOf(r)[g],k=dgRole(r.players[i]),free=j=>x[j]===null||x[j]===i||r.out.includes(x[j]);
+  let j=PLACE.findIndex((q,n)=>q===k&&free(n));if(j<0)j=PLACE.findIndex((_,n)=>free(n));return j;
+}
+
+/* ---------- buffs per group (WotLK 3.3.5): [effect, [spell, class, specs or none for every spec]...] ---------- */
+const BUFFS=[
+  ['Bloodlust / Heroism',['Bloodlust','shaman']],
+  ['Alla stats +10 %',['Blessing of Kings','paladin']],
+  ['Alla stats',['Mark of the Wild','druid']],
+  ['Stamina',['Power Word: Fortitude','priest']],
+  ['Intellect',['Arcane Intellect','mage']],
+  ['Spirit',['Divine Spirit','priest']],
+  ['Strength och Agility',['Horn of Winter','deathknight'],['Strength of Earth Totem','shaman']],
+  ['Attack power',['Battle Shout','warrior'],['Blessing of Might','paladin']],
+  ['Attack power +10 %',['Trueshot Aura','hunter',[1]],['Abomination\'s Might','deathknight',[0]],['Unleashed Rage','shaman',[1]]],
+  ['Spell power',['Totem of Wrath','shaman',[0]],['Flametongue Totem','shaman',[1,2]],['Demonic Pact','warlock',[1]]],
+  ['Melee haste',['Windfury Totem','shaman'],['Improved Icy Talons','deathknight',[1]]],
+  ['Spell haste',['Wrath of Air Totem','shaman']],
+  ['Haste +3 %',['Improved Moonkin Form','druid',[0]],['Swift Retribution','paladin',[2]]],
+  ['Melee och ranged crit',['Leader of the Pack','druid',[1,2]],['Rampage','warrior',[1]]],
+  ['Spell crit',['Moonkin Aura','druid',[0]],['Elemental Oath','shaman',[0]]],
+  ['Skada +3 %',['Ferocious Inspiration','hunter',[0]],['Sanctified Retribution','paladin',[2]],['Arcane Empowerment','mage',[0]]],
+  ['Replenishment',['Vampiric Touch','priest',[2]],['Judgements of the Wise','paladin',[2]],['Hunting Party','hunter',[2]],['Enduring Winter','mage',[2]],['Improved Soul Leech','warlock',[2]]],
+  ['Mana regen',['Blessing of Wisdom','paladin'],['Mana Spring Totem','shaman']],
+  ['Hälsa',['Commanding Shout','warrior'],['Blood Pact','warlock']],
+  ['Mindre skada −3 %',['Blessing of Sanctuary','paladin',[1]],['Renewed Hope','priest',[0]]],
+  ['Mer healing +6 %',['Tree of Life','druid',[3]],['Improved Devotion Aura','paladin',[1]]]
+];
+let showBuffs=false;try{showBuffs=localStorage.getItem('lank-buffs')==='1'}catch(e){}
+function buffsHtml(r,g){
+  const ps=g.filter(i=>i!==null&&!r.out.includes(i)).map(i=>r.players[i]);if(!ps.length)return'';
+  const has=[],no=[];
+  BUFFS.forEach(([n,...src])=>{const l=src.flatMap(([b,c,sp])=>ps.filter(x=>x.c===c&&(!sp||sp.includes(x.s))).map(x=>`${b} (${esc(x.n)})`));l.length?has.push([n,l]):no.push(n)});
+  return`<div class="dg-buffs"><h4>Buffs · ${has.length} av ${BUFFS.length}</h4>${has.length?`<dl>${has.map(([n,l])=>`<dt>${n}</dt><dd>${l.join(', ')}</dd>`).join('')}</dl>`:''}${no.length?`<p>Saknas: ${no.join(', ')}</p>`:''}</div>`;
 }
 const groupKey=o=>o.g.map(x=>x.filter(i=>i!==null).sort((a,b)=>a-b).join(',')).sort().join('|');
 function dgHint(r){
-  const {by,n,avail}=dgPlan(r);
-  if(!n)return{bad:true,t:!by.T.length&&!by.H.length?'Det behövs minst en tank och en healer.':!by.T.length?'Ingen tank är tillgänglig.':'Ingen healer är tillgänglig.'};
-  if(n<GROUPS)return{warn:true,t:`Det räcker bara till en grupp, för det finns bara en ${by.T.length<GROUPS&&by.H.length<GROUPS?'tank och en healer':by.T.length<GROUPS?'tank':'healer'} tillgänglig.`};
+  const {by,n,want}=dgPlan(r);
+  if(!n)return{bad:true,t:!by.T.length&&!by.H.length?'Det behövs minst en aktiv tank och en aktiv healer.':!by.T.length?'Ingen tank är aktiv.':'Ingen healer är aktiv.'};
+  if(n<want)return{warn:true,t:`Tanks och healers räcker till ${n} av ${want} grupper.`};
   const miss=n*DPS-by.D.length;
-  if(miss>0)return{warn:true,t:`${avail} spelare räcker till två grupper med ${miss===1?'en ledig dps-plats':miss+' lediga dps-platser'}.`};
+  if(miss>0)return{warn:true,t:`Det blir ${miss===1?'en ledig dps-plats':miss+' lediga dps-platser'}. ${DG.mode==='fill'?'En grupp i taget fylls.':'Spelarna fördelas jämnt.'}`};
   return{t:'Varje grupp får en tank, en healer och tre dps.'};
 }
 const PLACE=['T','H','D','D','D'],PNAME={T:'Tank',H:'Healer',D:'DPS'};
 const dgPip=k=>pip(k==='D'?'M':k).replace(ROLES.M.n,k==='D'?'DPS':ROLES.M.n);
-function slotHtml(r,i,k){
-  if(i===null)return`<div class="dg-s free">${dgPip(k)}<span class="q"></span><span class="dg-nm">Ledig ${PNAME[k]}-plats</span></div>`;
-  const x=r.players[i],gone=r.out.includes(i);
-  return`<div class="dg-s${gone?' gone':''}" style="--c:${C[x.c].c}">${dgPip(k)}${sEmb(x.c,x.s,44)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}${gone?' · inte tillgänglig':''}</span></span></div>`;
+function slotHtml(r,i,k,ed){
+  const tag=ed?'button type="button" data-act="dg-tap"':'div',end=ed?'button':'div';
+  if(i===null)return`<${tag} class="dg-s free">${dgPip(k)}<span class="q"></span><span class="dg-nm">Ledig ${PNAME[k]}-plats</span></${end}>`;
+  const x=r.players[i],gone=r.out.includes(i),bad=dgRole(x)!==k,mv=ed&&!gone;
+  return`<${tag}${mv?` data-mv="${i}"`:''} class="dg-s${gone?' gone':bad?' bad':''}${mv?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${dgPip(k)}${sEmb(x.c,x.s,44)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}${gone?' · inaktiv':bad?' · är '+PNAME[dgRole(x)].replace(/^[TH]/,c=>c.toLowerCase()):''}</span></span></${end}>`;
 }
 const hideSlot=k=>`<div class="dg-s free">${dgPip(k)}<span class="q"></span><span class="dg-nm">${PNAME[k]}</span></div>`;
+function benchHtml(r,ed){
+  const b=benchOf(r);if(!b.length&&!ed)return'';
+  const inGroup=DG.sel!==null&&!b.includes(DG.sel),t=ed?'button type="button"':'div',e=ed?'button':'div';
+  return`<div class="panel dg-b" data-bench><h3>Utan grupp</h3>${b.length||inGroup?`<div class="dg-bs">${b.map(i=>{const x=r.players[i];return`<${t}${ed?` data-act="dg-tap" data-mv="${i}"`:''} class="dg-bp${ed?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${sEmb(x.c,x.s,28)}<span>${esc(x.n)} <b>${specName(x)}</b></span></${e}>`}).join('')}${inGroup?'<button type="button" class="ghostbtn" data-act="dg-tap" data-out>Ta ut ur gruppen</button>':''}</div>`:'<p>Dra hit en spelare för att ta ut den ur sin grupp.</p>'}</div>`;
+}
 function groupsHtml(r,masked){
-  const o=r.roll,n=o?o.g.length:Math.max(1,dgPlan(r).n);
-  return`<div class="dg-gs${n===1?' one':''}">${Array.from({length:n},(_,g)=>`<div class="panel dg-g"><h3>${n===1?'Gruppen':'Grupp '+(g+1)}</h3>${PLACE.map((k,j)=>`<div data-slot="${g}-${j}">${o&&!masked?slotHtml(r,o.g[g][j],k):hideSlot(k)}</div>`).join('')}</div>`).join('')}</div>
-    ${o&&!masked&&o.b.length?`<div class="panel dg-b"><h3>Över</h3><ul>${o.b.map(i=>{const x=r.players[i];return`<li style="--c:${C[x.c].c}">${sEmb(x.c,x.s,28)}<span>${esc(x.n)} <b>${specName(x)}</b></span></li>`}).join('')}</ul></div>`:''}`;
+  const gs=groupsOf(r),ed=canDg()&&!masked;
+  return`<div class="dg-gs${gs.length===1?' one':''}">${gs.map((x,g)=>{const miss=masked?'':groupMiss(r,x);
+    return`<div class="panel dg-g" data-group="${g}"><h3>Grupp ${g+1}${miss?`<span class="dg-miss">${miss}</span>`:''}${ed&&gs.length>1?`<button type="button" class="ghostbtn dg-x" data-act="dg-rm" data-g="${g}" aria-label="Ta bort grupp ${g+1}">Ta bort</button>`:''}</h3>${PLACE.map((k,j)=>`<div data-slot="${g}-${j}">${masked?hideSlot(k):slotHtml(r,x[j],k,ed)}</div>`).join('')}${showBuffs&&!masked?buffsHtml(r,x):''}</div>`}).join('')}</div>
+    ${showBuffs&&!masked&&gs.flat().some(i=>i!==null)?'<p class="hint2">Buffs som gruppen kan ha med vanliga talents. En paladin ger bara en blessing per spelare, en warrior en shout i taget och en shaman en totem per element.</p>':''}
+    ${masked?'':benchHtml(r,ed)}`;
 }
 function playersHtml(r,can){
   return[['T','Tank'],['H','Healer'],['D','DPS']].map(([k,n])=>{
     const l=r.players.map((x,i)=>[x,i]).filter(([x])=>dgRole(x)===k);if(!l.length)return'';
     return`<div class="dg-rl" style="--rc:${ROLES[k==='D'?'M':k].c}">${dgPip(k)}${n}<small>${l.filter(([,i])=>!r.out.includes(i)).length} av ${l.length}</small></div>`+l.map(([x,i])=>{const out=r.out.includes(i);
-      return`<button type="button" class="dg-p${out?' out':''}" role="switch" aria-checked="${!out}" data-act="dg-avail" data-i="${i}" style="--c:${C[x.c].c}"${can?'':' disabled'}>${sEmb(x.c,x.s,36)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}</span></span><span class="dg-sw">${out?'Borta':'Med'}<i></i></span></button>`}).join('')}).join('');
+      return`<button type="button" class="dg-p${out?' out':''}" role="switch" aria-checked="${!out}" data-act="dg-avail" data-i="${i}"${can&&!out?` data-mv="${i}"`:''} style="--c:${C[x.c].c}"${can?'':' disabled'}>${sEmb(x.c,x.s,36)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}</span></span><span class="dg-sw">${out?'Inaktiv':'Aktiv'}<i></i></span></button>`}).join('')}).join('');
 }
 function renderDungeon(){
-  if(DG.play)return;
+  if(DG.play||DG.drag)return;
   const e=$('#s-dungeon'),r=curRoster(),can=canDg();
   if(!DG.loaded){e.innerHTML=`<div class="panel dg-empty"><h2>Dungeon-rosters</h2><p>${DG.err?'Kunde inte hämta sparade rosters ('+esc(DG.err)+').':'Hämtar sparade rosters…'}</p></div>`;return}
   if(!r){
@@ -1908,36 +2007,38 @@ function renderDungeon(){
   paintDungeon(r,false);
 }
 function paintDungeon(r,masked){
-  const can=canDg(),h=dgHint(r),pl=dgPlan(r),e=$('#s-dungeon'),f=document.activeElement,keep=f&&e.contains(f)&&f.dataset.act?`[data-act="${f.dataset.act}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'';
+  if(DG.sel!==null&&(!r.players[DG.sel]||r.out.includes(DG.sel)))DG.sel=null;
+  const can=canDg(),h=dgHint(r),pl=dgPlan(r),used=groupsOf(r).flat().some(i=>i!==null),mv=can&&!masked&&DG.sel!==null?r.players[DG.sel]:null,e=$('#s-dungeon'),f=document.activeElement,keep=f&&e.contains(f)&&f.dataset.act?`[data-act="${f.dataset.act}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'',slot=f&&f.closest('[data-slot]');
   const stale=!masked&&r.roll&&r.roll.g.flat().some(i=>i!==null&&r.out.includes(i));
   e.innerHTML=`
-  <div class="dg-head"><div><h1>Dungeon-rosters</h1><p>${can?'Välj vilka som är med och slumpa grupperna.':'Moderatorn väljer vilka som är med och slumpar grupperna. Du ser resultatet direkt.'}</p></div>
-    <div class="dg-pick"><label>Roster<select id="dg-r"${can&&!masked?'':' disabled'}>${DG.list.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${can?`<button class="ghostbtn" data-act="dg-del"${masked?' disabled':''}>Ta bort</button>`:''}</div></div>
+  <div class="dg-head"><div><h1>Dungeon-rosters</h1><p>${can?'Välj aktiva spelare och slumpa grupperna, eller dra spelarna dit du vill ha dem.':'Moderatorn sätter ihop grupperna. Du ser resultatet direkt.'}</p></div>
+    <div class="dg-pick"><label>Roster<select id="dg-r"${can&&!masked?'':' disabled'}>${DG.list.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${can?`<button class="ghostbtn" data-act="dg-del"${masked?' disabled':''}>Ta bort roster</button>`:''}</div></div>
   <div class="dg">
-    <div class="panel"><div class="dg-top"><h2>Spelare</h2><span><b>${pl.avail}</b> av ${r.players.length} med</span></div>${playersHtml(r,can&&!masked)}</div>
-    <div class="dg-res">
-      <div class="dg-go">${can?`<button class="big" data-act="dg-roll"${h.bad||masked?' disabled':''}>${r.roll?'Slumpa om':pl.n===1?'Slumpa grupp':'Slumpa grupper'}</button>`:''}<p class="${masked?'':stale?'warn':h.bad?'bad':h.warn?'warn':''}">${masked?'Slumpar…':stale?'Någon i grupperna är inte längre med. '+(can&&!h.bad?'Slumpa om för nya grupper.':h.bad?h.t:''):h.t}</p></div>
+    <div class="panel"><div class="dg-top"><h2>Spelare</h2><span><b>${pl.avail}</b> av ${r.players.length} aktiva</span></div>${playersHtml(r,can&&!masked)}</div>
+    <div class="dg-res${mv?' moving':''}">
+      <div class="dg-go">${can?`<button class="big" data-act="dg-roll"${h.bad||masked?' disabled':''}>${r.roll&&r.roll.n?'Slumpa om':'Slumpa grupper'}</button>`:''}<p role="status" class="${masked?'':mv?'warn':stale?'warn':h.bad?'bad':h.warn?'warn':''}">${masked?'Slumpar…':mv?`Tryck på platsen dit ${esc(mv.n)} ska.`:stale?'Någon i grupperna är inaktiv. '+(can?'Dra in en ersättare'+(h.bad?'.':' eller slumpa om.'):''):h.t}</p></div>
       ${groupsHtml(r,masked)}
-      ${r.roll&&!masked?'<div class="dg-act"><button class="ghostbtn" data-act="dg-copy">Kopiera grupper</button></div>':''}
+      ${masked?'':`<div class="dg-act">${can&&groupsOf(r).length<MAX_GROUPS?'<button class="ghostbtn" data-act="dg-add">Lägg till grupp</button>':''}<button class="ghostbtn" data-act="dg-buffs" aria-pressed="${showBuffs}">Buffs: ${showBuffs?'på':'av'}</button>${used?'<button class="ghostbtn" data-act="dg-copy">Kopiera grupper</button>':''}</div>`}
     </div>
   </div>`;
-  if(keep){const b=e.querySelector(keep);b&&b.focus({preventScroll:true})}
+  if(keep){const b=(slot&&e.querySelector(`[data-slot="${slot.dataset.slot}"] button`))||e.querySelector(keep);b&&b.focus({preventScroll:true})}
 }
-function dgStop(){DG.play=0}
+function dgStop(){DG.play=0;DG.sel=null;dragEnd()}
 /* tanks, healers and dps land one at a time, the same groups on every screen */
 async function playRoll(r){
   const my=DG.play=++DG.seq;paintDungeon(r,true);sfx.whoosh();
   const go=$('.dg-res');if(go&&go.getBoundingClientRect().top>H*.6)go.scrollIntoView({block:'start',behavior:'smooth'});
-  const o=r.roll,all=[...o.g.flat(),...o.b].filter(i=>i!==null);
+  const o=r.roll,all=r.players.map((_,i)=>i).filter(i=>!r.out.includes(i));
   for(let j=0;j<PLACE.length;j++)for(let g=0;g<o.g.length;g++){
     const i=o.g[g][j],k=PLACE[j],el=$(`[data-slot="${g}-${j}"]`);if(!el)continue;
-    if(i!==null){
+    if(i===null){el.innerHTML=slotHtml(r,i,k);continue}
+    {
       const pool=all.filter(x=>dgRole(r.players[x])===k);
       el.innerHTML=`<div class="dg-s roll">${dgPip(k)}<span class="q"></span><span class="dg-nm"></span></div>`;const nm=el.querySelector('.dg-nm');
       for(let q=0;q<7;q++){nm.textContent=r.players[pool[Math.floor(Math.random()*pool.length)]].n;await wait(45+q*9);if(DG.play!==my)return}
     }
     el.innerHTML=slotHtml(r,i,k);
-    if(i!==null){el.firstElementChild.classList.add('land');sfx.tick(j<2);burstAt(el.querySelector('.emb'),C[r.players[i].c].c,24)}
+    el.firstElementChild.classList.add('land');sfx.tick(j<2);burstAt(el.querySelector('.emb'),C[r.players[i].c].c,24);
     await wait(110);if(DG.play!==my)return;
   }
   DG.play=0;sfx.boom();sfx.chime();renderDungeon();
@@ -1945,26 +2046,116 @@ async function playRoll(r){
 const dgSave=(r,v)=>dgWrite('rosters/'+r.id,{...r,...v});
 function groupsText(r){
   const nm=i=>{const x=r.players[i];return x.n+(x.nick?' ('+x.nick+')':'')+' – '+specName(x)};
-  return r.roll.g.map((g,n)=>`**${r.roll.g.length===1?'Dungeon-grupp':'Dungeon-grupp '+(n+1)}**\n`+g.map((i,j)=>`${PNAME[PLACE[j]]}: ${i===null?'ledig':nm(i)}`).join('\n')).join('\n\n')+(r.roll.b.length?'\n\nÖver: '+r.roll.b.map(i=>r.players[i].n).join(', '):'');
+  const b=benchOf(r);
+  return groupsOf(r).map((g,n)=>[g,n]).filter(([g])=>g.some(i=>i!==null)).map(([g,n])=>`**Dungeon-grupp ${n+1}**\n`+g.map((i,j)=>`${PNAME[PLACE[j]]}: ${i===null?'ledig':nm(i)}`).join('\n')).join('\n\n')+(b.length?'\n\nUtan grupp: '+b.map(i=>r.players[i].n).join(', '):'');
 }
 async function copyText(txt,msg,title){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){ask(title,`<textarea class="cp" readonly>${esc(txt)}</textarea>`,[{label:'Stäng',value:1,cls:'pri'}])}}
 async function dgAct(a,t){
   const r=curRoster();
-  if(a==='dg-copy'){if(r&&r.roll)copyText(groupsText(r),'Grupperna är kopierade. Klistra in dem i Discord!','Kopiera grupperna');return}
-  if(a==='dg-open'){if(canDg())await dgWrite('dungeon/state',{rid:t.dataset.id});setTab('dungeon');return}
+  if(a==='dg-copy'){if(r)copyText(groupsText(r),'Grupperna är kopierade. Klistra in dem i Discord!','Kopiera grupperna');return}
+  if(a==='dg-open'){if(canDg())await saveState({rid:t.dataset.id});setTab('dungeon');return}
+  if(a==='dg-buffs'){showBuffs=!showBuffs;try{localStorage.setItem('lank-buffs',showBuffs?'1':'0')}catch(e){}sfx.blip();renderDungeon();return}
   if(!canDg())return;
+  if(a==='dg-set')return dgSettings();
   if(a==='dg-save'){t.disabled=true;await saveRoster();if(t.isConnected)t.disabled=false;return}
-  if(!r||DG.play)return;
+  if(!r||DG.play||DG.drag)return;
+  if(a!=='dg-tap')DG.sel=null;
   if(a==='dg-avail'){const i=+t.dataset.i;if(!r.players[i])return;sfx.blip();await dgSave(r,{out:r.out.includes(i)?r.out.filter(x=>x!==i):[...r.out,i]})}
   else if(a==='dg-roll'){
     let o=makeGroups(r);if(!o)return;
     /* "slumpa om" should give something new whenever another split exists */
-    if(r.roll){const was=groupKey(r.roll);for(let i=0;i<30&&groupKey(o)===was;i++)o=makeGroups(r)}
+    if(r.roll&&r.roll.n){const was=groupKey(r.roll);for(let i=0;i<30&&groupKey(o)===was;i++)o=makeGroups(r)}
     await dgSave(r,{roll:{n:rid(),...o}});
   }
+  else if(a==='dg-add'){const g=groupsOf(r);if(g.length<MAX_GROUPS){sfx.blip();await saveGroups(r,[...g,emptyGroup()])}}
+  else if(a==='dg-rm'){const g=groupsOf(r);if(g.length>1){sfx.blip();await saveGroups(r,g.filter((_,i)=>i!==+t.dataset.g))}}
+  else if(a==='dg-tap')tapPlace(r,t);
   else if(a==='dg-del'){
     if(await ask('Ta bort rostern?',`<b>${esc(r.name)}</b> och dess grupper tas bort för alla. Det går inte att ångra.`,[{label:'Avbryt',value:false},{label:'Ta bort',value:true,cls:'pri'}]))await dgWrite('rosters/'+r.id,null);
   }
+}
+
+/* tap a player and then a place: the way to move players with a keyboard or on a small screen */
+async function tapPlace(r,t){
+  const i=t.dataset.mv===undefined?null:+t.dataset.mv,slot=t.closest('[data-slot]'),s=DG.sel;
+  if(s===null||s===i){if(i!==null){DG.sel=s===i?null:i;sfx.blip();renderDungeon()}return}
+  if(!slot&&i!==null&&benchOf(r).includes(s)){DG.sel=i;sfx.blip();renderDungeon();return}
+  DG.sel=null;
+  if(!slot&&i!==null){const p=placeOf(r,s);await dropPlayer(r,i,p);return}
+  await dropPlayer(r,s,slot?{g:+slot.dataset.slot.split('-')[0],j:+slot.dataset.slot.split('-')[1]}:null);
+}
+function placeOf(r,i){let p=null;groupsOf(r).forEach((x,g)=>x.forEach((v,j)=>{if(v===i)p={g,j}}));return p}
+async function dropPlayer(r,i,to){const g=movePlayer(r,i,to);if(!g){renderDungeon();return}sfx.stamp();if(!await saveGroups(r,g))renderDungeon()}
+
+/* drag with the mouse, or with a finger after a short hold (a quick swipe still scrolls the page) */
+let dgNoClick=0;
+function dropTarget(x,y){
+  const e=document.elementFromPoint(x,y);if(!e)return null;
+  return e.closest('#s-dungeon [data-slot]')||e.closest('#s-dungeon [data-group]')||e.closest('#s-dungeon [data-bench]');
+}
+function dragStart(p){
+  const r=curRoster(),b=p.el.getBoundingClientRect();if(!r||!p.el.isConnected)return dragEnd();
+  p.on=true;DG.drag=p;p.rid=r.id;DG.sel=null;p.dx=p.x-b.left;p.dy=p.y-b.top;
+  p.ghost=p.el.cloneNode(true);p.ghost.classList.add('dg-ghost');p.ghost.style.width=b.width+'px';p.ghost.removeAttribute('data-act');
+  document.body.append(p.ghost);p.el.classList.add('dg-src');document.body.style.cursor='grabbing';
+  if(p.touch){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+  /* near the top or bottom edge the page scrolls along */
+  p.scroll=setInterval(()=>{const top=$('.top').offsetHeight+50,v=p.cy<top?-8:p.cy>H-90?8:0;if(v){scrollBy(0,v);dragMove(p,p.cx,p.cy)}},16);
+  dragMove(p,p.cx,p.cy);
+}
+function dragMove(p,x,y){
+  p.cx=x;p.cy=y;if(!p.on)return;p.ghost.style.transform=`translate(${x-p.dx}px,${y-p.dy}px)`;
+  const t=dropTarget(x,y);if(t!==p.over){p.over&&p.over.classList.remove('over');p.over=t;t&&t.classList.add('over')}
+}
+let dgPress=null;
+function dragEnd(){
+  const p=dgPress;dgPress=null;DG.drag=null;if(!p)return;clearTimeout(p.hold);clearInterval(p.scroll);
+  if(p.on){p.ghost.remove();p.over&&p.over.classList.remove('over');p.el.classList.remove('dg-src');document.body.style.cursor='';dgNoClick=Date.now()}
+}
+async function dragDrop(){
+  const p=dgPress,t=p&&p.over;dragEnd();if(!p||!p.on)return;
+  const r=curRoster(),i=p.i;
+  if(!t||!r||r.id!==p.rid||r.out.includes(i)||!canDg()){renderDungeon();return}
+  if(t.dataset.slot){const [g,j]=t.dataset.slot.split('-').map(Number);if(groupsOf(r)[g])return dropPlayer(r,i,{g,j})}
+  else if(t.dataset.group){const g=+t.dataset.group,j=groupsOf(r)[g]?freePlace(r,i,g):-1;
+    if(j>=0)return dropPlayer(r,i,{g,j});toast('Gruppen är full. Släpp på en spelare för att byta plats.')}
+  else return dropPlayer(r,i,null);
+  renderDungeon();
+}
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('#s-dungeon [data-mv]');if(!el||e.button||!e.isPrimary||DG.play||!canDg())return;
+  dragEnd();const p=dgPress={el,i:+el.dataset.mv,id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,touch:e.pointerType!=='mouse',on:false,over:null};
+  if(p.touch)p.hold=setTimeout(()=>{if(dgPress===p)dragStart(p)},260);
+});
+document.addEventListener('pointermove',e=>{const p=dgPress;if(!p||e.pointerId!==p.id)return;
+  if(!p.on&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>(p.touch?10:5)){if(p.touch){dragEnd();return}p.cx=e.clientX;p.cy=e.clientY;dragStart(p);return}
+  dragMove(p,e.clientX,e.clientY)});
+document.addEventListener('pointerup',e=>{if(dgPress&&e.pointerId===dgPress.id)dragDrop()});
+document.addEventListener('pointercancel',e=>{if(dgPress&&e.pointerId===dgPress.id){const on=dgPress.on;dragEnd();if(on)renderDungeon()}});
+document.addEventListener('touchmove',e=>{if(DG.drag&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(dgPress&&dgPress.touch)e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#s-dungeon'))e.preventDefault()});
+/* the click that ends a drag must not also press what was dragged */
+document.addEventListener('click',e=>{if(Date.now()-dgNoClick<80){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||TAB!=='dungeon'||mdClose)return;if(DG.drag||DG.sel!==null){dragEnd();DG.sel=null;renderDungeon()}});
+
+function dgSettings(){
+  const m=$('#md'),cnt=()=>{const r=curRoster();return r?groupsOf(r).length:0};
+  m.innerHTML=`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="Inställningar för dungeon-rosters"><h2>Inställningar</h2>
+    <h3>Så fördelar slumpen</h3>
+    <label class="dg-opt"><input type="radio" name="dgm" value="even"${DG.mode==='even'?' checked':''}><b>Fördela jämnt</b><span>Grupperna blir så lika stora som möjligt.</span></label>
+    <label class="dg-opt"><input type="radio" name="dgm" value="fill"${DG.mode==='fill'?' checked':''}><b>Fyll en grupp i taget</b><span>Grupp 1 blir komplett först, sedan grupp 2 och så vidare.</span></label>
+    <p class="hint2">Slumpen ger alltid varje grupp en tank och en healer. Räcker de inte till alla grupper lämnas de sista tomma.</p>
+    ${cnt()?`<h3 style="margin-top:20px">Grupper</h3><div class="cr2" style="grid-template-columns:minmax(0,1fr) auto"><b>Antal grupper</b><span class="stp"><button type="button" data-n="-1" aria-label="Färre grupper">−</button><span class="v" id="dg-cnt">${cnt()}</span><button type="button" data-n="1" aria-label="Fler grupper">+</button></span></div>`:''}
+    <div class="md-btns" style="margin-top:20px"><button type="button" class="pri" data-close>Klar</button></div></div>`;
+  m.classList.add('on');const done=()=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;m.onchange=null};mdClose=done;
+  m.onchange=e=>{if(e.target.name==='dgm'){sfx.blip();saveState({mode:e.target.value})}};
+  m.onclick=async e=>{
+    if(e.target===m||e.target.closest('[data-close]'))return done();
+    const b=e.target.closest('[data-n]'),r=curRoster();if(!b||!r||DG.play)return;
+    const g=groupsOf(r),n=g.length+ +b.dataset.n;if(n<1||n>MAX_GROUPS)return sfx.deny();
+    sfx.blip();DG.sel=null;await saveGroups(r,n>g.length?[...g,emptyGroup()]:g.slice(0,n));const c=$('#dg-cnt');if(c)c.textContent=cnt()};
+  setTimeout(()=>{const b=m.querySelector('input:checked');b&&b.focus()},60);
 }
 
 /* ---------- boot ---------- */
