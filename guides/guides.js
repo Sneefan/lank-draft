@@ -41,13 +41,13 @@ const ROLE={T:{n:'Tank',s:'Tank',t:L('Du styr tempot och håller farorna borta f
 const RK=['T','H','M','R'];
 const DATA={},loading={};
 let X=null,el=null,shown='',failed='';
-const st={role:'',cls:'',modes:{d:'n',r:'n'},frame:{},floor:null,quizzes:{},
+const st={role:'',cls:'',who:'',modes:{d:'n',r:'n'},frame:{},floor:null,quizzes:{},
   /* 10 or 25 players is another choice than normal or heroic, so raids and dungeons keep one each */
   get mode(){return this.modes[raid()?'r':'d']},set mode(v){this.modes[raid()?'r':'d']=v},
   get quiz(){const k=where().slug;return this.quizzes[k]=this.quizzes[k]||{}},set quiz(v){this.quizzes[where().slug]=v}};
-try{const s=JSON.parse(localStorage.getItem('lank-guide'))||{};if(ROLE[s.role]||s.role==='A')st.role=s.role;st.cls=typeof s.cls==='string'?s.cls:'';if(s.mode==='h')st.modes.d='h';if(s.raid==='h')st.modes.r='h'}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('lank-guide'))||{};if(ROLE[s.role]||s.role==='A')st.role=s.role;st.cls=typeof s.cls==='string'?s.cls:'';st.who=typeof s.who==='string'?s.who:'';if(s.mode==='h')st.modes.d='h';if(s.raid==='h')st.modes.r='h'}catch(e){}
 let ticks={};try{ticks=JSON.parse(localStorage.getItem('lank-guide-ticks'))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem('lank-guide',JSON.stringify({role:st.role,cls:st.cls,mode:st.modes.d,raid:st.modes.r}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('lank-guide',JSON.stringify({role:st.role,cls:st.cls,who:st.who,mode:st.modes.d,raid:st.modes.r}))}catch(e){}};
 
 /* ---------- helpers ---------- */
 const raid=()=>{const g=DATA[where().slug];return !!(g&&g.raid)};
@@ -73,6 +73,14 @@ function where(){const p=location.hash.replace(/^#/,'').split('/');return{slug:p
 const href=(slug,stop)=>'#guides/'+slug+(stop&&stop!=='start'?'/'+stop:'');
 
 /* ---------- the bar: role, class, normal or heroic ---------- */
+/* who the guide follows: the name chosen on the site (X.me) and what that player drafted (X.mine) */
+const whoKey=m=>m?[m.n,m.role,m.cls,m.spec].join('|'):'';
+function whoHtml(){
+  const n=X.me(),m=X.mine(),btn=t=>`<button type="button" class="lnk" data-act="me">${t}</button>`;
+  if(!n)return `<div class="g-who"><span>${tr('Guiden kan följa din klass och spec.','The guide can follow your class and spec.')}</span>${btn(tr('Välj vem du är','Choose who you are'))}</div>`;
+  const off=m&&(st.role!==m.role||st.cls!==m.cls);
+  return `<div class="g-who"><span><b>${X.esc(n)}</b> ${m?`<em style="--c:${cls(m.cls).c}">${X.esc(m.spec)}</em>`:tr('är inte draftad än. Välj roll själv.','is not drafted yet. Choose a role yourself.')}</span>${off?`<button type="button" class="lnk" data-g="mine">${tr('Visa för min spec','Show for my spec')}</button>`:''}${btn(tr('Byt vem du är','Change who you are'))}</div>`;
+}
 function barHtml(g,four){
   const cs=X.classes.filter(c=>canRole(c,st.role));
   return `<div class="g-bar"><div class="g-roles" role="group" aria-label="${tr('Din roll','Your role')}">${RK.map(r=>`<button type="button" data-g="role" data-v="${r}" aria-pressed="${st.role===r}" style="--c:${X.roles[r].c}">${pip(r)}<span>${ROLE[r].s}</span></button>`).join('')}<button type="button" data-g="role" data-v="A" aria-pressed="${st.role==='A'}"><span>${tr('Alla','All')}</span></button></div>
@@ -235,8 +243,8 @@ function guideHtml(g,s){
     :`<header class="g-top${s.img?' im':''}">${s.img?`<div class="g-por">${pic(s.img,'')}${s.img2?pic(s.img2,''):''}</div>`:''}<div><p class="g-crumb"><a href="${href(g.slug)}">${X.esc(g.n)}</a>${s.sub?' <span>'+tx(s.sub)+'</span>':''}</p><h1 tabindex="-1">${X.esc(s.n)}</h1>${four?'':`<p>${tx(s.sum)}</p>`}</div></header>`;
   const bosses=g.stops.filter(x=>x.boss||x.img2&&!x.kind),strip=intro&&bosses.length>1?`<ul class="g-strip" aria-label="${tr('Bossar','Bosses')}">${bosses.map(x=>`<li><a href="${href(g.slug,x.id)}">${pic(x.img2&&!x.boss?x.img2:x.img,'')}<span>${X.esc(x.short)}</span></a></li>`).join('')}</ul>`:'';
   const foot=`<nav class="g-pn" aria-label="${tr('Nästa och förra','Next and previous')}">${pv?`<a class="ghostbtn tall" href="${href(g.slug,pv.id)}">${tr('Tillbaka','Back')}</a>`:''}${nx?`<a class="big" href="${href(g.slug,nx.id)}">${tr(`Nästa: ${X.esc(nx.short)}`,`Next: ${X.esc(nx.short)}`)}</a>`:'<a class="big" href="#guides">'+tr('Till alla guider','To all guides')+'</a>'}</nav>`;
-  return intro?`<div class="gp g-intro">${head}${strip}${barHtml(g,1)}<article>${body}${foot}</article></div>`
-    :`<div class="gp"><div class="g-chips">${routeHtml(g,s)}</div>${barHtml(g,four)}<div class="g-grid"><aside>${mapHtml(g,s)}${routeHtml(g,s)}</aside><article>${head}${body}${foot}</article></div></div>`;
+  return intro?`<div class="gp g-intro">${head}${strip}${whoHtml()}${barHtml(g,1)}<article>${body}${foot}</article></div>`
+    :`<div class="gp"><div class="g-chips">${routeHtml(g,s)}</div>${whoHtml()}${barHtml(g,four)}<div class="g-grid"><aside>${mapHtml(g,s)}${routeHtml(g,s)}</aside><article>${head}${body}${foot}</article></div></div>`;
 }
 
 /* ---------- drawing ---------- */
@@ -248,7 +256,7 @@ const VER=(document.currentScript&&new URL(document.currentScript.src).searchPar
 function current(){const w=where(),d=DATA[w.slug],g=d&&LankLang.view(d);return g?{g,s:g.stops.find(x=>x.id===w.stop||parts(x).some(p=>p.id===w.stop))||g.stops[0]}:null}
 function draw(force){
   if(!el||!X)return;const w=where(),known=ALL.find(g=>g.slug===w.slug&&g.ready);
-  const key=[LankLang.now,w.slug,w.stop,st.role,st.cls,st.mode,!!DATA[w.slug],failed].join('|');if(key===shown&&!force)return;shown=key;
+  const key=[LankLang.now,w.slug,w.stop,st.role,st.cls,st.mode,!!DATA[w.slug],failed,X.me(),whoKey(X.mine())].join('|');if(key===shown&&!force)return;shown=key;
   if(!known){el.innerHTML=LankCatalog.find(w.slug)?LankCatalog.page(w.slug,X):LankCatalog.list(X,BASE,w.slug);return}
   LankLoot.load(BASE,()=>draw(true));
   if(!DATA[w.slug]){el.innerHTML=failed===w.slug?`<div class="gp"><header class="g-head"><h1>${X.esc(known.n)}</h1><p>${tr('Guiden gick inte att hämta. Kontrollera anslutningen och försök igen.','The guide could not be loaded. Check your connection and try again.')}</p></header><p><button type="button" class="big" data-g="retry">${tr('Försök igen','Try again')}</button></p></div>`:`<div class="gp"><p class="g-mut">${tr('Hämtar guiden…','Loading the guide…')}</p></div>`;if(failed!==w.slug)load(w.slug);return}
@@ -288,6 +296,7 @@ document.addEventListener('click',e=>{
   switch(b.dataset.g){
     case'role':{const first=!st.role;setRole(v);if(first&&!b.closest('.g-bar')){draw(true);const h=el.querySelector('.g-me,.g-sec');h&&h.scrollIntoView({block:'center'});spy()}else redraw(b);break}
     case'mode':st.mode=v;save();redraw(b);break;
+    case'mine':{const m=X.mine();if(m){st.role=m.role;st.cls=m.cls;save()}draw(true);break}
     case'cls':st.cls=st.cls===v?'':v;save();redraw(b);break;
     case'floor':st.floor=+v;redraw(b);break;
     case'frame':st.frame[at.id]=+v;arenaPaint(at);break;
@@ -314,7 +323,10 @@ addEventListener('lank-lang',()=>draw());
 window.LankGuides={
   add(g){g.n=g.n||ALL.find(x=>x.slug===g.slug).n;DATA[g.slug]=g;draw()},
   /* called by the site every time it redraws; does nothing when nothing here has changed */
-  render(node,ctx){el=node;X=ctx;if(!st.role){const m=ctx.mine();if(m){st.role=m.role;st.cls=m.cls}}if(st.cls&&!cls(st.cls))st.cls='';draw()},
+  render(node,ctx){el=node;X=ctx;
+    /* a new name, draft or trade sets role and class once; after that the reader may look at another role */
+    const m=ctx.mine(),k=whoKey(m);if(m&&k!==st.who){st.role=m.role;st.cls=m.cls;st.who=k;save()}
+    if(st.cls&&!cls(st.cls))st.cls='';draw()},
   status:()=>{const n=ALL.filter(g=>g.ready).length;return n===1?ALL.find(g=>g.ready).n:n+tr(' guider',' guides')}
 };
 })();

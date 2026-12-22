@@ -21,6 +21,8 @@
 .g-bosses span{font-weight:500}.g-bosses small{margin-left:auto;color:var(--mute);font-size:14px;text-align:right}
 
 /* role, class and mode */
+.g-who{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;min-height:44px;margin-top:8px;color:var(--soft);font-size:15px}.g-who b{color:var(--ink)}.g-who em{margin-left:6px;color:var(--c);font-style:normal;font-weight:500}
+.g-intro>.g-who+.g-bar{margin-top:4px}
 .g-bar{position:sticky;top:var(--hh,68px);z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:0 -32px;padding:12px 32px;border-bottom:1px solid var(--line);background:var(--bg)}
 .g-roles,.g-mode{display:flex;padding:3px;border:1px solid var(--line);border-radius:12px}
 .g-roles button,.g-mode button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--mute);font-size:15px;font-weight:500}
