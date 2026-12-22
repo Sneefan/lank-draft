@@ -44,20 +44,21 @@ window.LankCatalog={
   find:slug=>ALL.find(g=>g.slug===slug),
   /* where a guide belongs: ['#guides/raids','Raids'] */
   home(slug){const c=CATALOG.find(x=>x.l.some(g=>g.slug===slug));return['#guides/'+c.id,c.n]},
-  /* #guides, or only one kind: #guides/raids and #guides/dungeons */
+  /* #guides, or only one kind: #guides/raids, #guides/dungeons and #guides/classes */
   list(X,base,only){
-    const kind=CATALOG.find(c=>c.id===only),all=view(),tab=(h,n,on)=>`<a href="#guides${h}"${on?' aria-current="page"':''}>${n}</a>`;
-    return `<div class="gp"><header class="g-head"><h1 tabindex="-1">${kind?kind.n:'Guides'}</h1><p>${tr('Välj din roll, så visar guiden bara det du behöver veta.','Pick your role and the guide shows only what you need to know.')}</p>
-      <nav class="g-kinds" aria-label="${tr('Typ av guide','Kind of guide')}">${tab('',tr('Alla','All'),!kind)}${all.map(c=>tab('/'+c.id,c.n,c.id===only)).join('')}</nav></header>
+    const cl=only==='classes',kind=cl?{n:'Classes'}:CATALOG.find(c=>c.id===only),all=view(),tab=(h,n,on)=>`<a href="#guides${h}"${on?' aria-current="page"':''}>${n}</a>`;
+    return `<div class="gp"><header class="g-head"><h1 tabindex="-1">${kind?kind.n:'Guides'}</h1><p>${cl?tr('Välj din spec: rotation, talanger, glyphs och bästa items i phase 1.','Pick your spec: rotation, talents, glyphs and the best items in phase 1.'):tr('Välj din roll, så visar guiden bara det du behöver veta.','Pick your role and the guide shows only what you need to know.')}</p>
+      <nav class="g-kinds" aria-label="${tr('Typ av guide','Kind of guide')}">${tab('',tr('Alla','All'),!kind)}${all.map(c=>tab('/'+c.id,c.n,c.id===only)).join('')}${tab('/classes','Classes',cl)}</nav></header>
       ${all.filter(c=>!kind||c.id===only).map(c=>{const ready=c.l.filter(g=>g.ready),rest=c.l.filter(g=>!g.ready);return `<section class="g-cat">${kind?'':`<h2>${c.n}</h2>`}
         ${ready.length?`<div class="g-cards">${ready.map(g=>`<a class="g-card" href="#guides/${g.slug}"><img src="${base}img/${g.hero}" alt=""><span><b>${X.esc(g.n)}</b><small>${X.esc(g.t)}</small></span>${chev}</a>`).join('')}</div>`:''}
         ${rest.length?`<ul class="g-all2">${rest.map(g=>`<li><a href="#guides/${g.slug}"${g.p>1?` class="later" data-tip="${opens(g.p)}"`:''}><span>${X.esc(g.n)}</span><small>${g.p>1?'Phase '+g.p:tr('Guide på väg','Guide coming')}</small></a></li>`).join('')}</ul>`:''}</section>`}).join('')}
+      ${!kind||cl?`<section class="g-cat">${kind?'':'<h2>Classes</h2>'}${LankClasses.all(X,base)}</section>`:''}
       ${note()}</div>`;
   },
-  /* the menu under Guides in the header: each kind on its own */
-  menu(){
+  /* the menu under Guides in the header: each kind on its own. x is for the classes, see classes.js */
+  menu(x){
     const row=g=>`<li><a href="#guides/${g.slug}" class="${g.ready?'rdy':g.p>1?'later':''}"><span>${g.n}</span>${g.ready||g.p>1?`<small>${g.ready?'Guide':'Phase '+g.p}</small>`:''}</a></li>`;
-    return CATALOG.map(c=>`<section class="${c.id}"><h2><a href="#guides/${c.id}">${c.n}${chev}</a></h2><ul>${[...c.l].sort((a,b)=>(b.ready||0)-(a.ready||0)).map(row).join('')}</ul></section>`).join('')+`<p><a href="#guides">${tr('Visa alla guider','Show all guides')}</a></p>`;
+    return CATALOG.map(c=>`<section class="${c.id}"><h2><a href="#guides/${c.id}">${c.n}${chev}</a></h2><ul>${[...c.l].sort((a,b)=>(b.ready||0)-(a.ready||0)).map(row).join('')}</ul></section>`).join('')+LankClasses.menu(x)+`<p><a href="#guides">${tr('Visa alla guider','Show all guides')}</a></p>`;
   },
   /* a place without a guide yet: when it opens and who is in there */
   page(slug,X){
