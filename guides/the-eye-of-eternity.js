@@ -41,7 +41,7 @@ stops:[
   ['MR',L('Bestämt vem som tar bort Haste från Nexus Lords (Purge, Spellsteal eller Dispel Magic).','Decided who removes Haste from the Nexus Lords (Purge, Spellsteal or Dispel Magic).')]
  ],
  more:[
-  {h:L('Så kommer ni dit','Getting there'),t:[L('Flyg till Coldarra i Borean Tundra. Ingången är den **översta** portalen i The Nexus, så ni behöver kunna flyga.','Fly to Coldarra in Borean Tundra. The entrance is the **topmost** portal of the Nexus, so you need to be able to fly.'),L('Det finns inget trash. Den som har nyckeln klickar på Focusing Iris mitt på plattan och då kommer Malygos.','There is no trash. Whoever has the key clicks the Focusing Iris in the middle of the platform, and Malygos arrives.')]},
+  {intro:1,h:L('Så kommer ni dit','Getting there'),t:[L('Flyg till Coldarra i Borean Tundra. Ingången är den **översta** portalen i The Nexus, så ni behöver kunna flyga.','Fly to Coldarra in Borean Tundra. The entrance is the **topmost** portal of the Nexus, so you need to be able to fly.'),L('Det finns inget trash. Den som har nyckeln klickar på Focusing Iris mitt på plattan och då kommer Malygos.','There is no trash. Whoever has the key clicks the Focusing Iris in the middle of the platform, and Malygos arrives.')]},
   {h:L('Drakens knappar','The drake\'s buttons'),list:[
    ['1. Flame Spike',L('Liten skada. Ger 1 combo point. 10 energy.','Small damage. Gives 1 combo point. 10 energy.')],
    ['2. Engulf in Flames',L('Tar dina combo points och lägger en brand som **stackar utan gräns**. Fler points ger längre tid, inte mer skada. 50 energy.','Spends your combo points on a burn that **stacks without limit**. More points last longer, they don\'t hit harder. 50 energy.')],
@@ -50,11 +50,17 @@ stops:[
    ['5. Flame Shield',L('Tar dina combo points. 80 % mindre skada i 2 till 6 sekunder. 25 energy, 30 sekunders cooldown.','Spends your combo points. 80% less damage for 2 to 6 seconds. 25 energy, 30 second cooldown.')],
    ['6. Blazing Speed',L('Fem gånger snabbare i 8 sekunder. Gratis, 30 sekunders cooldown.','Five times faster for 8 seconds. Free, 30 second cooldown.')]
   ]},
-  {h:'Quest',list:[['Judgment at the Eye of Eternity',L('Från Krasus överst i Wyrmrest Temple. Döda Malygos och ta med Heart of Magic. Belöning: ett av fyra halsband.','From Krasus at the top of Wyrmrest Temple. Kill Malygos and bring back the Heart of Magic. Reward: one of four necklaces.')]]}
+  {intro:1,h:'Quest',list:[['Judgment at the Eye of Eternity',L('Från Krasus överst i Wyrmrest Temple. Döda Malygos och ta med Heart of Magic. Belöning: ett av fyra halsband.','From Krasus at the top of Wyrmrest Temple. Kill Malygos and bring back the Heart of Magic. Reward: one of four necklaces.')]]}
  ]},
 
-/* ------------------------------------------------------------------ phase 1 */
-{id:'fas-1',n:L('Malygos, fas 1','Malygos, phase 1'),short:L('Fas 1','Phase 1'),sub:L('100 till 50 %, på marken','100 to 50%, on the ground'),boss:1,map:0,pin:[260,240],img:'eoe-malygos.webp',
+/* ------------------------------------------------------------------ the boss: one page, three phases */
+{id:'malygos',n:'Malygos',short:'Malygos',sub:L('Den enda bossen','The only boss'),boss:1,map:0,pin:[260,240],img:'eoe-malygos.webp',
+ sum:L('En lång strid i tre faser som inte liknar varandra: en vanlig drakstrid, sedan skivor och bubblor, sist flyger alla på varsin drake.','A long fight in three phases that are nothing alike: a normal dragon fight, then discs and bubbles, and at the end everyone flies a drake.'),
+ about:{t:L('Tre faser med olika regler','Three phases with different rules'),d:4,e:L('10 minuter','10 minutes'),b:L('Nyckeln, och alla ska ha övat på draken','The key, and everyone has practised on the drake')},
+ loot:{n:[40475,40497,40511,40519,40526,40489,40491,40488,40486,40474,43952,43953],
+  h:[40558,40194,40543,40592,40549,40539,40590,40541,40562,40561,40560,40589,40532,40555,40531,40591,40594,40588,40566,40564,43952]},
+ parts:[
+{id:'fas-1',n:L('Fas 1, på marken','Phase 1, on the ground'),img:'eoe-malygos.webp',
  sum:L('Vanlig drakstrid med två saker att bry sig om: gnistor som ska dö på rätt plats och en virvelvind ni inte kan undvika.','A normal dragon fight with two things to care about: sparks that must die in the right place and a whirlwind you can\'t avoid.'),
  role:{
   T:[L('Håll honom mitt på plattan med nosen bort från alla andra.','Keep him in the middle of the platform with his nose away from everyone else.'),L('När **Vortex** släpper landar ni mitt på plattan och han är lös en stund. **Ta tillbaka honom och vänd honom** innan han andas.','When **Vortex** lets go you all land in the middle and he is loose for a moment. **Pick him up and turn him** before he breathes.'),L('När han tagit en Power Spark slår han 50 % hårdare. Cooldown.','When he has taken a Power Spark he hits 50% harder. Use a cooldown.')],
@@ -96,7 +102,7 @@ stops:[
  copy:L('Malygos fas 1: nosen bort från raiden. Gnistor dör HOS OSS, inte vid kanten, och ALDRIG hos Malygos. Stå i ljusfläcken. Vortex: alla fulla innan, bara instants, landa bakom bossen.','Malygos phase 1: nose away from the raid. Sparks die NEXT TO US, not at the edge, and NEVER at Malygos. Stand in the pool of light. Vortex: everyone full before, instants only, land behind the boss.')},
 
 /* ------------------------------------------------------------------ phase 2 */
-{id:'fas-2',n:L('Malygos, fas 2','Malygos, phase 2'),short:L('Fas 2','Phase 2'),sub:L('Skivorna och bubblorna','The discs and the bubbles'),map:0,pin:[200,320],img:'eoe-lord.webp',img2:'eoe-scion.webp',
+{id:'fas-2',n:L('Fas 2, skivor och bubblor','Phase 2, discs and bubbles'),img:'eoe-lord.webp',img2:'eoe-scion.webp',
  sum:L('Malygos flyger. Göm er i bubblorna, döda dem som står på marken, ta deras skivor och döda dem som flyger.','Malygos flies. Hide in the bubbles, kill those on the ground, take their discs and kill those in the air.'),
  route:[L('Vid 50 % lyfter han och pratar en stund. Han går att skada tills han är uppe, så fortsätt.','At 50% he takes off and talks for a while. You can hurt him until he is up, so keep going.')],
  role:{
@@ -139,7 +145,7 @@ stops:[
  copy:L('Malygos fas 2: alla i bubblan. Tanken samlar Nexus Lords. Melee: lords först, sedan upp på deras skivor och döda Scions. Ranged: Scions från bubblan. Ta bort Haste. När alla är döda: av skivorna och samlas vid ena kanten.','Malygos phase 2: everyone in the bubble. The tank gathers the Nexus Lords. Melee: lords first, then up on their discs and kill the Scions. Ranged: Scions from the bubble. Remove Haste. When all are dead: off the discs and gather at one edge.')},
 
 /* ------------------------------------------------------------------ phase 3 */
-{id:'fas-3',n:L('Malygos, fas 3','Malygos, phase 3'),short:L('Fas 3','Phase 3'),sub:L('På drakarna','On the drakes'),map:0,pin:[320,320],img:'eoe-malygos.webp',img2:'eoe-drake.webp',
+{id:'fas-3',n:L('Fas 3, på drakarna','Phase 3, on the drakes'),img:'eoe-malygos.webp',img2:'eoe-drake.webp',
  sum:L('Golvet försvinner och alla flyger. Håll ihop, flytta er ur blixtkloten och bygg brännskadan så högt det går.','The floor disappears and everyone flies. Stay together, move out of the lightning balls and stack the burn as high as you can.'),
  route:[L('När alla adds är döda kommer en kort stund då Malygos går att skada igen. Använd era sista cooldowns där.','When all adds are dead there is a short moment when Malygos can be hurt again. Use your last cooldowns there.'),L('Samlas vid samma kant av plattan innan den spricker. Då landar alla på sina drakar tillsammans.','Gather at the same edge of the platform before it breaks. Then everyone lands on their drakes together.'),L('**Klicka bort Malygos som target och ta honom igen** när du sitter på draken. Annars räknas inte alltid dina combo points.','**Clear Malygos as your target and target him again** once you are on the drake. Otherwise your combo points don\'t always count.')],
  role:{
@@ -165,9 +171,8 @@ stops:[
   ['H',L('Healern har Malygos som target och trycker 3. Då hamnar healing och combo points på fel ställe.','The healer has Malygos targeted and presses 3. Then the healing and the combo points end up in the wrong place.')]
  ],
  ach:{n:'You Don\'t Have an Eternity',ic:'achievement_dungeon_nexusraid',w:L('Döda Malygos på högst 6 minuter.','Kill Malygos in 6 minutes or less.'),t:L('Tiden vinns i fas 1 och 2: två gnistor i samma fläck, cooldowns i den, och skivorna upp i luften snabbt.','The time is won in phases 1 and 2: two sparks in the same pool, cooldowns in it, and the discs in the air quickly.')},
- loot:{n:[40475,40497,40511,40519,40526,40489,40491,40488,40486,40474,43952,43953],
-  h:[40558,40194,40543,40592,40549,40539,40590,40541,40562,40561,40560,40589,40532,40555,40531,40591,40594,40588,40566,40564,43952]},
- copy:L('Malygos fas 3: ta Malygos som target på nytt. Håll ihop, 30+ yards bort. Dps: 1, 1, 2. Healers: target en drake, 3x5 sedan 4. Blixtklot: alla åt samma håll. Tittar han på dig: tryck 5. Aldrig under 25 energy.','Malygos phase 3: target Malygos again. Stay together, 30+ yards away. Dps: 1, 1, 2. Healers: target a drake, 3x5 then 4. Lightning ball: everyone the same way. If he looks at you: press 5. Never below 25 energy.')},
+ copy:L('Malygos fas 3: ta Malygos som target på nytt. Håll ihop, 30+ yards bort. Dps: 1, 1, 2. Healers: target en drake, 3x5 sedan 4. Blixtklot: alla åt samma håll. Tittar han på dig: tryck 5. Aldrig under 25 energy.','Malygos phase 3: target Malygos again. Stay together, 30+ yards away. Dps: 1, 1, 2. Healers: target a drake, 3x5 then 4. Lightning ball: everyone the same way. If he looks at you: press 5. Never below 25 energy.')}
+ ]},
 
 {id:'loot',n:L('Loot och belöningar','Loot and rewards'),short:'Loot',kind:'loot',
  sum:L('Allt som ligger i Alexstrasza\'s Gift och som passar dig.','Everything in Alexstrasza\'s Gift that suits you.'),
