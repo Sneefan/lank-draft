@@ -21,8 +21,8 @@
 'use strict';
 const BASE='guides/';
 const ALL=LankCatalog.all;
-const ROLE={T:{n:'Tank',s:'Tank',t:'Du styr tempot och håller farorna borta från de andra.'},H:{n:'Healer',s:'Healer',t:'Du håller alla vid liv och vet när du ska sluta casta.'},
-  M:{n:'Melee DPS',s:'Melee',t:'Du står bakom, interruptar och byter mål snabbt.'},R:{n:'Ranged DPS',s:'Ranged',t:'Du ser allt och reagerar först.'}};
+const ROLE={T:{n:'Tank',s:'Tank',t:L('Du styr tempot och håller farorna borta från de andra.','You set the pace and keep danger away from the others.')},H:{n:'Healer',s:'Healer',t:L('Du håller alla vid liv och vet när du ska sluta casta.','You keep everyone alive and know when to stop casting.')},
+  M:{n:'Melee DPS',s:'Melee',t:L('Du står bakom, interruptar och byter mål snabbt.','You stand behind, interrupt and switch targets fast.')},R:{n:'Ranged DPS',s:'Ranged',t:L('Du ser allt och reagerar först.','You see everything and react first.')}};
 const RK=['T','H','M','R'];
 const DATA={},loading={};
 let X=null,el=null,shown='',failed='';
@@ -53,34 +53,34 @@ const href=(slug,stop)=>'#guides/'+slug+(stop&&stop!=='start'?'/'+stop:'');
 /* ---------- the bar: role, class, normal or heroic ---------- */
 function barHtml(){
   const cs=X.classes.filter(c=>canRole(c,st.role));
-  return `<div class="g-bar"><div class="g-roles" role="group" aria-label="Din roll">${RK.map(r=>`<button type="button" data-g="role" data-v="${r}" aria-pressed="${st.role===r}" style="--c:${X.roles[r].c}">${pip(r)}<span>${ROLE[r].s}</span></button>`).join('')}<button type="button" data-g="role" data-v="A" aria-pressed="${st.role==='A'}"><span>Alla</span></button></div>
-    <label class="g-cls"><span>Klass</span><select data-g="cls"><option value="">Välj klass</option>${cs.map(c=>`<option value="${c.id}"${st.cls===c.id?' selected':''}>${c.n}</option>`).join('')}</select></label>
-    <div class="g-mode" role="group" aria-label="Svårighetsgrad">${[['n','Normal'],['h','Heroic']].map(([v,n])=>`<button type="button" data-g="mode" data-v="${v}" aria-pressed="${st.mode===v}">${n}</button>`).join('')}</div></div>`;
+  return `<div class="g-bar"><div class="g-roles" role="group" aria-label="${tr('Din roll','Your role')}">${RK.map(r=>`<button type="button" data-g="role" data-v="${r}" aria-pressed="${st.role===r}" style="--c:${X.roles[r].c}">${pip(r)}<span>${ROLE[r].s}</span></button>`).join('')}<button type="button" data-g="role" data-v="A" aria-pressed="${st.role==='A'}"><span>${tr('Alla','All')}</span></button></div>
+    <label class="g-cls"><span>${tr('Klass','Class')}</span><select data-g="cls"><option value="">${tr('Välj klass','Choose class')}</option>${cs.map(c=>`<option value="${c.id}"${st.cls===c.id?' selected':''}>${c.n}</option>`).join('')}</select></label>
+    <div class="g-mode" role="group" aria-label="${tr('Svårighetsgrad','Difficulty')}">${[['n','Normal'],['h','Heroic']].map(([v,n])=>`<button type="button" data-g="mode" data-v="${v}" aria-pressed="${st.mode===v}">${n}</button>`).join('')}</div></div>`;
 }
 
 /* ---------- the map ---------- */
 function mapHtml(g,s,cap){
   const f=st.floor===null?(s&&s.map!==undefined?s.map:0):st.floor,m=g.maps[f];
   const pins=g.stops.map((x,i)=>{const p=x.map===f?x.pin:x.also&&x.also[0]===f?x.also.slice(1):null;return p?`<a class="g-pin${x.boss?' boss':''}${x===s?' on':''}" href="${href(g.slug,x.id)}" style="left:${p[0]/m.w*100}%;top:${p[1]/m.h*100}%" title="${X.esc(x.n)}" aria-label="${X.esc(x.n)}">${x.boss?`<img src="${BASE}img/${x.img}" alt="">`:i}</a>`:''}).join('');
-  return `<div class="g-map"><div class="g-mapi"><img src="${BASE}img/${m.img}" alt="Karta, ${X.esc(m.n)}" width="${m.w}" height="${m.h}"><svg viewBox="0 0 ${m.w} ${m.h}" aria-hidden="true"><path d="${m.path}"/></svg>${pins}</div>
-    <div class="g-floors" role="group" aria-label="Våning">${g.maps.map((x,i)=>`<button type="button" data-g="floor" data-v="${i}" aria-pressed="${i===f}">${X.esc(x.n)}</button>`).join('')}</div>${cap||''}</div>`;
+  return `<div class="g-map"><div class="g-mapi"><img src="${BASE}img/${m.img}" alt="${tr('Karta','Map')}, ${X.esc(m.n)}" width="${m.w}" height="${m.h}"><svg viewBox="0 0 ${m.w} ${m.h}" aria-hidden="true"><path d="${m.path}"/></svg>${pins}</div>
+    <div class="g-floors" role="group" aria-label="${tr('Våning','Floor')}">${g.maps.map((x,i)=>`<button type="button" data-g="floor" data-v="${i}" aria-pressed="${i===f}">${X.esc(x.n)}</button>`).join('')}</div>${cap||''}</div>`;
 }
 const routeHtml=(g,s)=>`<ol class="g-route">${g.stops.map((x,i)=>`<li><a href="${href(g.slug,x.id)}"${x===s?' aria-current="page"':''}><i>${x.boss?`<img src="${BASE}img/${x.img}" alt="">`:i||'<svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>'}</i><span>${X.esc(x.short)}</span></a></li>`).join('')}</ol>`;
 
 /* ---------- parts of a stop ---------- */
 function roleBlock(s){
   if(!s.role)return'';
-  if(all())return `<section class="g-sec"><h2>Vad gör var och en?</h2><div class="g-all">${RK.map(r=>`<div>${dotRole(r)}${list(s.role[r])}</div>`).join('')}</div></section>`;
-  return `<section class="g-me" style="--c:${X.roles[st.role].c}"><h2>${pip(st.role)}Din uppgift som ${ROLE[st.role].n}</h2>${list(s.role[st.role],' lg')}</section>`;
+  if(all())return `<section class="g-sec"><h2>${tr('Vad gör var och en?','What does each role do?')}</h2><div class="g-all">${RK.map(r=>`<div>${dotRole(r)}${list(s.role[r])}</div>`).join('')}</div></section>`;
+  return `<section class="g-me" style="--c:${X.roles[st.role].c}"><h2>${pip(st.role)}${tr(`Din uppgift som ${ROLE[st.role].n}`,`Your job as ${ROLE[st.role].n}`)}</h2>${list(s.role[st.role],' lg')}</section>`;
 }
-const doHtml=d=>all()?`<dl class="g-do">${RK.filter(r=>d[r]).map(r=>`<div><dt>${dotRole(r)}</dt><dd>${tx(d[r])}</dd></div>`).join('')}</dl>`:d[st.role]?`<p class="g-you" style="--c:${X.roles[st.role].c}"><b>Du:</b> ${tx(d[st.role])}</p>`:'';
+const doHtml=d=>all()?`<dl class="g-do">${RK.filter(r=>d[r]).map(r=>`<div><dt>${dotRole(r)}</dt><dd>${tx(d[r])}</dd></div>`).join('')}</dl>`:d[st.role]?`<p class="g-you" style="--c:${X.roles[st.role].c}"><b>${tr('Du:','You:')}</b> ${tx(d[st.role])}</p>`:'';
 function item(a,mob){
-  return `<li class="g-ab">${ico(a.ic)}<div><h4>${X.esc(a.n)}${a.tag?`<span class="g-tag${a.bad?' bad':''}">${a.tag}</span>`:''}${a.prio?`<span class="g-tag pri">${a.prio}</span>`:''}${a.h?'<span class="g-tag">Bara heroic</span>':''}</h4><p>${tx(a.w)}</p>${a.num||a.cd?`<p class="g-num">${[a.num&&tx(a.num),a.cd&&'Kommer '+tx(a.cd)].filter(Boolean).join('<i></i>')}</p>`:''}${doHtml(a.d)}</div></li>`;
+  return `<li class="g-ab">${ico(a.ic)}<div><h4>${X.esc(a.n)}${a.tag?`<span class="g-tag${a.bad?' bad':''}">${a.tag}</span>`:''}${a.prio?`<span class="g-tag pri">${a.prio}</span>`:''}${a.h?'<span class="g-tag">'+tr('Bara heroic','Heroic only')+'</span>':''}</h4><p>${tx(a.w)}</p>${a.num||a.cd?`<p class="g-num">${[a.num&&tx(a.num),a.cd&&tr('Kommer ','Comes ')+tx(a.cd)].filter(Boolean).join('<i></i>')}</p>`:''}${doHtml(a.d)}</div></li>`;
 }
 /* what matters to the chosen role first, the rest folded away */
 function items(l){
   l=l.filter(inMode);const mine=l.filter(a=>all()||a.d[st.role]),rest=l.filter(a=>!mine.includes(a));
-  return `${mine.length?`<ul class="g-abs">${mine.map(a=>item(a)).join('')}</ul>`:''}${rest.length?`<details class="g-more"><summary>${rest.length===1?'En sak till':rest.length+' saker till'} som andra roller sköter</summary><ul class="g-abs">${rest.map(a=>item(a)).join('')}</ul></details>`:''}`;
+  return `${mine.length?`<ul class="g-abs">${mine.map(a=>item(a)).join('')}</ul>`:''}${rest.length?`<details class="g-more"><summary>${rest.length===1?tr('En sak till','One more thing'):rest.length+tr(' saker till',' more things')}${tr(' som andra roller sköter',' that other roles handle')}</summary><ul class="g-abs">${rest.map(a=>item(a)).join('')}</ul></details>`:''}`;
 }
 const TOK={T:['T','Tank'],H:['H','Healer'],M:['M','Melee'],M2:['M','Melee'],R:['R','Ranged']};
 const frames=s=>s.arena.f.filter(inMode);
@@ -88,13 +88,13 @@ function arenaInner(s){
   const fs=frames(s),i=Math.min(st.frame[s.id]||0,fs.length-1),f=fs[i],me=all()?'':st.role;
   const toks=['B','B2','A','X','S1','S2','S3','S4','T','H','M','M2','R'].map(k=>{
     const used=fs.some(x=>x.p[k]);if(!used)return'';const p=f.p[k]||(fs.find(x=>x.p[k])).p[k],off=!f.p[k];let c='tk',h='',tt='';
-    if(k==='B'||k==='B2'){c+=' tb'+(f.ghost===k?' ghost':'')+(f.down===k?' down':'')+(f.undead?' undead':'');h=`<img src="${BASE}img/${k==='B'?s.img:s.img2}" alt="">`;tt=k==='B'?s.n.split(' och ')[0]:'Dalronn'}
+    if(k==='B'||k==='B2'){c+=' tb'+(f.ghost===k?' ghost':'')+(f.down===k?' down':'')+(f.undead?' undead':'');h=`<img src="${BASE}img/${k==='B'?s.img:s.img2}" alt="">`;tt=k==='B'?s.n.split(/ och | and /)[0]:'Dalronn'}
     else if(k==='A'){c+=' tb ann';h=`<img src="${BASE}img/uk-annhylde.webp" alt="">`;tt='Annhylde'}
     else if(k==='X'){c+=' ts axe';h=ico('spell_shadow_shadowmend');tt='Shadow Axe'}
-    else if(k[0]==='S'){c+=' ts';h=ico('spell_shadow_raisedead');tt='Skelett'}
-    else{const[r,n]=TOK[k];c+=' tp'+(me===r?' me':'')+(f.ice===k?' ice':'');h=`${pip(r)}${me===r&&(k!=='M2')?'<em>Du</em>':''}`;tt=n;return `<span class="${c}${off?' off':''}" data-k="${k}" style="left:${p[0]/1.6}%;top:${p[1]}%;--c:${X.roles[r].c}" title="${tt}">${h}</span>`}
+    else if(k[0]==='S'){c+=' ts';h=ico('spell_shadow_raisedead');tt=tr('Skelett','Skeleton')}
+    else{const[r,n]=TOK[k];c+=' tp'+(me===r?' me':'')+(f.ice===k?' ice':'');h=`${pip(r)}${me===r&&(k!=='M2')?'<em>'+tr('Du','You')+'</em>':''}`;tt=n;return `<span class="${c}${off?' off':''}" data-k="${k}" style="left:${p[0]/1.6}%;top:${p[1]}%;--c:${X.roles[r].c}" title="${tt}">${h}</span>`}
     return `<span class="${c}${off?' off':''}" data-k="${k}" style="left:${p[0]/1.6}%;top:${p[1]}%" title="${X.esc(tt)}">${h}</span>`}).join('');
-  return{fs,i,f,toks,cap:`<p class="g-cap" aria-live="polite">${tx(f.c)}</p>${all()?doHtml(f.you):`<p class="g-you" style="--c:${X.roles[st.role].c}"><b>Du:</b> ${tx(f.you[st.role])}</p>`}`,fx:fxSvg(f)};
+  return{fs,i,f,toks,cap:`<p class="g-cap" aria-live="polite">${tx(f.c)}</p>${all()?doHtml(f.you):`<p class="g-you" style="--c:${X.roles[st.role].c}"><b>${tr('Du:','You:')}</b> ${tx(f.you[st.role])}</p>`}`,fx:fxSvg(f)};
 }
 const GROUND={
   hall:'<circle cx="80" cy="50" r="46"/><circle cx="80" cy="50" r="30" class="in"/>',
@@ -112,9 +112,9 @@ function fxSvg(f){
 }
 function arenaHtml(s){
   if(!s.arena)return'';const a=arenaInner(s);
-  return `<section class="g-sec"><h2>Så står ni</h2><div class="g-ar" data-stop="${s.id}"><div class="g-field"><svg viewBox="0 0 160 100" aria-hidden="true"><defs><marker id="g-arr" viewBox="0 0 6 6" refX="4" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z"/></marker></defs><g class="gr">${GROUND[s.arena.shape]}</g><g class="fx">${a.fx}</g></svg>${a.toks}</div>
-    <div class="g-side"><div class="g-steps" role="group" aria-label="Läge">${a.fs.map((f,i)=>`<button type="button" data-g="frame" data-v="${i}" aria-pressed="${i===a.i}"><i>${i+1}</i>${X.esc(f.n)}</button>`).join('')}</div><div class="g-txt">${a.cap}</div><button type="button" class="ghostbtn" data-g="next">${a.i===a.fs.length-1?'Börja om':'Nästa läge'}</button></div></div>
-    <p class="g-foot">En förenklad skiss, inte skalenlig.</p></section>`;
+  return `<section class="g-sec"><h2>${tr('Så står ni','Where to stand')}</h2><div class="g-ar" data-stop="${s.id}"><div class="g-field"><svg viewBox="0 0 160 100" aria-hidden="true"><defs><marker id="g-arr" viewBox="0 0 6 6" refX="4" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z"/></marker></defs><g class="gr">${GROUND[s.arena.shape]}</g><g class="fx">${a.fx}</g></svg>${a.toks}</div>
+    <div class="g-side"><div class="g-steps" role="group" aria-label="${tr('Läge','Step')}">${a.fs.map((f,i)=>`<button type="button" data-g="frame" data-v="${i}" aria-pressed="${i===a.i}"><i>${i+1}</i>${X.esc(f.n)}</button>`).join('')}</div><div class="g-txt">${a.cap}</div><button type="button" class="ghostbtn" data-g="next">${a.i===a.fs.length-1?tr('Börja om','Start over'):tr('Nästa läge','Next step')}</button></div></div>
+    <p class="g-foot">${tr('En förenklad skiss, inte skalenlig.','A simplified sketch, not to scale.')}</p></section>`;
 }
 /* move the tokens instead of redrawing them, so that they glide */
 function arenaPaint(s){
@@ -122,48 +122,48 @@ function arenaPaint(s){
   tmp.querySelectorAll('[data-k]').forEach(n=>{const o=box.querySelector(`[data-k="${n.dataset.k}"]`);if(o){o.className=n.className;o.style.left=n.style.left;o.style.top=n.style.top}});
   box.querySelector('.fx').innerHTML=a.fx;box.querySelector('.g-txt').innerHTML=a.cap;
   box.querySelectorAll('[data-g=frame]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===a.i)));
-  box.querySelector('[data-g=next]').textContent=a.i===a.fs.length-1?'Börja om':'Nästa läge';
+  box.querySelector('[data-g=next]').textContent=a.i===a.fs.length-1?tr('Börja om','Start over'):tr('Nästa läge','Next step');
 }
 function tipsHtml(s){
   if(!s.tips)return'';const cs=X.classes.filter(c=>canRole(c,st.role)&&s.tips.some(t=>t[0]===c.id));
   const mine=st.cls?s.tips.filter(t=>t[0]===st.cls&&forMe(t[1])):[];const c=cls(st.cls);
-  return `<section class="g-sec"><h2>${c?`Som ${c.n}`:'Tips för din klass'}</h2><div class="g-cl" role="group" aria-label="Klass">${cs.map(k=>`<button type="button" data-g="cls" data-v="${k.id}" aria-pressed="${st.cls===k.id}" title="${k.n}">${X.crest(k.id,40)}</button>`).join('')}</div>
-    ${c?(mine.length?`<ul class="g-ul lg" style="--c:${c.c}">${mine.map(t=>`<li>${all()&&t[1]?[...t[1]].map(dotRole).join(' ')+' ':''}${tx(t[2])}</li>`).join('')}</ul>`:`<p class="g-mut">Inget särskilt för ${c.n} här. Följ din uppgift ovan.</p>`):'<p class="g-mut">Tryck på din klass.</p>'}</section>`;
+  return `<section class="g-sec"><h2>${c?tr(`Som ${c.n}`,`As a ${c.n}`):tr('Tips för din klass','Tips for your class')}</h2><div class="g-cl" role="group" aria-label="${tr('Klass','Class')}">${cs.map(k=>`<button type="button" data-g="cls" data-v="${k.id}" aria-pressed="${st.cls===k.id}" title="${k.n}">${X.crest(k.id,40)}</button>`).join('')}</div>
+    ${c?(mine.length?`<ul class="g-ul lg" style="--c:${c.c}">${mine.map(t=>`<li>${all()&&t[1]?[...t[1]].map(dotRole).join(' ')+' ':''}${tx(t[2])}</li>`).join('')}</ul>`:`<p class="g-mut">${tr(`Inget särskilt för ${c.n} här. Följ din uppgift ovan.`,`Nothing special for ${c.n} here. Follow your job above.`)}</p>`):'<p class="g-mut">'+tr('Tryck på din klass.','Tap your class.')+'</p>'}</section>`;
 }
 /* what the reader has chosen, for loot.js */
 const pick=()=>({X,base:BASE,role:st.role,cls:st.cls,mode:st.mode,tx,roleName:ROLE[st.role]?ROLE[st.role].n:''});
-const route=s=>s.route?`<section class="g-sec"><h2>${s.boss?'Före bossen':'Vägen'}</h2>${list(s.route)}</section>`:'';
+const route=s=>s.route?`<section class="g-sec"><h2>${s.boss?tr('Före bossen','Before the boss'):tr('Vägen','The way there')}</h2>${list(s.route)}</section>`:'';
 function stopHtml(s){
   const wipes=(s.wipes||[]).filter(w=>forMe(w[0]));
   return `${roleBlock(s)}
-    ${s.order?`<section class="g-sec"><h2>Ordningen</h2><ol class="g-ord">${s.order.map((t,i)=>`<li><i>${i+1}</i><span>${tx(t)}</span></li>`).join('')}</ol><p class="g-mut">${tx(s.orderWhy)}</p></section>`:''}
+    ${s.order?`<section class="g-sec"><h2>${tr('Ordningen','The order')}</h2><ol class="g-ord">${s.order.map((t,i)=>`<li><i>${i+1}</i><span>${tx(t)}</span></li>`).join('')}</ol><p class="g-mut">${tx(s.orderWhy)}</p></section>`:''}
     ${arenaHtml(s)}${route(s)}
-    ${s.phases?s.phases.map(p=>`<section class="g-sec"><h2 class="g-ph">${p.img&&s.phases.length>1?`<img class="${p.undead?'undead':''}" src="${BASE}img/${p.img}" alt="">`:''}${s.phases.length>1?X.esc(p.n):'Det här gör bossen'}</h2>${items(p.ab)}</section>`).join(''):''}
-    ${s.mobs?`<section class="g-sec"><h2>Fienderna här</h2>${items(s.mobs)}</section>`:''}
+    ${s.phases?s.phases.map(p=>`<section class="g-sec"><h2 class="g-ph">${p.img&&s.phases.length>1?`<img class="${p.undead?'undead':''}" src="${BASE}img/${p.img}" alt="">`:''}${s.phases.length>1?X.esc(p.n):tr('Det här gör bossen','What the boss does')}</h2>${items(p.ab)}</section>`).join(''):''}
+    ${s.mobs?`<section class="g-sec"><h2>${tr('Fienderna här','The enemies here')}</h2>${items(s.mobs)}</section>`:''}
     ${s.note?`<p class="g-note">${tx(s.note)}</p>`:''}
     ${tipsHtml(s)}
-    ${wipes.length?`<section class="g-sec"><h2>Så går det fel</h2>${list(wipes.map(w=>w[1]),' x')}</section>`:''}
+    ${wipes.length?`<section class="g-sec"><h2>${tr('Så går det fel','How it goes wrong')}</h2>${list(wipes.map(w=>w[1]),' x')}</section>`:''}
     ${s.ach&&inMode(s.ach)?`<section class="g-sec"><h2>Achievement</h2><ul class="g-abs"><li class="g-ab">${ico(s.ach.ic)}<div><h4>${X.esc(s.ach.n)}</h4><p>${tx(s.ach.w)}</p><p>${tx(s.ach.t)}</p></div></li></ul></section>`:''}
     ${LankLoot.block(pick(),current().g,s)}
-    ${s.copy?`<section class="g-sec"><h2>Kort version för chatten</h2><p class="g-copy">${tx(s.copy)}</p><button type="button" class="ghostbtn" data-g="copy">Kopiera</button></section>`:''}`;
+    ${s.copy?`<section class="g-sec"><h2>${tr('Kort version för chatten','Short version for chat')}</h2><p class="g-copy">${tx(s.copy)}</p><button type="button" class="ghostbtn" data-g="copy">${tr('Kopiera','Copy')}</button></section>`:''}`;
 }
 function introHtml(g,s){
   const ck=s.check.map((c,i)=>[c,i]).filter(([c])=>forMe(c[0])&&(heroic()||!c[1].startsWith('Heroic:')));
   const facts=`<dl class="g-facts">${g.facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${tx(b)}</dd></div>`).join('')}</dl>`;
-  return `${st.role?roleBlock(s):`<section class="g-pick"><h2>Vad spelar du?</h2><p>Då visar guiden bara det som gäller dig. Du kan byta när som helst.</p><div>${RK.map(r=>`<button type="button" data-g="role" data-v="${r}" style="--c:${X.roles[r].c}">${pip(r)}<b>${ROLE[r].n}</b><small>${ROLE[r].t}</small></button>`).join('')}</div><button type="button" class="lnk" data-g="role" data-v="A">Visa allt för alla roller</button></section>`}
+  return `${st.role?roleBlock(s):`<section class="g-pick"><h2>${tr('Vad spelar du?','What do you play?')}</h2><p>${tr('Då visar guiden bara det som gäller dig. Du kan byta när som helst.','The guide then shows only what matters to you. You can change it at any time.')}</p><div>${RK.map(r=>`<button type="button" data-g="role" data-v="${r}" style="--c:${X.roles[r].c}">${pip(r)}<b>${ROLE[r].n}</b><small>${ROLE[r].t}</small></button>`).join('')}</div><button type="button" class="lnk" data-g="role" data-v="A">${tr('Visa allt för alla roller','Show everything for all roles')}</button></section>`}
     <section class="g-sec">${facts}</section>
-    <section class="g-sec g-wide"><h2>Vägen genom ${X.esc(g.n)}</h2><div class="g-over">${mapHtml(g,null)}<ol class="g-big">${g.stops.slice(1).map((x,i)=>`<li><a href="${href(g.slug,x.id)}"><i>${x.boss?`<img src="${BASE}img/${x.img}" alt="">`:i+1}</i><span><b>${X.esc(x.n)}</b><small>${X.esc(x.boss?x.sub:x.sum)}</small></span>${chev}</a></li>`).join('')}</ol></div></section>
-    <section class="g-sec"><h2>Checklista innan ni går in</h2><ul class="g-ck">${ck.map(([c,i])=>`<li><label><input type="checkbox" data-g="tick" data-v="${i}"${ticks[g.slug+i]?' checked':''}><span>${tx(c[1])}</span></label></li>`).join('')}</ul></section>
+    <section class="g-sec g-wide"><h2>${tr(`Vägen genom ${X.esc(g.n)}`,`The way through ${X.esc(g.n)}`)}</h2><div class="g-over">${mapHtml(g,null)}<ol class="g-big">${g.stops.slice(1).map((x,i)=>`<li><a href="${href(g.slug,x.id)}"><i>${x.boss?`<img src="${BASE}img/${x.img}" alt="">`:i+1}</i><span><b>${X.esc(x.n)}</b><small>${X.esc(x.boss?x.sub:x.sum)}</small></span>${chev}</a></li>`).join('')}</ol></div></section>
+    <section class="g-sec"><h2>${tr('Checklista innan ni går in','Checklist before you go in')}</h2><ul class="g-ck">${ck.map(([c,i])=>`<li><label><input type="checkbox" data-g="tick" data-v="${i}"${ticks[g.slug+i]?' checked':''}><span>${tx(c[1])}</span></label></li>`).join('')}</ul></section>
     ${s.more.filter(m=>!m.hc||heroic()).map(m=>`<section class="g-sec"><h2>${X.esc(m.h)}</h2>${m.t?list(m.t):''}${m.list?`<ul class="g-q">${m.list.map(([a,b])=>`<li><b>${X.esc(a)}</b><span>${tx(b)}</span></li>`).join('')}</ul>`:''}</section>`).join('')}
-    <section class="g-src"><h2>Källor</h2><p>${tx(g.sourceNote)}</p><p>${g.sources.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${X.esc(n)}</a>`).join('<br>')}</p></section>`;
+    <section class="g-src"><h2>${tr('Källor','Sources')}</h2><p>${tx(g.sourceNote)}</p><p>${g.sources.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${X.esc(n)}</a>`).join('<br>')}</p></section>`;
 }
 /* the quiz: the right answer is the first in the data, the order on screen is fixed per question */
 const ordr=(n,i)=>{const a=[...Array(n).keys()],k=(i*2+1)%n;return a.slice(k).concat(a.slice(0,k))};
 function quizHtml(g,s){
   const qs=s.q.map((q,i)=>[q,i]).filter(([q])=>forMe(q.r)),done=qs.filter(([,i])=>st.quiz[i]!==undefined),ok=done.filter(([,i])=>st.quiz[i]===0).length;
-  return `<p class="g-lead2" aria-live="polite">${done.length===qs.length?`Klart. Du fick <b>${ok} av ${qs.length}</b> rätt. ${ok===qs.length?'Du är redo för Ingvar.':'Läs svaren där det blev fel och prova igen.'}`:`${done.length} av ${qs.length} besvarade.`}</p>
-    <ol class="g-qz">${qs.map(([q,i],n)=>{const v=st.quiz[i],an=v!==undefined;return `<li><h2>${n+1}. ${X.esc(q.q)}</h2><div>${ordr(q.a.length,i).map(k=>`<button type="button" data-g="ans" data-q="${i}" data-v="${k}"${an?' disabled':''} class="${an?(k===0?'ok':k===v?'no':''):''}">${X.esc(q.a[k])}${an&&k===0?'<em>Rätt</em>':an&&k===v?'<em>Ditt svar</em>':''}</button>`).join('')}</div>${an?`<p>${X.esc(q.y)}</p>`:''}</li>`}).join('')}</ol>
-    ${done.length?'<button type="button" class="ghostbtn" data-g="requiz">Börja om</button>':''}`;
+  return `<p class="g-lead2" aria-live="polite">${done.length===qs.length?`${tr(`Klart. Du fick <b>${ok} av ${qs.length}</b> rätt.`,`Done. You got <b>${ok} of ${qs.length}</b> right.`)} ${ok===qs.length?tr('Du är redo för bossarna.','You are ready for the bosses.'):tr('Läs svaren där det blev fel och prova igen.','Read the answers you got wrong and try again.')}`:tr(`${done.length} av ${qs.length} besvarade.`,`${done.length} of ${qs.length} answered.`)}</p>
+    <ol class="g-qz">${qs.map(([q,i],n)=>{const v=st.quiz[i],an=v!==undefined;return `<li><h2>${n+1}. ${X.esc(q.q)}</h2><div>${ordr(q.a.length,i).map(k=>`<button type="button" data-g="ans" data-q="${i}" data-v="${k}"${an?' disabled':''} class="${an?(k===0?'ok':k===v?'no':''):''}">${X.esc(q.a[k])}${an&&k===0?'<em>'+tr('Rätt','Correct')+'</em>':an&&k===v?'<em>'+tr('Ditt svar','Your answer')+'</em>':''}</button>`).join('')}</div>${an?`<p>${X.esc(q.y)}</p>`:''}</li>`}).join('')}</ol>
+    ${done.length?'<button type="button" class="ghostbtn" data-g="requiz">'+tr('Börja om','Start over')+'</button>':''}`;
 }
 
 /* ---------- a page of a guide ---------- */
@@ -171,9 +171,9 @@ function guideHtml(g,s){
   const i=g.stops.indexOf(s),pv=g.stops[i-1],nx=g.stops[i+1],intro=s.kind==='intro';
   const body=intro?introHtml(g,s):s.kind==='loot'?LankLoot.page(pick(),g,s):s.kind==='quiz'?quizHtml(g,s):stopHtml(s);
   const head=intro
-    ?`<header class="g-hero"><img src="${BASE}img/${g.hero}" alt=""><div><a class="g-back" href="#guides">Alla guider</a><h1 tabindex="-1">${X.esc(g.n)}</h1><p>${X.esc(g.lead)}</p></div></header>`
+    ?`<header class="g-hero"><img src="${BASE}img/${g.hero}" alt=""><div><a class="g-back" href="#guides">${tr('Alla guider','All guides')}</a><h1 tabindex="-1">${X.esc(g.n)}</h1><p>${X.esc(g.lead)}</p></div></header>`
     :`<header class="g-top${s.img?' im':''}">${s.img?`<div class="g-por">${pic(s.img,'')}${s.img2?pic(s.img2,''):''}</div>`:''}<div><p class="g-crumb"><a href="${href(g.slug)}">${X.esc(g.n)}</a>${s.sub?' <span>'+X.esc(s.sub)+'</span>':''}</p><h1 tabindex="-1">${X.esc(s.n)}</h1><p>${X.esc(s.sum)}</p></div></header>`;
-  const foot=`<nav class="g-pn" aria-label="Nästa och förra">${pv?`<a class="ghostbtn tall" href="${href(g.slug,pv.id)}">Tillbaka</a>`:''}${nx?`<a class="big" href="${href(g.slug,nx.id)}">Nästa: ${X.esc(nx.short)}</a>`:'<a class="big" href="#guides">Till alla guider</a>'}</nav>`;
+  const foot=`<nav class="g-pn" aria-label="${tr('Nästa och förra','Next and previous')}">${pv?`<a class="ghostbtn tall" href="${href(g.slug,pv.id)}">${tr('Tillbaka','Back')}</a>`:''}${nx?`<a class="big" href="${href(g.slug,nx.id)}">${tr(`Nästa: ${X.esc(nx.short)}`,`Next: ${X.esc(nx.short)}`)}</a>`:'<a class="big" href="#guides">'+tr('Till alla guider','To all guides')+'</a>'}</nav>`;
   return intro?`<div class="gp g-intro">${head}${barHtml()}<article>${body}${foot}</article></div>`
     :`<div class="gp"><div class="g-chips">${routeHtml(g,s)}</div>${barHtml()}<div class="g-grid"><aside>${mapHtml(g,s)}${routeHtml(g,s)}</aside><article>${head}${body}${foot}</article></div></div>`;
 }
@@ -190,7 +190,7 @@ function draw(force){
   const key=[LankLang.now,w.slug,w.stop,st.role,st.cls,st.mode,!!DATA[w.slug],failed].join('|');if(key===shown&&!force)return;shown=key;
   if(!known){el.innerHTML=LankCatalog.find(w.slug)?LankCatalog.page(w.slug,X):LankCatalog.list(X,BASE);return}
   LankLoot.load(BASE,()=>draw(true));
-  if(!DATA[w.slug]){el.innerHTML=failed===w.slug?`<div class="gp"><header class="g-head"><h1>${X.esc(known.n)}</h1><p>Guiden gick inte att hämta. Kontrollera anslutningen och försök igen.</p></header><p><button type="button" class="big" data-g="retry">Försök igen</button></p></div>`:`<div class="gp"><p class="g-mut">Hämtar guiden…</p></div>`;if(failed!==w.slug)load(w.slug);return}
+  if(!DATA[w.slug]){el.innerHTML=failed===w.slug?`<div class="gp"><header class="g-head"><h1>${X.esc(known.n)}</h1><p>${tr('Guiden gick inte att hämta. Kontrollera anslutningen och försök igen.','The guide could not be loaded. Check your connection and try again.')}</p></header><p><button type="button" class="big" data-g="retry">${tr('Försök igen','Try again')}</button></p></div>`:`<div class="gp"><p class="g-mut">${tr('Hämtar guiden…','Loading the guide…')}</p></div>`;if(failed!==w.slug)load(w.slug);return}
   const{g,s}=current();el.innerHTML=guideHtml(g,s);
   const on=el.querySelector('.g-chips [aria-current]');if(on){const b=on.closest('ol');b.scrollLeft=on.offsetLeft-b.clientWidth/2+on.offsetWidth/2}
 }
@@ -214,7 +214,7 @@ document.addEventListener('click',e=>{
     case'ans':st.quiz[b.dataset.q]=+v;redraw(b);break;
     case'requiz':st.quiz={};draw(true);scrollTo(0,0);break;
     case'retry':failed='';LankLoot.retry();draw(true);break;
-    case'copy':{const t=c.s.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>X.toast('Kopierat'),()=>X.toast('Gick inte att kopiera. Markera texten i stället.'));break}
+    case'copy':{const t=c.s.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>X.toast(tr('Kopierat','Copied')),()=>X.toast(tr('Gick inte att kopiera. Markera texten i stället.','Could not copy. Select the text instead.')));break}
   }
 });
 document.addEventListener('change',e=>{
@@ -233,6 +233,6 @@ window.LankGuides={
   add(g){g.n=g.n||ALL.find(x=>x.slug===g.slug).n;DATA[g.slug]=g;draw()},
   /* called by the site every time it redraws; does nothing when nothing here has changed */
   render(node,ctx){el=node;X=ctx;if(!st.role){const m=ctx.mine();if(m){st.role=m.role;st.cls=m.cls}}if(st.cls&&!cls(st.cls))st.cls='';draw()},
-  status:()=>{const n=ALL.filter(g=>g.ready).length;return n===1?ALL.find(g=>g.ready).n:n+' guider'}
+  status:()=>{const n=ALL.filter(g=>g.ready).length;return n===1?ALL.find(g=>g.ready).n:n+tr(' guider',' guides')}
 };
 })();
