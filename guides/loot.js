@@ -1,6 +1,6 @@
 /* Loot in the guides: the rows, who an item is for, BiS, and the tooltip.
    ------------------------------------------------------------------
-   A guide lists only ids: loot:{n:[35570,...],h:[37177,[id,L('villkor','condition')],...]}, n = normal or 10-player, h = heroic or 25-player.
+   A guide lists only ids: loot:{n:[35570,...],h:[37177,[id,L('villkor','condition')],...]}, n = normal or 10-player, h = heroic or 25-player. lootn on a stop = another heading on the loot page.
    The facts come from guides/items.js, which tools/guide-items.py writes. Item texts are in English, as in the game.
    c is what the reader has chosen: {X (helpers from the site),base,role,cls,mode} */
 (function(){
@@ -59,7 +59,7 @@ window.LankLoot={
     C=c;const extra=s.extra&&s.extra[c.mode]?`<section class="g-sec"><h2>${tr('Bra att veta','Good to know')}</h2><ul class="g-ul">${s.extra[c.mode].map(t=>`<li>${c.tx(t)}</li>`).join('')}</ul></section>`:'';
     if(!DB())return wait()+extra;
     const who=[c.roleName,c.cls&&cl(c.cls).n].filter(Boolean).join(', '),m=mode(g);let n=0,b=0;
-    const h=g.stops.filter(x=>x.loot).map(x=>{const f=known(x.loot[c.mode]).filter(e=>fits(norm(e)[0]));n+=f.length;b+=f.filter(e=>rank(e)===0).length;return f.length?`<section class="g-sec"><h2 class="g-ph">${x.img?`<img src="${c.base}img/${x.img}" alt="">`:''}${C.X.esc(x.n)}</h2>${rows(f)}</section>`:''}).join('');
+    const h=g.stops.filter(x=>x.loot).map(x=>{const f=known(x.loot[c.mode]).filter(e=>fits(norm(e)[0]));n+=f.length;b+=f.filter(e=>rank(e)===0).length;return f.length?`<section class="g-sec"><h2 class="g-ph">${x.img?`<img src="${c.base}img/${x.img}" alt="">`:''}${C.X.esc(x.lootn||x.n)}</h2>${rows(f)}</section>`:''}).join('');
     const lead=n?tr(`${n===1?'Ett item':n+' items'} på ${m}${who?' för '+who:''}${b?`, varav ${b} BiS i phase 1`:''}.`,`${n===1?'One item':n+' items'} on ${m}${who?' for '+who:''}${b?`, ${b} of them BiS in phase 1`:''}.`):tr(`Inget på ${m} för ${who}. Byt svårighetsgrad eller välj bort klassen.`,`Nothing on ${m} for ${who}. Switch difficulty or clear the class.`);
     return `<p class="g-lead2">${lead}</p>${h}${extra}${source()}`;
   }
