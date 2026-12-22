@@ -478,6 +478,65 @@ body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
 @media(max-height:760px) and (min-width:981px){main{padding-top:12px}.card .emb{--s:48px!important}.card .crest{--s:54px!important}.cards.specs .emb{--s:52px!important}.card .ct{display:none}.otc{padding:8px 18px}.clock{width:68px;height:68px}.rt{padding:7px 10px}.rt .left{font-size:18px}.board .emb,.board .crest{--s:28px!important}.board li{grid-template-columns:22px 28px minmax(0,1fr);padding:2px 8px}}
 @media(max-width:980px){.draft,.lot,.setup{grid-template-columns:minmax(0,1fr)}.dr{position:static}.stage{min-height:460px}}
 @media(max-width:600px){main{padding:14px 12px 100px}.names{grid-template-columns:minmax(0,1fr)}.otc{grid-template-columns:minmax(0,1fr) auto;padding:16px}.otc-cls{display:none}.clock{width:80px;height:80px}.lock{flex-wrap:wrap}.lk-btn{width:100%}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.specs{grid-template-columns:minmax(0,1fr)}.bt{display:none}.sets{grid-template-columns:minmax(0,1fr)}.tk-l{font-size:13px;padding:0 22px 0 10px}}
+/* tabs: the raid draft and the dungeon rosters */
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.3)}
+.tab{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:500 15px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:#02101e;font-weight:700;background:linear-gradient(180deg,#e6f8ff,#8fdcff 60%,#6cc1f2)}
+.tab-n{display:none;align-items:center;gap:6px;font-size:13px;color:#ffd0d4}
+.tab-n::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1s infinite}
+.tab-n.on{display:inline-flex}
+.tab[aria-selected=true] .tab-n{display:none}
+/* the draft keeps running behind the dungeon tab, but nothing from it covers that tab */
+body.tab-dungeon #fx,body.tab-dungeon #tr,body.tab-dungeon #lu,body.tab-dungeon #yt,body.tab-dungeon #nomod,body.tab-dungeon .draft-only{display:none!important}
+/* dungeon rosters */
+.dg-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin:6px 0 20px}
+.dg-head h1{font:900 clamp(30px,4.4vw,50px)/1.05 Cinzel,'Trajan Pro',Georgia,serif;margin:0}
+.dg-head p{margin:6px 0 0;color:#c3d6ea}
+.dg-pick{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.dg-pick label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.dg-pick select{min-height:46px;max-width:min(320px,100%);border-radius:10px;border:1px solid var(--line);background:#081628;color:var(--ink);font:500 16px Inter,system-ui,sans-serif;padding:0 10px}
+.dg{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:20px;align-items:start}
+.dg-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.dg-top h2{margin:0}.dg-top span{color:var(--mute);font-size:15px;white-space:nowrap}.dg-top span b{color:var(--ink)}
+.dg-rl{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font:500 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.06em;color:var(--rc)}
+.dg-rl small{margin-left:auto;font:500 14px Inter,system-ui,sans-serif;letter-spacing:0;color:var(--mute)}
+.dg-p{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:6px;padding:6px 12px 6px 8px;text-align:left;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 11%,transparent)}
+button.dg-p:hover{border-color:var(--c)}
+.dg-p:disabled{color:inherit;cursor:default}
+.dg-nm{display:block;font:700 16px/1.25 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.dg-sp{display:block;font-size:14px;line-height:1.3;color:#b8cbe0}
+.dg-sw{display:flex;align-items:center;gap:8px;font-size:13px;color:#6dfba0}
+.dg-sw i{position:relative;width:38px;height:22px;border-radius:99px;background:#2b9a5c;transition:background .15s}
+.dg-sw i::after{content:"";position:absolute;top:3px;left:19px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.dg-p.out{border-color:var(--line);background:transparent}
+.dg-p.out .dg-nm{color:var(--mute);text-decoration:line-through}.dg-p.out .emb{filter:grayscale(1) brightness(.6)}.dg-p.out .dg-sp{color:var(--mute)}
+.dg-p.out .dg-sw{color:var(--mute)}.dg-p.out .dg-sw i{background:#33445a}.dg-p.out .dg-sw i::after{left:3px}
+.dg-go{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-bottom:18px}
+.dg-go p{flex:1 1 240px;margin:0;color:#c3d6ea;font-size:15px}.dg-go p.bad{color:#ff8f9a}.dg-go p.warn{color:#ffd166}
+.dg-gs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dg-gs.one{grid-template-columns:minmax(0,1fr)}
+.dg-g h3{font-size:22px;color:var(--ink);text-transform:none;margin-bottom:14px}
+.dg-s{display:grid;grid-template-columns:26px 44px minmax(0,1fr);align-items:center;gap:12px;min-height:64px;padding:8px 12px;margin-bottom:8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 13%,transparent)}
+[data-slot]:last-child .dg-s{margin-bottom:0}
+body.tab-dungeon .tools{margin-left:auto}
+.dg-s .dg-nm{font-size:19px}
+.dg-s.free{border:1px dashed rgba(143,220,255,.25);background:none}.dg-s.free .dg-nm{font-size:16px;font-weight:500;color:var(--mute)}
+.dg-s.gone{border-color:var(--red);background:rgba(255,77,94,.08)}
+.dg-s .q{width:44px;height:44px;border-radius:8px;border:1px dashed rgba(143,220,255,.25)}
+.dg-s.roll{border-color:var(--ice);background:rgba(143,220,255,.12)}.dg-s.roll .dg-nm{color:var(--ice)}
+.dg-s.land{animation:dgland .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes dgland{from{transform:scale(1.06);filter:brightness(2.2)}to{transform:none;filter:none}}
+.dg-b{margin-top:16px;padding:14px 18px}
+.dg-b h3{margin-bottom:8px}
+.dg-b ul{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;font-size:15px}.dg-b li{display:flex;align-items:center;gap:8px}.dg-b li b{color:var(--c)}
+.dg-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.dg-empty{max-width:620px;margin:24px auto;text-align:center;padding:34px 24px}
+.dg-empty p{color:#c3d6ea;margin:0 0 20px}
+@media(max-width:1180px){.top .bt{display:none}}
+@media(max-width:980px){.dg{grid-template-columns:minmax(0,1fr)}.dg-res{order:-1}}
+@media(max-width:760px){.tabs{order:9;flex:1 1 100%}.tab{flex:1;padding:0 8px}.phase{font-size:12px;padding:5px 10px}}
+@media(max-width:600px){.top{padding:10px 12px;gap:10px}.dg-gs{grid-template-columns:minmax(0,1fr)}.dg-go .big{width:100%}.dg-pick,.dg-pick label{width:100%}.dg-pick select{max-width:none;width:100%}#yt .yt-box{max-height:calc(100vh - var(--hh,60px) - 8px);max-height:calc(100dvh - var(--hh,60px) - 8px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -486,16 +545,20 @@ body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
 <canvas id="bg"></canvas>
 <div id="app">
   <header class="top">
-    <div class="brand"><span class="lk">LANK</span><span class="bt">Pick of the Lich · Class &amp; Role Draft</span></div>
-    <div class="phase" id="phase">Förberedelser</div>
+    <div class="brand"><span class="lk">LANK</span><span class="bt draft-only">Pick of the Lich · Class &amp; Role Draft</span></div>
+    <nav class="tabs" role="tablist" aria-label="Sidans delar">
+      <button type="button" class="tab" role="tab" id="t-raid" data-act="tab" data-t="raid" aria-selected="true">Raid-draft<span class="tab-n" id="t-live"></span></button>
+      <button type="button" class="tab" role="tab" id="t-dungeon" data-act="tab" data-t="dungeon" aria-selected="false">Dungeon-rosters</button>
+    </nav>
+    <div class="phase draft-only" id="phase">Förberedelser</div>
     <div class="tools">
-      <button class="tb" data-act="undo" id="b-undo" title="Ångra senaste valet (Ctrl+Z)" hidden>Ångra</button>
-      <button class="tb tbi ico" data-act="settings" id="b-set" title="Inställningar: raidens platser, max per klass och pick-klocka" aria-label="Inställningar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
-      <button class="tb" data-act="join-open" id="b-me" hidden>Välj ditt namn</button>
-      <button class="tb" data-act="role" id="b-role" hidden>Moderatorläge</button>
+      <button class="tb draft-only" data-act="undo" id="b-undo" title="Ångra senaste valet (Ctrl+Z)" hidden>Ångra</button>
+      <button class="tb tbi ico draft-only" data-act="settings" id="b-set" title="Inställningar: raidens platser, max per klass och pick-klocka" aria-label="Inställningar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="tb draft-only" data-act="join-open" id="b-me" hidden>Välj ditt namn</button>
+      <button class="tb draft-only" data-act="role" id="b-role" hidden>Moderatorläge</button>
       <button class="tb tbi" data-act="modlogin" id="b-login" title="Logga in som moderator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="s" x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Moderator</button>
       <button class="tb tbi ico" data-act="mute" id="b-mute" title="Ljud på (klicka för att stänga av)" aria-label="Ljud på"></button>
-      <button class="tb" data-act="restart" id="b-restart" hidden>Ny draft</button>
+      <button class="tb draft-only" data-act="restart" id="b-restart" hidden>Ny draft</button>
     </div>
   </header>
   <main>
@@ -504,6 +567,7 @@ body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
     <section class="screen" id="s-draft"></section>
     <section class="screen" id="s-final"></section>
     <section class="screen" id="s-trade"></section>
+    <section class="screen" id="s-dungeon"></section>
   </main>
   <footer class="ticker"><div class="tk-l">LANK LIVE</div><div class="tk-t"><div id="tk"></div></div></footer>
 </div>
@@ -887,14 +951,14 @@ function migrate(){
 function render(){
   migrate();document.body.classList.toggle('viewer',isPlayer());updateNetUI();muteBtn();
   const scr=S.phase.startsWith('draft')?'draft':S.phase;
-  $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+scr));
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===(TAB==='dungeon'?'s-dungeon':'s-'+scr)));
   $('#phase').textContent=PH[S.phase]||'';
   $('#b-undo').hidden=isPlayer()||!(S.phase.startsWith('draft')||S.phase==='trade'||S.phase==='final');
   $('#b-restart').hidden=isPlayer()||S.phase==='setup';
   if(!S.phase.startsWith('draft'))stopClock();
   (({setup:renderSetup,lottery:renderLottery,draft1:renderDraft,draft2:renderDraft,trade:renderTrade,final:renderFinal})[S.phase]||renderSetup)();
   ticker();
-  viewerUI();
+  viewerUI();updateTabs();if(TAB==='dungeon')renderDungeon();
 }
 
 const IC={
@@ -1260,7 +1324,7 @@ function renderFinal(){
   const o2=order2();
   $('#s-final').innerHTML=`
   <div class="fin-hero"><h1 class="lank">LANK</h1><h2>Raiden är satt.</h2><p class="hint2">Wrath of the Lich King · 10-man roster</p>
-    <div class="fin-act"><button class="big" data-act="copy">Kopiera roster</button><button class="ghostbtn" data-act="party">Visa line-up igen</button><button class="ghostbtn" data-act="restart">Ny draft</button></div></div>
+    <div class="fin-act">${saveBtn()}<button class="ghostbtn" data-act="copy">Kopiera roster</button><button class="ghostbtn" data-act="party">Visa line-up igen</button><button class="ghostbtn" data-act="restart">Ny draft</button></div></div>
   <div class="panel lu-static"><h3>Line-up</h3><div class="lu-list">${lineupRows()}</div></div>
   <div class="panel grp"><h3>Draftlogg</h3><div style="overflow-x:auto"><table class="log"><thead><tr><th>R1</th><th>Spelare</th><th>Klass</th><th>R2</th><th>Spec</th><th>Plats</th></tr></thead><tbody>
   ${S.order.map((p,i)=>{const id=S.p1[i],j=o2.indexOf(p),x=S.p2[j];return`<tr><td><b>#${i+1}</b></td><td>${esc(S.names[p])}</td><td style="color:${C[id].c}">${C[id].n}</td><td><b>#${j+1}</b></td><td>${C[id].s[x.s][0]}</td><td>${SL[x.slot].n}</td></tr>`}).join('')}
@@ -1282,6 +1346,8 @@ function undo(){
   sel=null;clockKey='';save();render();toast('Senaste valet är ångrat');
 }
 async function act(a,t){
+  if(a==='tab')return setTab(t.dataset.t);
+  if(a.startsWith('dg-'))return dgAct(a,t);
   if(isPlayer()){
     if(!['modlogin','join','leave','join-open','join-close','mute','role','copy','party','pick','lock','offer','unoffer','accept'].includes(a))return;
     if((a==='pick'||a==='lock')&&!t.closest('#yt'))return;
@@ -1324,21 +1390,23 @@ async function act(a,t){
   else if(a==='lock')lockIn();
   else if(a==='undo')undo();
   else if(a==='mute'){sfx.muted=!sfx.muted;muteBtn();if(!sfx.muted)sfx.blip()}
-  else if(a==='restart'){if(busy)return;const ok=await ask('Starta en ny draft?','Alla val och lottningen nollställs. Namnen och inställningarna sparas.',[{label:'Avbryt',value:false},{label:'Ny draft',value:true,cls:'pri'}]);
+  else if(a==='restart'){if(busy)return;const uns=S.phase==='final'&&!savedRoster();
+    const ok=await ask('Starta en ny draft?','Alla val och lottningen nollställs. Namnen och inställningarna sparas.'+(uns?' <b>Rostern är inte sparad</b> och försvinner om du inte sparar den först.':''),[{label:'Avbryt',value:false},...(uns?[{label:'Ny draft utan att spara',value:true},{label:'Spara roster först',value:'save',cls:'pri'}]:[{label:'Ny draft',value:true,cls:'pri'}])]);
+    if(ok==='save'&&!await saveRoster())return;
     if(ok){S=fresh(S);sel=null;clockKey='';save();render()}}
-  else if(a==='copy'){const txt=rosterText();try{await navigator.clipboard.writeText(txt);toast('Rostern är kopierad. Klistra in den i Discord!')}catch(e){ask('Kopiera rostern',`<textarea class="cp" readonly>${esc(txt)}</textarea>`,[{label:'Stäng',value:1,cls:'pri'}])}}
+  else if(a==='copy')copyText(rosterText(),'Rostern är kopierad. Klistra in den i Discord!','Kopiera rostern')
   else if(a==='party'){if(!busy)lineupShow()}
 }
 document.addEventListener('pointerdown',()=>sfx.unlock(),{once:true});
 document.addEventListener('click',e=>{sfx.unlock();const t=e.target.closest('[data-act]');if(t&&!t.disabled)act(t.dataset.act,t)});
 document.addEventListener('input',e=>{const t=e.target;if(t.matches('.nm input')){S.names[+t.dataset.i]=t.value;save();validate()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='max'){S.max=+t.value;save();refreshCfg()}if(t.id==='clock'){S.clock=+t.value;save();refreshCfg()}if(t.id==='trade'){if(t.value==='off')S.trade=false;else{S.trade=true;S.tradeTime=+t.value}save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='dg-r'&&canDg())dgWrite('dungeon/state',{rid:t.value});if(t.id==='max'){S.max=+t.value;save();refreshCfg()}if(t.id==='clock'){S.clock=+t.value;save();refreshCfg()}if(t.id==='trade'){if(t.value==='off')S.trade=false;else{S.trade=true;S.tradeTime=+t.value}save()}});
 document.addEventListener('keydown',e=>{
   const tag=document.activeElement?document.activeElement.tagName:'';
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test(tag)){e.preventDefault();undo();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&TAB==='raid'&&!/INPUT|TEXTAREA|SELECT/.test(tag)){e.preventDefault();undo();return}
   if(e.key==='Escape'&&mdClose){mdClose(null);return}
   if(e.key!==' '&&e.key!=='Enter')return;
-  if(mdClose)return;
+  if(mdClose||TAB!=='raid')return;
   if(closer){e.preventDefault();closer();return}
   if(/INPUT|TEXTAREA|SELECT/.test(tag))return;
   if(e.key===' '&&tag==='BUTTON')return;
@@ -1673,11 +1741,11 @@ async function switchRole(){
   }
 }
 async function netInit(){
-  if(!window.lankNet||typeof window.lankNet.use!=='function'){NET.off=true;NET.role='host';render();return}
+  if(!window.lankNet||typeof window.lankNet.use!=='function'){NET.off=true;NET.role='host';dgLocal();render();return}
   const to=setTimeout(()=>{if(!NET.on&&!NET.off){NET.err='timeout';updateNetUI()}},10000);
   let db=null,user=null;try{[db,user]=await Promise.all([window.lankNet.use('db'),window.lankNet.use('user')])}catch(e){}
   clearTimeout(to);
-  if(!db){NET.off=true;NET.err='';NET.role='host';render();return}
+  if(!db){NET.off=true;NET.err='';NET.role='host';dgLocal();render();return}
   NET.db=db;NET.user=user;
   try{NET.uid=user?await user.id():null}catch(e){}
   let adm=false,owner=false;
@@ -1691,7 +1759,7 @@ async function netInit(){
   /* only one screen drives the draft: the device that already does, or the owner's big screen when nobody does */
   const mine=!!r&&r.hid===DEV,none=!r||!r.hid;
   NET.role=!adm?'player':mine?(pref==='player'?'player':'host'):none?((pref==='host'||(owner&&innerWidth>=700))?'host':'player'):'player';
-  NET.on=true;NET.err='';
+  NET.on=true;NET.err='';dgSubs();
   if(isPlayer())playerSubs();
   else{
     if(valid(r)&&S.phase==='setup'&&!S.names.some(x=>x.trim())){S=takeState(r);if(!S.gid)S.gid=rid();save()}
@@ -1699,6 +1767,206 @@ async function netInit(){
   }
   render();
 }
+/* ---------- tabs ---------- */
+let TAB=location.hash==='#dungeons'?'dungeon':'raid';
+function updateTabs(){
+  document.body.classList.toggle('tab-dungeon',TAB==='dungeon');
+  ['raid','dungeon'].forEach(k=>$('#t-'+k).setAttribute('aria-selected',String(TAB===k)));
+  const turn=ytKey.startsWith('turn'),n=$('#t-live');n.textContent=turn?'Din tur!':'Pågår';n.classList.toggle('on',turn||!['setup','final'].includes(S.phase));
+}
+function setTab(t){
+  if(t===TAB||!['raid','dungeon'].includes(t))return;
+  TAB=t;dgStop();DG.list.forEach(x=>DG.shown[x.id]=x.roll?x.roll.n:'');history.replaceState(null,'',location.pathname+location.search+(t==='dungeon'?'#dungeons':''));
+  sfx.blip();render();scrollTo(0,0);
+}
+addEventListener('hashchange',()=>setTab(location.hash==='#dungeons'?'dungeon':'raid'));
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px')).observe($('.top'));
+
+/* ---------- saved rosters and dungeon groups ----------
+   rosters/{id} = {id,name,t,sig,players:[{n,nick,c,s}],out:[player index],roll:{n,g:[[tank,healer,dps,dps,dps]],b:[bench]}}
+   dungeon/state = {rid}: the roster every screen shows. A moderator device changes them, everyone else sees the same thing live. */
+const DG={list:[],rid:'',loaded:false,err:'',shown:{},play:0,seq:0};
+const DG_KEY='lank-dungeon-v1',GROUPS=2,DPS=3;
+const canDg=()=>NET.off||(NET.on&&NET.admin);
+const roleOf=x=>C[x.c].s[x.s][1];
+const dgRole=x=>{const r=roleOf(x);return r==='T'||r==='H'?r:'D'};
+const specName=x=>C[x.c].s[x.s][0]+' '+C[x.c].n;
+const rnd=n=>{const r=new Uint32Array(1);crypto.getRandomValues(r);return r[0]%n};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* only well-formed rosters are used, whatever the database holds */
+function cleanRoster(id,d){
+  if(!d||!Array.isArray(d.players)||!d.players.length||!d.players.every(x=>x&&own(C,x.c)&&Number.isInteger(x.s)&&C[x.c].s[x.s]))return null;
+  const ok=i=>Number.isInteger(i)&&!!d.players[i],g=d.roll&&Array.isArray(d.roll.g)&&d.roll.g.length&&d.roll.g.every(x=>Array.isArray(x)&&x.length===2+DPS&&x.every(i=>i===null||ok(i)));
+  return{id,name:String(d.name||'Roster'),t:+d.t||0,sig:String(d.sig||''),players:d.players.map(x=>({n:String(x.n||'?'),nick:String(x.nick||''),c:x.c,s:x.s})),
+    out:Array.isArray(d.out)?d.out.filter(ok):[],roll:g?{n:String(d.roll.n),g:d.roll.g,b:Array.isArray(d.roll.b)?d.roll.b.filter(ok):[]}:null};
+}
+const curRoster=()=>DG.list.find(x=>x.id===DG.rid)||DG.list[0]||null;
+function dgSetList(l){
+  DG.list=l.filter(Boolean).sort((a,b)=>b.t-a.t);
+  if(!DG.loaded){DG.loaded=true;DG.list.forEach(x=>DG.shown[x.id]=x.roll?x.roll.n:'')}
+  dgChanged();
+}
+function dgChanged(){
+  if(S.phase==='final'&&TAB==='raid'&&!busy)renderFinal();
+  if(TAB==='dungeon')renderDungeon();
+}
+function dgSubs(){
+  const fail=e=>{DG.err=(e&&e.code)||'fel';dgChanged()};
+  NET.db.collection('rosters').onSnapshot(s=>{DG.err='';dgSetList(s.docs.map(d=>cleanRoster(d.id,d.data())))},fail);
+  NET.db.doc('dungeon/state').onSnapshot(s=>{const d=s.exists?s.data():null;DG.rid=d&&typeof d.rid==='string'?d.rid:'';dgChanged()},fail);
+}
+/* no server: this browser keeps the rosters itself */
+function dgLocal(){let d=null;try{d=JSON.parse(localStorage.getItem(DG_KEY))}catch(e){}
+  DG.rid=d&&d.rid||'';dgSetList(d&&Array.isArray(d.list)?d.list.map(x=>x&&cleanRoster(String(x.id),x)):[])}
+async function dgWrite(path,v){
+  if(NET.off){
+    const [k,id]=path.split('/');
+    if(k==='dungeon')DG.rid=v.rid;else{const l=DG.list.filter(x=>x.id!==id);if(v)l.push(cleanRoster(id,v));DG.list=l}
+    try{localStorage.setItem(DG_KEY,JSON.stringify({rid:DG.rid,list:DG.list}))}catch(e){toast('Kunde inte spara i webbläsaren.');return false}
+    dgSetList(DG.list);return true;
+  }
+  try{const r=NET.db.doc(path);await(v?r.set(v):r.delete());return true}catch(e){toast('Kunde inte spara ('+((e&&e.code)||'fel')+'). Försök igen.');return false}
+}
+
+/* the finished draft as roster players, tanks first */
+function finalPlayers(){const ro=roster();return SK.flatMap(k=>ro[k]).map(p=>{const q=pickOf(p);return q&&{n:S.names[p],nick:nk(p),c:q.id,s:q.s}}).filter(Boolean)}
+const finalSig=()=>S.gid+'|'+finalPlayers().map(x=>[x.n,x.c,x.s].join(':')).sort().join('|');
+const savedRoster=()=>{const g=finalSig();return DG.list.find(x=>x.sig===g)||null};
+function saveBtn(){
+  if(S.phase!=='final')return'';
+  const r=savedRoster();
+  if(r)return`<button class="big" data-act="dg-open" data-id="${esc(r.id)}">${canDg()?'Slumpa':'Visa'} dungeon-grupper</button>`;
+  return canDg()&&DG.loaded?'<button class="big" data-act="dg-save">Spara roster</button>':'';
+}
+function askName(def){return new Promise(res=>{const m=$('#md');
+  m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Spara roster"><h2>Spara roster</h2><div class="md-body"><label for="rn" style="display:block;margin:0 0 8px">Namn på rostern</label><input id="rn" class="cp" maxlength="40" autocomplete="off" style="min-height:52px;font-size:18px" value="${esc(def)}"></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Spara</button></div></form>`;
+  m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))done(null)};
+  m.querySelector('form').onsubmit=e=>{e.preventDefault();done($('#rn').value.trim()||def)};
+  setTimeout(()=>{const i=$('#rn');i&&i.select()},60)})}
+async function saveRoster(){
+  if(S.phase!=='final'||!canDg())return false;
+  if(savedRoster())return true;
+  const players=finalPlayers(),sig=finalSig();
+  const name=await askName('Raid '+new Date().toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'}));if(!name)return false;
+  const id=rid()+rid();
+  if(!await dgWrite('rosters/'+id,{id,name,t:Date.now(),sig,players,out:[],roll:null}))return false;
+  await dgWrite('dungeon/state',{rid:id});sfx.chime();toast('Rostern är sparad');return true;
+}
+
+/* groups that can be made from the available players: each needs its own tank and healer, dps are shared out evenly */
+function dgPlan(r){
+  const by={T:[],H:[],D:[]};r.players.forEach((x,i)=>{if(!r.out.includes(i))by[dgRole(x)].push(i)});
+  return{by,n:Math.min(GROUPS,by.T.length,by.H.length),avail:by.T.length+by.H.length+by.D.length};
+}
+function makeGroups(r){
+  const {by,n}=dgPlan(r);if(!n)return null;
+  const T=shuffle(by.T),H=shuffle(by.H),D=shuffle(by.D),g=Array.from({length:n},(_,i)=>[T[i],H[i],...Array(DPS).fill(null)]);
+  for(let k=0;k<DPS;k++)for(let i=0;i<n;i++){const d=D.shift();if(d!==undefined)g[i][2+k]=d}
+  return{g,b:[...T.slice(n),...H.slice(n),...D]};
+}
+const groupKey=o=>o.g.map(x=>x.filter(i=>i!==null).sort((a,b)=>a-b).join(',')).sort().join('|');
+function dgHint(r){
+  const {by,n,avail}=dgPlan(r);
+  if(!n)return{bad:true,t:!by.T.length&&!by.H.length?'Det behövs minst en tank och en healer.':!by.T.length?'Ingen tank är tillgänglig.':'Ingen healer är tillgänglig.'};
+  if(n<GROUPS)return{warn:true,t:`Det räcker bara till en grupp, för det finns bara en ${by.T.length<GROUPS&&by.H.length<GROUPS?'tank och en healer':by.T.length<GROUPS?'tank':'healer'} tillgänglig.`};
+  const miss=n*DPS-by.D.length;
+  if(miss>0)return{warn:true,t:`${avail} spelare räcker till två grupper med ${miss===1?'en ledig dps-plats':miss+' lediga dps-platser'}.`};
+  return{t:'Varje grupp får en tank, en healer och tre dps.'};
+}
+const PLACE=['T','H','D','D','D'],PNAME={T:'Tank',H:'Healer',D:'DPS'};
+const dgPip=k=>pip(k==='D'?'M':k).replace(ROLES.M.n,k==='D'?'DPS':ROLES.M.n);
+function slotHtml(r,i,k){
+  if(i===null)return`<div class="dg-s free">${dgPip(k)}<span class="q"></span><span class="dg-nm">Ledig ${PNAME[k]}-plats</span></div>`;
+  const x=r.players[i],gone=r.out.includes(i);
+  return`<div class="dg-s${gone?' gone':''}" style="--c:${C[x.c].c}">${dgPip(k)}${sEmb(x.c,x.s,44)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}${gone?' · inte tillgänglig':''}</span></span></div>`;
+}
+const hideSlot=k=>`<div class="dg-s free">${dgPip(k)}<span class="q"></span><span class="dg-nm">${PNAME[k]}</span></div>`;
+function groupsHtml(r,masked){
+  const o=r.roll,n=o?o.g.length:Math.max(1,dgPlan(r).n);
+  return`<div class="dg-gs${n===1?' one':''}">${Array.from({length:n},(_,g)=>`<div class="panel dg-g"><h3>${n===1?'Gruppen':'Grupp '+(g+1)}</h3>${PLACE.map((k,j)=>`<div data-slot="${g}-${j}">${o&&!masked?slotHtml(r,o.g[g][j],k):hideSlot(k)}</div>`).join('')}</div>`).join('')}</div>
+    ${o&&!masked&&o.b.length?`<div class="panel dg-b"><h3>Över</h3><ul>${o.b.map(i=>{const x=r.players[i];return`<li style="--c:${C[x.c].c}">${sEmb(x.c,x.s,28)}<span>${esc(x.n)} <b>${specName(x)}</b></span></li>`}).join('')}</ul></div>`:''}`;
+}
+function playersHtml(r,can){
+  return[['T','Tank'],['H','Healer'],['D','DPS']].map(([k,n])=>{
+    const l=r.players.map((x,i)=>[x,i]).filter(([x])=>dgRole(x)===k);if(!l.length)return'';
+    return`<div class="dg-rl" style="--rc:${ROLES[k==='D'?'M':k].c}">${dgPip(k)}${n}<small>${l.filter(([,i])=>!r.out.includes(i)).length} av ${l.length}</small></div>`+l.map(([x,i])=>{const out=r.out.includes(i);
+      return`<button type="button" class="dg-p${out?' out':''}" role="switch" aria-checked="${!out}" data-act="dg-avail" data-i="${i}" style="--c:${C[x.c].c}"${can?'':' disabled'}>${sEmb(x.c,x.s,36)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}</span></span><span class="dg-sw">${out?'Borta':'Med'}<i></i></span></button>`}).join('')}).join('');
+}
+function renderDungeon(){
+  if(DG.play)return;
+  const e=$('#s-dungeon'),r=curRoster(),can=canDg();
+  if(!DG.loaded){e.innerHTML=`<div class="panel dg-empty"><h2>Dungeon-rosters</h2><p>${DG.err?'Kunde inte hämta sparade rosters ('+esc(DG.err)+').':'Hämtar sparade rosters…'}</p></div>`;return}
+  if(!r){
+    const now=S.phase==='final'&&can;
+    e.innerHTML=`<div class="panel dg-empty"><h2>Ingen sparad roster än</h2><p>${now?'Raiden är färdigdraftad. Spara rostern så kan du slumpa dungeon-grupper från den.':'När en raid-draft är klar kan moderatorn spara rostern. Sedan slumpas dungeon-grupperna här.'}</p>${now?'<button class="big" data-act="dg-save">Spara roster</button>':'<button class="ghostbtn" data-act="tab" data-t="raid">Till raid-draften</button>'}</div>`;return}
+  const id=r.roll?r.roll.n:'';
+  if(DG.shown[r.id]!==id){
+    const known=r.id in DG.shown;DG.shown[r.id]=id;
+    if(id&&known&&!reduce&&!document.hidden){playRoll(r);return}
+  }
+  paintDungeon(r,false);
+}
+function paintDungeon(r,masked){
+  const can=canDg(),h=dgHint(r),pl=dgPlan(r),e=$('#s-dungeon'),f=document.activeElement,keep=f&&e.contains(f)&&f.dataset.act?`[data-act="${f.dataset.act}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'';
+  const stale=!masked&&r.roll&&r.roll.g.flat().some(i=>i!==null&&r.out.includes(i));
+  e.innerHTML=`
+  <div class="dg-head"><div><h1>Dungeon-rosters</h1><p>${can?'Välj vilka som är med och slumpa grupperna.':'Moderatorn väljer vilka som är med och slumpar grupperna. Du ser resultatet direkt.'}</p></div>
+    <div class="dg-pick"><label>Roster<select id="dg-r"${can&&!masked?'':' disabled'}>${DG.list.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${can?`<button class="ghostbtn" data-act="dg-del"${masked?' disabled':''}>Ta bort</button>`:''}</div></div>
+  <div class="dg">
+    <div class="panel"><div class="dg-top"><h2>Spelare</h2><span><b>${pl.avail}</b> av ${r.players.length} med</span></div>${playersHtml(r,can&&!masked)}</div>
+    <div class="dg-res">
+      <div class="dg-go">${can?`<button class="big" data-act="dg-roll"${h.bad||masked?' disabled':''}>${r.roll?'Slumpa om':pl.n===1?'Slumpa grupp':'Slumpa grupper'}</button>`:''}<p class="${masked?'':stale?'warn':h.bad?'bad':h.warn?'warn':''}">${masked?'Slumpar…':stale?'Någon i grupperna är inte längre med. '+(can&&!h.bad?'Slumpa om för nya grupper.':h.bad?h.t:''):h.t}</p></div>
+      ${groupsHtml(r,masked)}
+      ${r.roll&&!masked?'<div class="dg-act"><button class="ghostbtn" data-act="dg-copy">Kopiera grupper</button></div>':''}
+    </div>
+  </div>`;
+  if(keep){const b=e.querySelector(keep);b&&b.focus({preventScroll:true})}
+}
+function dgStop(){DG.play=0}
+/* tanks, healers and dps land one at a time, the same groups on every screen */
+async function playRoll(r){
+  const my=DG.play=++DG.seq;paintDungeon(r,true);sfx.whoosh();
+  const go=$('.dg-res');if(go&&go.getBoundingClientRect().top>H*.6)go.scrollIntoView({block:'start',behavior:'smooth'});
+  const o=r.roll,all=[...o.g.flat(),...o.b].filter(i=>i!==null);
+  for(let j=0;j<PLACE.length;j++)for(let g=0;g<o.g.length;g++){
+    const i=o.g[g][j],k=PLACE[j],el=$(`[data-slot="${g}-${j}"]`);if(!el)continue;
+    if(i!==null){
+      const pool=all.filter(x=>dgRole(r.players[x])===k);
+      el.innerHTML=`<div class="dg-s roll">${dgPip(k)}<span class="q"></span><span class="dg-nm"></span></div>`;const nm=el.querySelector('.dg-nm');
+      for(let q=0;q<7;q++){nm.textContent=r.players[pool[Math.floor(Math.random()*pool.length)]].n;await wait(45+q*9);if(DG.play!==my)return}
+    }
+    el.innerHTML=slotHtml(r,i,k);
+    if(i!==null){el.firstElementChild.classList.add('land');sfx.tick(j<2);burstAt(el.querySelector('.emb'),C[r.players[i].c].c,24)}
+    await wait(110);if(DG.play!==my)return;
+  }
+  DG.play=0;sfx.boom();sfx.chime();renderDungeon();
+}
+const dgSave=(r,v)=>dgWrite('rosters/'+r.id,{...r,...v});
+function groupsText(r){
+  const nm=i=>{const x=r.players[i];return x.n+(x.nick?' ('+x.nick+')':'')+' – '+specName(x)};
+  return r.roll.g.map((g,n)=>`**${r.roll.g.length===1?'Dungeon-grupp':'Dungeon-grupp '+(n+1)}**\n`+g.map((i,j)=>`${PNAME[PLACE[j]]}: ${i===null?'ledig':nm(i)}`).join('\n')).join('\n\n')+(r.roll.b.length?'\n\nÖver: '+r.roll.b.map(i=>r.players[i].n).join(', '):'');
+}
+async function copyText(txt,msg,title){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){ask(title,`<textarea class="cp" readonly>${esc(txt)}</textarea>`,[{label:'Stäng',value:1,cls:'pri'}])}}
+async function dgAct(a,t){
+  const r=curRoster();
+  if(a==='dg-copy'){if(r&&r.roll)copyText(groupsText(r),'Grupperna är kopierade. Klistra in dem i Discord!','Kopiera grupperna');return}
+  if(a==='dg-open'){if(canDg())await dgWrite('dungeon/state',{rid:t.dataset.id});setTab('dungeon');return}
+  if(!canDg())return;
+  if(a==='dg-save'){t.disabled=true;await saveRoster();if(t.isConnected)t.disabled=false;return}
+  if(!r||DG.play)return;
+  if(a==='dg-avail'){const i=+t.dataset.i;if(!r.players[i])return;sfx.blip();await dgSave(r,{out:r.out.includes(i)?r.out.filter(x=>x!==i):[...r.out,i]})}
+  else if(a==='dg-roll'){
+    let o=makeGroups(r);if(!o)return;
+    /* "slumpa om" should give something new whenever another split exists */
+    if(r.roll){const was=groupKey(r.roll);for(let i=0;i<30&&groupKey(o)===was;i++)o=makeGroups(r)}
+    await dgSave(r,{roll:{n:rid(),...o}});
+  }
+  else if(a==='dg-del'){
+    if(await ask('Ta bort rostern?',`<b>${esc(r.name)}</b> och dess grupper tas bort för alla. Det går inte att ångra.`,[{label:'Avbryt',value:false},{label:'Ta bort',value:true,cls:'pri'}]))await dgWrite('rosters/'+r.id,null);
+  }
+}
+
 /* ---------- boot ---------- */
 function start(data){
   if(data&&(data.role==='host'||data.role==='player'))NET.role=data.role;
