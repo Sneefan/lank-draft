@@ -131,15 +131,7 @@ stops:[
   ['rogue','','Fan of Knives tar skeletten på köpet. Sprint till isen om den är långt bort.'],
   ['warlock','','Seed of Corruption på skeletten vid tanken. Peten kan slå på isen medan du castar.']
  ],
- loot:{n:[
-   ['Keleseth\'s Blade of Evocation','inv_weapon_shortblade_46',0,'Dolk. +233 spell power, 24 int, 31 spirit','HR',['priest','mage','warlock','druid','shaman']],
-   ['Reinforced Velvet Helm','inv_helmet_107',0,'Tyg, huvud. 48 sta, 49 int, 43 spirit, 51 spell power','HR',['priest','mage','warlock']],
-   ['Dragon Stabler\'s Gauntlets','inv_gauntlets_10',0,'Mail, händer. 32 agi, 48 sta, 32 int, 64 attack power','MR',['hunter','shaman']]],
-  h:[
-   ['Infantry Assault Blade','inv_sword_97',0,'Enhandssvärd. 24 str, 49 sta, 33 defense, 19 expertise','T',['warrior','paladin','deathknight']],
-   ['Strategist\'s Belt','inv_belt_34',0,'Plate, midja. 52 str, 73 sta, 56 haste, röd sockel','M',['warrior','paladin','deathknight']],
-   ['Battlemap Hide Helm','inv_helmet_104',0,'Läder, huvud. 45 sta, 54 int, 45 crit, 91 spell power, meta och gul sockel','HR',['druid']],
-   ['Wand of the San\'layn','inv_wand_18',0,'Wand. 14 hit, 34 haste, 21 spell power','HR',['priest','mage','warlock']]]},
+ loot:{n:[35570,35572,35571],h:[37179,37178,37180,37177]},
  copy:'Keleseth: alla dps byter till Frost Tomb direkt. Tanken står still och samlar skeletten. Skeletten reser sig efter 20 sek, slösa inte skada på dem. Frost-skada biter inte på isen.'},
 
 /* ------------------------------------------------------------------ 4 tunnel */
@@ -212,15 +204,7 @@ stops:[
   ['druid','M','Stå bakom Dalronn och följ ordningen. Rip på Skarvald sent kan döda honom för tidigt.'],
   ['druid','R','Moonfire på båda i början. Sluta med DoTs på Skarvald när han närmar sig 20 %.']
  ],
- loot:{n:[
-   ['Arm Blade of Augelmir','inv_weapon_hand_09',0,'Fist weapon, main hand. 18 sta, 39 crit','M',['rogue','shaman']],
-   ['Skarvald\'s Dragonskin Habergeon','inv_chest_leather_08',0,'Läder, bröst. 60 agi, 45 sta, 25 haste, 80 attack power','MT',['rogue','druid']],
-   ['Chestplate of the Northern Lights','inv_chest_chain_15',0,'Plate, bröst. 52 sta, 55 int, 47 spell power, 15 mp5','H',['paladin']]],
-  h:[
-   ['Dagger of Betrayal','inv_weapon_shortblade_72',0,'Dolk. 24 agi, 28 sta, 32 hit, 66 attack power','MR',['rogue','hunter','shaman']],
-   ['Bindings of the Tunneler','inv_bracer_02',0,'Läder, handleder. 31 agi, 67 sta, 25 expertise, 84 attack power','TM',['druid','rogue']],
-   ['Dalronn\'s Jerkin','inv_chest_chain_04',0,'Mail, bröst. 67 sta, 56 int, 91 spell power, 31 mp5, blå sockel','HR',['shaman']],
-   ['Helmet of the Constructor','inv_helmet_130',0,'Plate, huvud. 46 sta, 52 int, 62 crit, 70 spell power, meta och röd sockel','H',['paladin']]]},
+ loot:{n:[35573,35575,35574],h:[37181,37183,37184,37182]},
  copy:'Skarvald och Dalronn: stå tätt, inom 5 yards från Skarvald. Dalronn till 15 %, Skarvald till 15 %, döda Dalronn, döda Skarvald. Skarvald får INTE dö först. Interrupta Dalronn.'},
 
 /* ------------------------------------------------------------------ 6 nidvar */
@@ -300,19 +284,7 @@ stops:[
   ['hunter','','**Tranquilizing Shot** på Enrage i fas 1. Kalla tillbaka peten före varje Smash.'],
   ['warlock','','**Shadow Ward** och en Healthstone till alla före pull. Kalla tillbaka peten före varje Smash.']
  ],
- loot:{n:[
-   ['Ingvar\'s Monolithic Cleaver','inv_axe_81',0,'Tvåhandsyxa. 56 str, 70 hit','M',['warrior','paladin','deathknight']],
-   ['Holistic Patchwork Breeches','inv_pants_leather_13',0,'Läder, ben. 45 sta, 35 int, 55 spirit, 47 spell power','HR',['druid']],
-   ['Overlaid Chain Spaulders','inv_shoulder_77',0,'Mail, axlar. 39 sta, 41 int, 35 spell power, 11 mp5','HR',['shaman']]],
-  h:[
-   ['Staggering Legplates','inv_pants_plate_02',1,'Plate, ben. 83 str, 109 sta, 80 hit, röd och gul sockel','MT',['warrior','paladin','deathknight']],
-   ['Sharp-Barbed Leather Belt','inv_belt_24',1,'Läder, midja. 45 agi, 75 sta, 43 expertise, 132 attack power, blå sockel','TM',['druid','rogue']],
-   ['Drake-Mounted Crossbow','inv_weapon_crossbow_28',1,'Armborst. 29 agi, 26 crit, 56 attack power','RM',['hunter','rogue','warrior']],
-   ['Annhylde\'s Ring','inv_jewelry_ring_79',1,'Ring. 50 sta, 33 int, 49 haste, 59 spell power','HR',['priest','mage','warlock','druid','shaman','paladin']],
-   ['Unsmashable Heavy Band','inv_jewelry_ring_ahnqiraj_01',0,'Ring. 43 str, 64 sta, 30 defense, 81 block value','T',['warrior','paladin','deathknight']],
-   ['Plunderer\'s Helmet','inv_helmet_121',0,'Mail, huvud. 60 agi, 42 sta, 27 int, 36 crit, 124 attack power, meta och röd sockel','MR',['hunter','shaman']],
-   ['Enraged Feral Staff','inv_staff_71',0,'Stav. 78 agi, 117 sta, 700 armor, 1 604 feral attack power','TM',['druid']],
-   ['Breeches of the Caller','inv_pants_cloth_19',0,'Tyg, ben. 58 sta, 74 int, 52 spirit, 73 spell power','HR',['priest','mage','warlock']]]},
+ loot:{n:[35576,35577,35578],h:[37193,37194,37191,37192,37186,37188,37190,37189]},
  copy:'Ingvar: tanken går IGENOM honom vid Smash, melee bakom. Sluta casta när han vrålar. Han reser sig igen: spara cooldowns till fas 2. Ta bort curse (Woe Strike) från tanken. Yxan: flytta dig direkt.'},
 
 /* ------------------------------------------------------------------ loot */

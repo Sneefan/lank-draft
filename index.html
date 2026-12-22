@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="guides/guides.css?v=1">
+<link rel="stylesheet" href="guides/guides.css?v=3">
 <style>
 @property --k{syntax:"<color>";inherits:true;initial-value:#7d8a9b}
 :root{color-scheme:dark;--bg:#070C16;--sf:#0F1726;--line:#22304A;--ink:#EAF2FB;--soft:#C6D5E6;--mute:#9DB0C8;--ice:#8FD8FF;--on-ice:#06121F;--ok:#7BE0A8;--warn:#FFD166;--red:#FF7B88;--c:#8FD8FF;--nav:0px}
@@ -624,7 +624,10 @@ if(cfg){
   }catch(e){console.error('LANK: Firebase failed',e);window.lankNet._ready({})}
 }
 </script>
-<script src="guides/guides.js?v=1"></script>
+<script src="lang.js?v=1"></script>
+<script src="guides/catalog.js?v=3"></script>
+<script src="guides/loot.js?v=3"></script>
+<script src="guides/guides.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1760,7 +1763,7 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('.top
 function myDraft(){const p=joinedSeat();if(p===null||S.phase!=='final')return null;const q=pickOf(p);return q?{role:C[q.id].s[q.s][1],cls:q.id}:null}
 function renderGuides(){
   if(!window.LankGuides){paint($('#s-guides'),'<div class="dg-empty"><h1>Guides</h1><p>Guiderna gick inte att hämta. Ladda om sidan och försök igen.</p></div>');return}
-  LankGuides.render($('#s-guides'),{esc,toast,pip,crest:cEmb,roles:ROLES,classes:CLASSES,mine:myDraft});
+  LankGuides.render($('#s-guides'),{esc,toast,pip,crest:cEmb,spec:sEmb,roles:ROLES,classes:CLASSES,mine:myDraft});
 }
 
 /* ---------- start: the guild's home page ---------- */

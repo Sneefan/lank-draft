@@ -1,0 +1,61 @@
+/* All WotLK dungeons and raids, and the page that lists them.
+   ------------------------------------------------------------------
+   p  the phase it opens in. Blizzard has not published phases for our version, so these are the ones from Wrath Classic 2022 to 2024.
+   b  bosses in order; [name,phase] when a boss comes later than the place itself, [name,0,note] for a note
+   A guide is switched on with ready:1, hero (image in guides/img) and t (the line on its card). */
+(function(){
+'use strict';
+const HC=L('bara heroic','heroic only');
+const CATALOG=[
+  {id:'d',n:'Dungeons',l:[
+    {slug:'utgarde-keep',n:'Utgarde Keep',p:1,at:'Howling Fjord',ready:1,hero:'uk-hero.webp',t:L('Prince Keleseth, Skarvald och Dalronn, Ingvar the Plunderer','Prince Keleseth, Skarvald and Dalronn, Ingvar the Plunderer'),b:['Prince Keleseth','Skarvald & Dalronn','Ingvar the Plunderer']},
+    {slug:'the-nexus',n:'The Nexus',p:1,at:'Borean Tundra',b:[['Commander Kolurg',0,HC],'Grand Magus Telestra','Anomalus','Ormorok the Tree-Shaper','Keristrasza']},
+    {slug:'azjol-nerub',n:'Azjol-Nerub',p:1,at:'Dragonblight',b:['Krik\'thir the Gatewatcher','Hadronox','Anub\'arak']},
+    {slug:'ahnkahet',n:'Ahn\'kahet: The Old Kingdom',p:1,at:'Dragonblight',b:['Elder Nadox','Prince Taldaram',['Amanitar',0,HC],'Jedoga Shadowseeker','Herald Volazj']},
+    {slug:'draktharon-keep',n:'Drak\'Tharon Keep',p:1,at:'Grizzly Hills',b:['Trollgore','Novos the Summoner','King Dred','The Prophet Tharon\'ja']},
+    {slug:'the-violet-hold',n:'The Violet Hold',p:1,at:'Dalaran',about:L('Två av de sex första bossarna kommer varje gång, och alltid Cyanigosa sist.','Two of the first six bosses appear each run, and Cyanigosa always comes last.'),b:['Erekem','Moragg','Ichoron','Xevozz','Lavanthor','Zuramat the Obliterator','Cyanigosa']},
+    {slug:'gundrak',n:'Gundrak',p:1,at:'Zul\'Drak',b:['Slad\'ran','Drakkari Colossus','Moorabi',['Eck the Ferocious',0,HC],'Gal\'darah']},
+    {slug:'halls-of-stone',n:'Halls of Stone',p:1,at:'The Storm Peaks',b:['Krystallus','Maiden of Grief','Tribunal of Ages','Sjonnir the Ironshaper']},
+    {slug:'halls-of-lightning',n:'Halls of Lightning',p:1,at:'The Storm Peaks',b:['General Bjarngrim','Volkhan','Ionar','Loken']},
+    {slug:'the-oculus',n:'The Oculus',p:1,at:'Borean Tundra',b:['Drakos the Interrogator','Varos Cloudstrider','Mage-Lord Urom','Ley-Guardian Eregos']},
+    {slug:'the-culling-of-stratholme',n:'The Culling of Stratholme',p:1,at:'Caverns of Time',b:['Meathook','Salramm the Fleshcrafter','Chrono-Lord Epoch',['Infinite Corruptor',0,HC],'Mal\'Ganis']},
+    {slug:'utgarde-pinnacle',n:'Utgarde Pinnacle',p:1,at:'Howling Fjord',b:['Svala Sorrowgrave','Gortok Palehoof','Skadi the Ruthless','King Ymiron']},
+    {slug:'trial-of-the-champion',n:'Trial of the Champion',p:3,at:'Icecrown',about:L('I den andra striden möter ni antingen Eadric eller Paletress.','The second fight is either Eadric or Paletress.'),b:['Grand Champions','Eadric the Pure','Argent Confessor Paletress','The Black Knight']},
+    {slug:'the-forge-of-souls',n:'The Forge of Souls',p:4,at:'Icecrown',b:['Bronjahm','Devourer of Souls']},
+    {slug:'pit-of-saron',n:'Pit of Saron',p:4,at:'Icecrown',b:['Forgemaster Garfrost','Ick & Krick','Scourgelord Tyrannus']},
+    {slug:'halls-of-reflection',n:'Halls of Reflection',p:4,at:'Icecrown',b:['Falric','Marwyn','The Lich King']}]},
+  {id:'r',n:'Raids',l:[
+    {slug:'naxxramas',n:'Naxxramas',p:1,at:'Dragonblight',b:['Anub\'Rekhan','Grand Widow Faerlina','Maexxna','Noth the Plaguebringer','Heigan the Unclean','Loatheb','Instructor Razuvious','Gothik the Harvester','The Four Horsemen','Patchwerk','Grobbulus','Gluth','Thaddius','Sapphiron','Kel\'Thuzad']},
+    {slug:'the-obsidian-sanctum',n:'The Obsidian Sanctum',p:1,at:'Dragonblight',b:['Tenebron','Shadron','Vesperon','Sartharion']},
+    {slug:'the-eye-of-eternity',n:'The Eye of Eternity',p:1,at:'Borean Tundra',b:['Malygos']},
+    {slug:'vault-of-archavon',n:'Vault of Archavon',p:1,at:'Wintergrasp',about:L('En ny boss kommer i varje phase till och med phase 4.','A new boss is added in each phase up to phase 4.'),b:['Archavon the Stone Watcher',['Emalon the Storm Watcher',2],['Koralon the Flame Watcher',3],['Toravon the Ice Watcher',4]]},
+    {slug:'ulduar',n:'Ulduar',p:2,at:'The Storm Peaks',b:['Flame Leviathan','Ignis the Furnace Master','Razorscale','XT-002 Deconstructor','The Assembly of Iron','Kologarn','Auriaya','Hodir','Thorim','Freya','Mimiron','General Vezax','Yogg-Saron','Algalon the Observer']},
+    {slug:'trial-of-the-crusader',n:'Trial of the Crusader',p:3,at:'Icecrown',b:['The Northrend Beasts','Lord Jaraxxus','Faction Champions','Twin Val\'kyr','Anub\'arak']},
+    {slug:'onyxias-lair',n:'Onyxia\'s Lair',p:3,at:'Dustwallow Marsh',b:['Onyxia']},
+    {slug:'icecrown-citadel',n:'Icecrown Citadel',p:4,at:'Icecrown',b:['Lord Marrowgar','Lady Deathwhisper','Gunship Battle','Deathbringer Saurfang','Festergut','Rotface','Professor Putricide','Blood Prince Council','Blood-Queen Lana\'thel','Valithria Dreamwalker','Sindragosa','The Lich King']},
+    {slug:'the-ruby-sanctum',n:'The Ruby Sanctum',p:5,at:'Dragonblight',b:['Baltharus the Warborn','Saviana Ragefire','General Zarithrian','Halion']}]}
+];
+const ALL=CATALOG.flatMap(c=>c.l),view=()=>LankLang.view(CATALOG);
+const opens=p=>tr(`Släpps i phase ${p}`,`Released in phase ${p}`);
+const chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const note=()=>`<p class="g-foot">${tr('Blizzard har inte släppt någon phase-plan för vår version, så det här följer Wrath Classic från 2022.','Blizzard has not published phases for our version, so these follow Wrath Classic from 2022.')}</p>`;
+window.LankCatalog={
+  all:ALL,
+  find:slug=>ALL.find(g=>g.slug===slug),
+  /* #guides */
+  list(X,base){
+    return `<div class="gp"><header class="g-head"><h1>Guides</h1><p>${tr('Välj din roll, så visar guiden bara det du behöver veta.','Pick your role and the guide shows only what you need to know.')}</p></header>
+      ${view().map(c=>{const ready=c.l.filter(g=>g.ready),rest=c.l.filter(g=>!g.ready);return `<section class="g-cat"><h2>${c.n}</h2>
+        ${ready.length?`<div class="g-cards">${ready.map(g=>`<a class="g-card" href="#guides/${g.slug}"><img src="${base}img/${g.hero}" alt=""><span><b>${X.esc(g.n)}</b><small>${X.esc(g.t)}</small></span>${chev}</a>`).join('')}</div>`:''}
+        <ul class="g-all2">${rest.map(g=>`<li><a href="#guides/${g.slug}"${g.p>1?` class="later" data-tip="${opens(g.p)}"`:''}><span>${X.esc(g.n)}</span><small>${g.p>1?'Phase '+g.p:tr('Guide på väg','Guide coming')}</small></a></li>`).join('')}</ul></section>`}).join('')}
+      ${note()}</div>`;
+  },
+  /* a place without a guide yet: when it opens and who is in there */
+  page(slug,X){
+    const g=view().flatMap(c=>c.l).find(x=>x.slug===slug),later=g.p>1;
+    return `<div class="gp g-later"><header class="g-head"><a class="g-back" href="#guides">${tr('Alla guider','All guides')}</a><h1 tabindex="-1">${X.esc(g.n)}</h1><p class="g-when${later?' later':''}">${later?opens(g.p):tr('Öppen från phase 1. Guiden är inte skriven än.','Open from phase 1. The guide is not written yet.')}</p></header>
+      <section class="g-sec"><h2>${g.b.length>1?tr('Bossar','Bosses'):'Boss'}</h2>${g.about?`<p class="g-mut">${X.esc(g.about)}</p>`:''}<ol class="g-bosses">${g.b.map(b=>{const[n,p,t]=[].concat(b);return `<li><span>${X.esc(n)}</span>${p&&p>g.p?`<small>${opens(p)}</small>`:t?`<small>${t}</small>`:''}</li>`}).join('')}</ol><p class="g-mut">${tr('Ingång','Entrance')}: ${X.esc(g.at)}</p></section>
+      ${note()}</div>`;
+  }
+};
+})();
