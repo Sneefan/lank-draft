@@ -24,7 +24,14 @@ Flaggorna i sidhuvudet byter språk. Valet sparas på enheten, svenska är stand
 
 ## Lägga till en guide
 
-En guide är en fil, `guides/<slug>.js`, och bilder i `guides/img/`. Utgå från `guides/utgarde-keep.js`, formatet beskrivs överst i `guides/guides.js`. Sätt sedan `slug`, `ready:1`, `hero` och `t` på guidens rad i `CATALOG` i `guides/guides.js`. Öka `?v=` på guides-filerna i `index.html` när något i `guides/` ändras, så att ingen får en gammal version.
+En guide är en fil, `guides/<slug>.js`, och bilder i `guides/img/`. Utgå från `guides/utgarde-keep.js`, formatet beskrivs överst i `guides/guides.js`. Sätt sedan `ready:1`, `hero` och `t` på guidens rad i `guides/catalog.js`, där också alla phases står. Öka `?v=` på guides-filerna i `index.html` när något i `guides/` ändras, så att ingen får en gammal version.
+
+Loot skrivs bara som item-id, `loot:{n:[...],h:[...]}`. Namn, värden, vem ett item passar och BiS ligger i `guides/items.js`, som skrivs av ett skript och aldrig ändras för hand:
+
+    git clone --depth 1 https://github.com/wowsims/wotlk /tmp/wowsims
+    python3 tools/guide-items.py /tmp/wowsims --icons
+
+Kör skriptet när en guide har fått nya item. Data och BiS-listor för phase 1 kommer från WowSims (MIT).
 
 ## Lägga till en funktion
 
