@@ -171,7 +171,7 @@ function guideHtml(g,s){
   const i=g.stops.indexOf(s),pv=g.stops[i-1],nx=g.stops[i+1],intro=s.kind==='intro';
   const body=intro?introHtml(g,s):s.kind==='loot'?LankLoot.page(pick(),g,s):s.kind==='quiz'?quizHtml(g,s):stopHtml(s);
   const head=intro
-    ?`<header class="g-hero"><img src="${BASE}img/${g.hero}" alt=""><div><a class="g-back" href="#guides">${tr('Alla guider','All guides')}</a><h1 tabindex="-1">${X.esc(g.n)}</h1><p>${X.esc(g.lead)}</p></div></header>`
+    ?`<header class="g-hero"><img src="${BASE}img/${g.hero}" alt=""><div><a class="g-back" href="${LankCatalog.home(g.slug)[0]}">${LankCatalog.home(g.slug)[1]}</a><h1 tabindex="-1">${X.esc(g.n)}</h1><p>${X.esc(g.lead)}</p></div></header>`
     :`<header class="g-top${s.img?' im':''}">${s.img?`<div class="g-por">${pic(s.img,'')}${s.img2?pic(s.img2,''):''}</div>`:''}<div><p class="g-crumb"><a href="${href(g.slug)}">${X.esc(g.n)}</a>${s.sub?' <span>'+X.esc(s.sub)+'</span>':''}</p><h1 tabindex="-1">${X.esc(s.n)}</h1><p>${X.esc(s.sum)}</p></div></header>`;
   const foot=`<nav class="g-pn" aria-label="${tr('Nästa och förra','Next and previous')}">${pv?`<a class="ghostbtn tall" href="${href(g.slug,pv.id)}">${tr('Tillbaka','Back')}</a>`:''}${nx?`<a class="big" href="${href(g.slug,nx.id)}">${tr(`Nästa: ${X.esc(nx.short)}`,`Next: ${X.esc(nx.short)}`)}</a>`:'<a class="big" href="#guides">'+tr('Till alla guider','To all guides')+'</a>'}</nav>`;
   return intro?`<div class="gp g-intro">${head}${barHtml()}<article>${body}${foot}</article></div>`
@@ -188,7 +188,7 @@ function current(){const w=where(),d=DATA[w.slug],g=d&&LankLang.view(d);return g
 function draw(force){
   if(!el||!X)return;const w=where(),known=ALL.find(g=>g.slug===w.slug&&g.ready);
   const key=[LankLang.now,w.slug,w.stop,st.role,st.cls,st.mode,!!DATA[w.slug],failed].join('|');if(key===shown&&!force)return;shown=key;
-  if(!known){el.innerHTML=LankCatalog.find(w.slug)?LankCatalog.page(w.slug,X):LankCatalog.list(X,BASE);return}
+  if(!known){el.innerHTML=LankCatalog.find(w.slug)?LankCatalog.page(w.slug,X):LankCatalog.list(X,BASE,w.slug);return}
   LankLoot.load(BASE,()=>draw(true));
   if(!DATA[w.slug]){el.innerHTML=failed===w.slug?`<div class="gp"><header class="g-head"><h1>${X.esc(known.n)}</h1><p>${tr('Guiden gick inte att hämta. Kontrollera anslutningen och försök igen.','The guide could not be loaded. Check your connection and try again.')}</p></header><p><button type="button" class="big" data-g="retry">${tr('Försök igen','Try again')}</button></p></div>`:`<div class="gp"><p class="g-mut">${tr('Hämtar guiden…','Loading the guide…')}</p></div>`;if(failed!==w.slug)load(w.slug);return}
   const{g,s}=current();el.innerHTML=guideHtml(g,s);

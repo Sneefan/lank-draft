@@ -35,4 +35,4 @@ Kör skriptet när en guide har fått nya item. Data och BiS-listor för phase 1
 
 ## Lägga till en funktion
 
-Lägg till en rad i `TABS` och en `<section class="screen" id="s-<id>">` i `index.html`. Flikarna, menyn på mobilen, adressen och raden på startsidan följer med automatiskt. När det blir fler än fem funktioner på datorn, eller tre på mobilen, hamnar resten under **Mer**.
+Lägg till en rad i `TABS` (med `menu` får den en panel när man hovrar, som Guides) och en `<section class="screen" id="s-<id>">` i `index.html`. Flikarna, menyn på mobilen, adressen och raden på startsidan följer med automatiskt. När det blir fler än fem funktioner på datorn, eller tre på mobilen, hamnar resten under **Mer**.

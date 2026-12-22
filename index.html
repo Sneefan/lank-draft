@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="guides/guides.css?v=4">
+<link rel="stylesheet" href="guides/guides.css?v=5">
 <style>
 @property --k{syntax:"<color>";inherits:true;initial-value:#7d8a9b}
 :root{color-scheme:dark;--bg:#070C16;--sf:#0F1726;--line:#22304A;--ink:#EAF2FB;--soft:#C6D5E6;--mute:#9DB0C8;--ice:#8FD8FF;--on-ice:#06121F;--ok:#7BE0A8;--warn:#FFD166;--red:#FF7B88;--c:#8FD8FF;--nav:0px}
@@ -57,6 +57,14 @@ body.viewer .top{z-index:62}
 .tabs .menu{right:auto;left:0}
 .menu button,.menu a{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:15px;text-align:left}
 .menu button:hover,.menu a:hover{background:var(--line)}
+/* the panel that opens under a function in the header (menu in TABS) */
+#sub{position:absolute;top:100%;left:0;width:min(860px,calc(100vw - 32px));max-height:calc(100dvh - var(--hh,68px) - 16px);overflow:auto;padding:20px 24px 12px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:var(--sf);box-shadow:0 24px 48px -12px #000;display:grid;grid-template-columns:1fr 2fr;gap:0 32px}
+#sub[hidden]{display:none}
+#sub h2{margin:0 0 6px}#sub h2 a{display:inline-flex;align-items:center;gap:4px;min-height:40px;color:var(--ink);font-size:18px;font-weight:600}#sub h2 svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sub ul{margin:0 -10px;padding:0;list-style:none}#sub .dungeons ul{columns:2;column-gap:12px}#sub li{break-inside:avoid}#sub section+section{padding-left:32px;border-left:1px solid var(--line)}
+#sub li a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding:4px 10px;border-radius:8px;color:var(--soft);font-size:15px;line-height:1.25}#sub li a:hover,#sub li a:focus-visible{background:var(--line);color:var(--ink)}
+#sub .rdy{color:var(--ice);font-weight:600}#sub small{flex:none;color:var(--mute);font-size:13px;font-weight:400}#sub .rdy small{color:var(--ice)}#sub .later,#sub .later small{color:#8293AB}
+#sub>p{grid-column:1/-1;margin:12px 0 0;padding-top:4px;border-top:1px solid var(--line)}#sub>p a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:500}
 #bn{display:none}
 
 main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
@@ -534,6 +542,7 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
   <header class="top">
     <a class="lk" href="#start" aria-label="LANK, till startsidan"><img src="icons/emblem.png" alt="" width="36" height="36">LANK</a>
     <nav class="tabs" id="tabs" aria-label="Funktioner"></nav>
+    <div id="sub" hidden></div>
     <div class="lang" id="lang" role="group" aria-label="Språk / Language">
       <button type="button" data-lang="sv" lang="sv" aria-label="Svenska" title="Svenska"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#1667ad" d="M0 0h28v20H0z"/><path fill="#ffcf1c" d="M8 0h4v20H8zM0 8h28v4H0z"/></svg></button>
       <button type="button" data-lang="en" lang="en" aria-label="English" title="English"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#1d2f6f" d="M0 0h28v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l28 20M28 0L0 20"/><path stroke="#cf1b2b" stroke-width="1.5" d="M0 0l28 20M28 0L0 20"/><path fill="#fff" d="M11 0h6v20h-6zM0 7h28v6H0z"/><path fill="#cf1b2b" d="M12.4 0h3.2v20h-3.2zM0 8.4h28v3.2H0z"/></svg></button>
@@ -635,9 +644,9 @@ if(cfg){
 }
 </script>
 <script src="lang.js?v=1"></script>
-<script src="guides/catalog.js?v=4"></script>
-<script src="guides/loot.js?v=4"></script>
-<script src="guides/guides.js?v=4"></script>
+<script src="guides/catalog.js?v=5"></script>
+<script src="guides/loot.js?v=5"></script>
+<script src="guides/guides.js?v=5"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1748,7 +1757,7 @@ async function netInit(){
 const TABS=[
   {id:'raid',hash:'raid',n:L('Raid-draft','Raid draft'),short:'Raid',ic:'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.400-8-4.500-8-9V6z"/>',status:()=>raidStatus(),badge:()=>myTurn()?[tr('Din tur','Your turn'),true]:['lottery','draft1','draft2','trade'].includes(S.phase)&&known()?[tr('Pågår','In progress'),false]:null},
   {id:'dungeon',hash:'dungeons',n:L('Dungeon-rosters','Dungeon rosters'),short:'Dungeons',ic:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.500"/><path d="M2.500 20c.4-3.600 2.600-5.500 5.500-5.500s5.100 1.900 5.500 5.500M16 15c3 0 5 1.600 5.500 5"/>',status:()=>dungeonStatus(),render:()=>renderDungeon()},
-  {id:'guides',hash:'guides',n:'Guides',short:'Guides',ic:'<path d="M12 6c-2-1.500-5-2-8-1.500v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500c-3-.5-6 0-8 1.500zM12 6v13.500"/>',status:()=>window.LankGuides?LankGuides.status():'',render:()=>renderGuides()}
+  {id:'guides',hash:'guides',n:'Guides',short:'Guides',ic:'<path d="M12 6c-2-1.500-5-2-8-1.500v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500c-3-.5-6 0-8 1.500zM12 6v13.500"/>',status:()=>window.LankGuides?LankGuides.status():'',menu:()=>window.LankCatalog?LankCatalog.menu():'',render:()=>renderGuides()}
 ];
 const START={id:'start',hash:'start',n:'Start',short:'Start',ic:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',render:()=>renderStart()};
 const tabOf=id=>[START,...TABS].find(t=>t.id===id);
@@ -1763,7 +1772,7 @@ function updateTabs(){
   const bdg=t=>{const b=t.badge&&TAB!==t.id&&t.badge();return b?`<span class="bdg${b[1]?' turn':''}">${b[0]}</span>`:''},cur=t=>TAB===t.id?' aria-current="page"':'';
   const more=(l,c,x)=>l.length?`<div class="pop"><button type="button" class="${c}" data-act="more" aria-haspopup="true" aria-expanded="false"${l.some(t=>t.id===TAB)?' aria-current="true"':''}>${x}${tr('Mer','More')}</button><div class="menu" hidden>${l.map(t=>`<a href="#${t.hash}"${cur(t)}>${t.n}</a>`).join('')}</div></div>`:'';
   const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  paint($('#tabs'),TABS.slice(0,5).map(t=>`<a class="tab" href="#${t.hash}"${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(TABS.slice(5),'tab',''));
+  paint($('#tabs'),TABS.slice(0,5).map(t=>`<a class="tab" href="#${t.hash}"${t.menu?` data-sub="${t.id}"`:''}${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(TABS.slice(5),'tab',''));
   const nb=TABS.length>3?2:3;
   paint($('#bn'),[START,...TABS.slice(0,nb)].map(t=>`<a class="bi" href="#${t.hash}"${cur(t)}>${svg(t.ic)}${t.short}${bdg(t)}</a>`).join('')+more(TABS.slice(nb),'bi',svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>')));
 }
@@ -1774,6 +1783,31 @@ function setTab(t){
   sfx.blip();render();scrollTo(0,0);
 }
 addEventListener('hashchange',()=>setTab(hashTab()));
+
+/* a function with menu in TABS opens a panel when a mouse rests on it; a click still goes to its page.
+   With the keyboard: arrow down opens it, Escape closes it. Phones have the same choice on the page itself. */
+let subT=0;
+function subOpen(a,focus){
+  clearTimeout(subT);const p=$('#sub'),t=tabOf(a.dataset.sub),h=t.menu();if(!h)return;
+  menuClose();if(p.innerHTML!==h)p.innerHTML=h;p.hidden=false;
+  p.style.left=Math.max(16,Math.min(a.getBoundingClientRect().left-24,document.documentElement.clientWidth-p.offsetWidth-16))+'px';
+  if(focus)p.querySelector('a').focus();
+}
+const subClose=()=>{clearTimeout(subT);$('#sub').hidden=true};
+document.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse')return;const a=e.target.closest('[data-sub]'),p=$('#sub');clearTimeout(subT);
+  if(a)subT=setTimeout(()=>subOpen(a),p.hidden?90:0);else if(!p.hidden&&!e.target.closest('#sub'))subT=setTimeout(subClose,220);
+});
+document.documentElement.addEventListener('pointerleave',()=>{clearTimeout(subT);subT=setTimeout(subClose,220)});
+document.addEventListener('click',e=>{if(!e.target.closest('#sub')||e.target.closest('#sub a'))subClose()});
+document.addEventListener('focusin',e=>{if(!$('#sub').hidden&&!e.target.closest('#sub,[data-sub]'))subClose()});
+document.addEventListener('keydown',e=>{
+  const a=e.target.closest&&e.target.closest('[data-sub]');if(a&&e.key==='ArrowDown'){e.preventDefault();subOpen(a,true);return}
+  if($('#sub').hidden)return;
+  if(e.key==='Escape'){const inside=e.target.closest('#sub');subClose();if(inside)$('[data-sub]').focus();return}
+  if(e.target.closest('#sub')&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const l=$$('#sub a'),i=l.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);l[(i+l.length)%l.length].focus()}
+});
+addEventListener('lank-lang',subClose);
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px')).observe($('.top'));
 
 /* ---------- guides: the page itself lives in guides/guides.js, one file per dungeon or raid ---------- */
