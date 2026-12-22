@@ -3,6 +3,8 @@
    One file per dungeon or raid, guides/<slug>.js, which calls LankGuides.add({...}). It is loaded the first time someone opens it.
    To add one: write the file (utgarde-keep.js is the pattern) and set ready:1 on its row in CATALOG below.
 
+   Both languages side by side: L('svensk text','English text'). A plain string is the same in both (names of bosses, spells and items).
+   In the code here: tr('svenska','english'), only inside functions that draw. See lang.js.
    Texts: **bold**, and {a|b} = a on normal, b on heroic. Everything a reader sees is filtered on
      role   T tank, H healer, M melee dps, R ranged dps (A = show all)
      class  only for class tips and loot
@@ -207,10 +209,10 @@ function load(slug){
   t.onerror=()=>{loading[slug]=0;failed=slug;t.remove();draw(true)};document.head.appendChild(t);
 }
 const VER=(document.currentScript&&new URL(document.currentScript.src).searchParams.get('v'))||'1';
-function current(){const w=where(),g=DATA[w.slug];return g?{g,s:g.stops.find(x=>x.id===w.stop)||g.stops[0]}:null}
+function current(){const w=where(),d=DATA[w.slug],g=d&&LankLang.view(d);return g?{g,s:g.stops.find(x=>x.id===w.stop)||g.stops[0]}:null}
 function draw(force){
   if(!el||!X)return;const w=where(),known=ALL.find(g=>g.slug===w.slug&&g.ready);
-  const key=[w.slug,w.stop,st.role,st.cls,st.mode,!!DATA[w.slug],failed].join('|');if(key===shown&&!force)return;shown=key;
+  const key=[LankLang.now,w.slug,w.stop,st.role,st.cls,st.mode,!!DATA[w.slug],failed].join('|');if(key===shown&&!force)return;shown=key;
   if(!known){el.innerHTML=listHtml();return}
   if(!DATA[w.slug]){el.innerHTML=failed===w.slug?`<div class="gp"><header class="g-head"><h1>${X.esc(known.n)}</h1><p>Guiden gick inte att hämta. Kontrollera anslutningen och försök igen.</p></header><p><button type="button" class="big" data-g="retry">Försök igen</button></p></div>`:`<div class="gp"><p class="g-mut">Hämtar guiden…</p></div>`;if(failed!==w.slug)load(w.slug);return}
   const{g,s}=current();el.innerHTML=guideHtml(g,s);
@@ -250,6 +252,7 @@ addEventListener('hashchange',()=>{
   const a=last,b=location.hash;last=b;if(!el||!b.startsWith('#guides'))return;
   st.floor=null;draw();if(a.startsWith('#guides')&&a!==b){scrollTo(0,0);const h=el.querySelector('h1[tabindex]');h&&h.focus({preventScroll:true})}
 });
+addEventListener('lank-lang',()=>draw());
 window.LankGuides={
   add(g){g.n=g.n||ALL.find(x=>x.slug===g.slug).n;DATA[g.slug]=g;draw()},
   /* called by the site every time it redraws; does nothing when nothing here has changed */
