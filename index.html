@@ -393,7 +393,7 @@ h3{font-size:16px;color:var(--ice)}
 /* viewers: same screen, read-only */
 body.viewer #s-setup .go,body.viewer .st-act,body.viewer #s-draft .lock,body.viewer [data-act="restart"],body.viewer .lockb:not(.on),body.viewer [data-act="netreset"]{display:none!important}
 body.viewer .lockb,body.viewer #s-draft .card,body.viewer .nm input{pointer-events:none}
-body.viewer .top{z-index:57}
+body.viewer .top{z-index:62}
 body.viewer .fx-hint,body.viewer .tr-hint,body.viewer .lu-hint{visibility:hidden}
 body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
 .trclock{display:inline-flex;align-items:baseline;gap:12px;margin:4px auto 6px;padding:8px 20px;border:1px solid rgba(255,209,102,.45);border-radius:14px;background:rgba(255,209,102,.08);color:#ffd166;font:600 14px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase}
@@ -528,7 +528,7 @@ body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
 <div id="yt" aria-live="polite"></div>
 <div id="md"></div>
 <div id="toast" role="status"></div>
-<div id="nomod" role="status">Ingen moderator är aktiv just nu. Draften fortsätter när någon trycker på Moderatorläge.</div>
+<div id="nomod" role="status">Ingen moderator är aktiv just nu. Draften fortsätter när någon loggar in som moderator (knappen uppe till höger).</div>
 <canvas id="fxc"></canvas>
 
 <script>
@@ -1392,7 +1392,7 @@ async function flush(){
 /* while a clock runs, a heartbeat keeps every phone's countdown in step */
 setInterval(()=>{if(!NET.on||isPlayer()||NET.writing)return;if(Date.now()-NET.lastW>8000){NET.last='';flush()}},2000);
 /* phones: show when no moderator device has written for a while, so a stopped draft does not look frozen */
-setInterval(()=>{const e=$('#nomod');if(!e)return;const d=NET.lastD,off=isPlayer()&&NET.on&&NET.loaded&&!!d&&+d.now>0&&hostNow()-d.now>25000;e.classList.toggle('on',off)},2000);
+setInterval(()=>{const e=$('#nomod');if(!e)return;const d=NET.lastD,off=isPlayer()&&NET.on&&NET.loaded&&!!d&&+d.now>0&&hostNow()-d.now>25000;e.classList.toggle('on',off);if(off&&vOv)viewerOv(null)},2000);
 function computeClaims(){
   const by={};
   Object.entries(NET.seats).forEach(([uid,d])=>{if(!d||!Number.isInteger(d.seat)||d.seat<0||d.seat>=N||d.gid!==S.gid)return;const c=by[d.seat];if(!c||(+d.t||0)<(+NET.seats[c].t||0))by[d.seat]=uid});
