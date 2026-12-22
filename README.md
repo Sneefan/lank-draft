@@ -1,6 +1,6 @@
 # LANK
 
-Hemsidan för guilden LANK, med raid-draft och dungeon-grupper inför Wrath of the Lich King.
+Hemsidan för guilden LANK, med sign up, class- och spec-draft, dungeon-grupper och guider inför Wrath of the Lich King.
 
 - Sidan: https://sneefan.github.io/lank-draft/
 - Moderator: öppna menyn uppe till höger, välj **Logga in som moderator** och ange lösenordet. Lösenordet behövs varje gång en enhet ska bli moderator, men inte när sidan laddas om. **Lämna moderatorläget** loggar ut, liksom `?mod=0` i adressen.
@@ -9,9 +9,13 @@ Hemsidan för guilden LANK, med raid-draft och dungeon-grupper inför Wrath of t
 
 ## Sidor
 
-- **Start**: vad som händer just nu, vår raid (senast sparade roster), senaste nytt (skrivs av moderatorn) och alla funktioner med status.
-- **Raid-draft** (`#raid`): draften i sex steg. När den är klar kan moderatorn trycka **Spara roster**.
-- **Dungeon-rosters** (`#dungeons`): välj en sparad roster, markera vilka som är med och generera grupper med en tank, en healer och tre dps. Dra spelare mellan grupperna för att ändra själv. Knappen bredvid **Generera grupper** styr om grupperna slumpas eller sätts efter bästa comp, och hur de fylls. Alla ser samma grupper, men bara moderatorer kan ändra.
+- **Hem**: vad som händer just nu, hur allt går till i fyra steg, nedräkningen till WotLK och senaste nytt (skrivs av moderatorn).
+- **Sign up** (`#signup`): namn och att man vill vara med när WotLK kommer. Där syns hela line-upen, med class och spec för dem som är draftade. Var och en ändrar eller tar bort sin egen anmälan, moderatorn kan ta bort alla. Moderatorns sida lägger in de anmälda på lediga platser i draften, de som inte får plats väntar under namnen.
+- **Tools** (`#tools`) samlar verktygen:
+  - **Class & Spec Draft** (`#raid`): draften i sex steg. När den är klar kan moderatorn trycka **Spara roster**.
+  - **Dungeon Groups** (`#dungeons`): välj en sparad roster, markera vilka som är med och generera grupper med en tank, en healer och tre dps. Dra spelare mellan grupperna för att ändra själv. Knappen bredvid **Generera grupper** styr om grupperna slumpas eller sätts efter bästa comp, och hur de fylls. Alla ser samma grupper, men bara moderatorer kan ändra.
+
+Besökaren väljer vem hen är en gång per enhet (`lank-me` i webbläsaren). `meName()` ger namnet och `myDraft()` roll, class och spec, från den färdiga draften eller annars den senast sparade rostern. Guiderna följer det.
 
 - **Guides** (`#guides`): guider till dungeons och raider. Läsaren väljer roll (tank, healer, melee eller ranged), klass och normal eller heroic, och ser då bara det som gäller. Valet sparas på enheten.
 
@@ -46,4 +50,4 @@ Kör skriptet när en guide har fått nya item. Data och BiS-listor för phase 1
 
 ## Lägga till en funktion
 
-Lägg till en rad i `TABS` (med `menu` får den en panel när man hovrar, som Guides) och en `<section class="screen" id="s-<id>">` i `index.html`. Flikarna, menyn på mobilen, adressen och raden på startsidan följer med automatiskt. När det blir fler än fem funktioner på datorn, eller tre på mobilen, hamnar resten under **Mer**.
+Lägg till en rad i `TABS`, eller i `TOOLS` om den hör hemma under Tools (med `menu` får den en panel när man hovrar, som Guides) och en `<section class="screen" id="s-<id>">` i `index.html`. Flikarna, menyn på mobilen och adressen följer med automatiskt. Stegen på startsidan står i `howHtml()`. När det blir fler än fyra funktioner på datorn, eller tre på mobilen, hamnar resten under **Mer**.
