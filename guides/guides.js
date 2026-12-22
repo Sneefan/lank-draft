@@ -1,7 +1,7 @@
 /* LANK guides: the #guides page.
    ------------------------------------------------------------------
    One file per dungeon or raid, guides/<slug>.js, which calls LankGuides.add({...}). It is loaded the first time someone opens it.
-   To add one: write the file (utgarde-keep.js is the pattern) and set ready:1 on its row in CATALOG below.
+   To add one: write the file (utgarde-keep.js is the pattern) and set ready:1 on its row in catalog.js.
 
    Both languages side by side: L('svensk text','English text'). A plain string is the same in both (names of bosses, spells and items).
    In the code here: tr('svenska','english'), only inside functions that draw. See lang.js.
@@ -14,21 +14,13 @@
      mobs[]         trash                       phases[]  a boss, with abilities; d{role:text} = what that role does.
      arena          the positioning sketch                A role that is missing in d has nothing to do there: it is folded away.
      order[]        kill order                  wipes[]   [roles,text]
-     tips[]         [class,roles or '',text]    loot{n,h} [name,icon,epic,stats,roles,classes]
+     tips[]         [class,roles or '',text]    loot{n,h}      item ids, see loot.js
      map,pin        floor and place on the map  copy      the short version for party chat
    kind:'intro' | 'loot' | 'quiz' are the special pages. In the quiz the first answer is the right one. */
 (function(){
 'use strict';
 const BASE='guides/';
-const CATALOG=[
-  ['Dungeons',[
-    {slug:'utgarde-keep',n:'Utgarde Keep',ready:1,hero:'uk-hero.webp',t:'Prince Keleseth, Skarvald och Dalronn, Ingvar the Plunderer'},
-    {n:'The Nexus'},{n:'Azjol-Nerub'},{n:'Ahn\'kahet: The Old Kingdom'},{n:'Drak\'Tharon Keep'},{n:'The Violet Hold'},{n:'Gundrak'},{n:'Halls of Stone'},{n:'Halls of Lightning'},
-    {n:'The Oculus'},{n:'The Culling of Stratholme'},{n:'Utgarde Pinnacle'},{n:'Trial of the Champion'},{n:'The Forge of Souls'},{n:'Pit of Saron'},{n:'Halls of Reflection'}]],
-  ['Raids',[
-    {n:'Naxxramas'},{n:'The Obsidian Sanctum'},{n:'The Eye of Eternity'},{n:'Vault of Archavon'},{n:'Ulduar'},{n:'Trial of the Crusader'},{n:'Onyxia\'s Lair'},{n:'Icecrown Citadel'},{n:'The Ruby Sanctum'}]]
-];
-const ALL=CATALOG.flatMap(c=>c[1]);
+const ALL=LankCatalog.all;
 const ROLE={T:{n:'Tank',s:'Tank',t:'Du styr tempot och håller farorna borta från de andra.'},H:{n:'Healer',s:'Healer',t:'Du håller alla vid liv och vet när du ska sluta casta.'},
   M:{n:'Melee DPS',s:'Melee',t:'Du står bakom, interruptar och byter mål snabbt.'},R:{n:'Ranged DPS',s:'Ranged',t:'Du ser allt och reagerar först.'}};
 const RK=['T','H','M','R'];
@@ -57,14 +49,6 @@ const dotRole=r=>`<span class="g-rn" style="--c:${X.roles[r].c}">${pip(r)}${ROLE
 /* ---------- address: #guides, #guides/<slug>, #guides/<slug>/<stop> ---------- */
 function where(){const p=location.hash.replace(/^#/,'').split('/');return{slug:p[1]||'',stop:p[2]||''}}
 const href=(slug,stop)=>'#guides/'+slug+(stop&&stop!=='start'?'/'+stop:'');
-
-/* ---------- the list of guides ---------- */
-function listHtml(){
-  const ready=ALL.filter(g=>g.ready);
-  return `<div class="gp"><header class="g-head"><h1>Guides</h1><p>Välj din roll, så visar guiden bara det du behöver veta.</p></header>
-    ${ready.map(g=>`<a class="g-card" href="${href(g.slug)}"><img src="${BASE}img/${g.hero}" alt=""><span><b>${X.esc(g.n)}</b><small>${X.esc(g.t)}</small></span>${chev}</a>`).join('')}
-    <div class="g-soon"><h2>På väg</h2>${CATALOG.map(([n,l])=>`<section><h3>${n}</h3><p>${l.filter(g=>!g.ready).map(g=>X.esc(g.n)).join(', ')}</p></section>`).join('')}</div></div>`;
-}
 
 /* ---------- the bar: role, class, normal or heroic ---------- */
 function barHtml(){
@@ -146,12 +130,8 @@ function tipsHtml(s){
   return `<section class="g-sec"><h2>${c?`Som ${c.n}`:'Tips för din klass'}</h2><div class="g-cl" role="group" aria-label="Klass">${cs.map(k=>`<button type="button" data-g="cls" data-v="${k.id}" aria-pressed="${st.cls===k.id}" title="${k.n}">${X.crest(k.id,40)}</button>`).join('')}</div>
     ${c?(mine.length?`<ul class="g-ul lg" style="--c:${c.c}">${mine.map(t=>`<li>${all()&&t[1]?[...t[1]].map(dotRole).join(' ')+' ':''}${tx(t[2])}</li>`).join('')}</ul>`:`<p class="g-mut">Inget särskilt för ${c.n} här. Följ din uppgift ovan.</p>`):'<p class="g-mut">Tryck på din klass.</p>'}</section>`;
 }
-function lootRows(l){return l.map(([n,ic,ep,t,r,cs])=>`<li>${ico(ic,ep?' ep':' ra')}<div><b class="${ep?'ep':'ra'}">${X.esc(n)}</b><small>${tx(t)}</small></div><span class="g-lc">${cs.map(c=>X.crest(c,24)).join('')}</span></li>`).join('')}
-const lootFit=x=>forMe(x[4])&&(!st.cls||x[5].includes(st.cls));
-function lootBlock(s){
-  if(!s.loot)return'';const l=s.loot[st.mode],f=l.filter(lootFit),rest=l.length-f.length;
-  return `<section class="g-sec"><h2>Loot för dig</h2>${f.length?`<ul class="g-loot">${lootRows(f)}</ul>`:`<p class="g-mut">Inget här passar ${st.cls?cls(st.cls).n:ROLE[st.role]?ROLE[st.role].n:'dig'} på ${heroic()?'heroic':'normal'}.</p>`}${rest?`<details class="g-more"><summary>Visa ${rest} till från den här bossen</summary><ul class="g-loot">${lootRows(l.filter(x=>!lootFit(x)))}</ul></details>`:''}</section>`;
-}
+/* what the reader has chosen, for loot.js */
+const pick=()=>({X,base:BASE,role:st.role,cls:st.cls,mode:st.mode,tx,roleName:ROLE[st.role]?ROLE[st.role].n:''});
 const route=s=>s.route?`<section class="g-sec"><h2>${s.boss?'Före bossen':'Vägen'}</h2>${list(s.route)}</section>`:'';
 function stopHtml(s){
   const wipes=(s.wipes||[]).filter(w=>forMe(w[0]));
@@ -164,7 +144,7 @@ function stopHtml(s){
     ${tipsHtml(s)}
     ${wipes.length?`<section class="g-sec"><h2>Så går det fel</h2>${list(wipes.map(w=>w[1]),' x')}</section>`:''}
     ${s.ach&&inMode(s.ach)?`<section class="g-sec"><h2>Achievement</h2><ul class="g-abs"><li class="g-ab">${ico(s.ach.ic)}<div><h4>${X.esc(s.ach.n)}</h4><p>${tx(s.ach.w)}</p><p>${tx(s.ach.t)}</p></div></li></ul></section>`:''}
-    ${lootBlock(s)}
+    ${LankLoot.block(pick(),current().g,s)}
     ${s.copy?`<section class="g-sec"><h2>Kort version för chatten</h2><p class="g-copy">${tx(s.copy)}</p><button type="button" class="ghostbtn" data-g="copy">Kopiera</button></section>`:''}`;
 }
 function introHtml(g,s){
@@ -176,11 +156,6 @@ function introHtml(g,s){
     <section class="g-sec"><h2>Checklista innan ni går in</h2><ul class="g-ck">${ck.map(([c,i])=>`<li><label><input type="checkbox" data-g="tick" data-v="${i}"${ticks[g.slug+i]?' checked':''}><span>${tx(c[1])}</span></label></li>`).join('')}</ul></section>
     ${s.more.filter(m=>!m.hc||heroic()).map(m=>`<section class="g-sec"><h2>${X.esc(m.h)}</h2>${m.t?list(m.t):''}${m.list?`<ul class="g-q">${m.list.map(([a,b])=>`<li><b>${X.esc(a)}</b><span>${tx(b)}</span></li>`).join('')}</ul>`:''}</section>`).join('')}
     <section class="g-src"><h2>Källor</h2><p>${tx(g.sourceNote)}</p><p>${g.sources.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${X.esc(n)}</a>`).join('<br>')}</p></section>`;
-}
-function lootHtml(g,s){
-  const bs=g.stops.filter(x=>x.loot),who=[ROLE[st.role]&&ROLE[st.role].n,st.cls&&cls(st.cls).n].filter(Boolean).join(', ');
-  let n=0;const h=bs.map(b=>{const f=b.loot[st.mode].filter(lootFit);n+=f.length;return f.length?`<section class="g-sec"><h2 class="g-ph"><img src="${BASE}img/${b.img}" alt="">${X.esc(b.n)}</h2><ul class="g-loot">${lootRows(f)}</ul></section>`:''}).join('');
-  return `<p class="g-lead2">${n?`${n===1?'Ett item':n+' items'} på ${heroic()?'heroic':'normal'}${who?' för '+who:''}.`:`Inget på ${heroic()?'heroic':'normal'} för ${who}. Prova ${heroic()?'normal':'heroic'} eller välj bort klassen.`}</p>${h}<section class="g-sec"><h2>Bra att veta</h2>${list(s.extra[st.mode])}</section>`;
 }
 /* the quiz: the right answer is the first in the data, the order on screen is fixed per question */
 const ordr=(n,i)=>{const a=[...Array(n).keys()],k=(i*2+1)%n;return a.slice(k).concat(a.slice(0,k))};
@@ -194,7 +169,7 @@ function quizHtml(g,s){
 /* ---------- a page of a guide ---------- */
 function guideHtml(g,s){
   const i=g.stops.indexOf(s),pv=g.stops[i-1],nx=g.stops[i+1],intro=s.kind==='intro';
-  const body=intro?introHtml(g,s):s.kind==='loot'?lootHtml(g,s):s.kind==='quiz'?quizHtml(g,s):stopHtml(s);
+  const body=intro?introHtml(g,s):s.kind==='loot'?LankLoot.page(pick(),g,s):s.kind==='quiz'?quizHtml(g,s):stopHtml(s);
   const head=intro
     ?`<header class="g-hero"><img src="${BASE}img/${g.hero}" alt=""><div><a class="g-back" href="#guides">Alla guider</a><h1 tabindex="-1">${X.esc(g.n)}</h1><p>${X.esc(g.lead)}</p></div></header>`
     :`<header class="g-top${s.img?' im':''}">${s.img?`<div class="g-por">${pic(s.img,'')}${s.img2?pic(s.img2,''):''}</div>`:''}<div><p class="g-crumb"><a href="${href(g.slug)}">${X.esc(g.n)}</a>${s.sub?' <span>'+X.esc(s.sub)+'</span>':''}</p><h1 tabindex="-1">${X.esc(s.n)}</h1><p>${X.esc(s.sum)}</p></div></header>`;
@@ -213,7 +188,8 @@ function current(){const w=where(),d=DATA[w.slug],g=d&&LankLang.view(d);return g
 function draw(force){
   if(!el||!X)return;const w=where(),known=ALL.find(g=>g.slug===w.slug&&g.ready);
   const key=[LankLang.now,w.slug,w.stop,st.role,st.cls,st.mode,!!DATA[w.slug],failed].join('|');if(key===shown&&!force)return;shown=key;
-  if(!known){el.innerHTML=listHtml();return}
+  if(!known){el.innerHTML=LankCatalog.find(w.slug)?LankCatalog.page(w.slug,X):LankCatalog.list(X,BASE);return}
+  LankLoot.load(BASE,()=>draw(true));
   if(!DATA[w.slug]){el.innerHTML=failed===w.slug?`<div class="gp"><header class="g-head"><h1>${X.esc(known.n)}</h1><p>Guiden gick inte att hämta. Kontrollera anslutningen och försök igen.</p></header><p><button type="button" class="big" data-g="retry">Försök igen</button></p></div>`:`<div class="gp"><p class="g-mut">Hämtar guiden…</p></div>`;if(failed!==w.slug)load(w.slug);return}
   const{g,s}=current();el.innerHTML=guideHtml(g,s);
   const on=el.querySelector('.g-chips [aria-current]');if(on){const b=on.closest('ol');b.scrollLeft=on.offsetLeft-b.clientWidth/2+on.offsetWidth/2}
@@ -237,7 +213,7 @@ document.addEventListener('click',e=>{
     case'next':{const n=frames(c.s).length;st.frame[c.s.id]=(Math.min(st.frame[c.s.id]||0,n-1)+1)%n;arenaPaint(c.s);break}
     case'ans':st.quiz[b.dataset.q]=+v;redraw(b);break;
     case'requiz':st.quiz={};draw(true);scrollTo(0,0);break;
-    case'retry':failed='';draw(true);break;
+    case'retry':failed='';LankLoot.retry();draw(true);break;
     case'copy':{const t=c.s.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>X.toast('Kopierat'),()=>X.toast('Gick inte att kopiera. Markera texten i stället.'));break}
   }
 });
