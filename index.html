@@ -66,6 +66,7 @@ body.viewer .top{z-index:62}
 #sub li a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding:4px 10px;border-radius:8px;color:var(--soft);font-size:15px;line-height:1.25}#sub li a:hover,#sub li a:focus-visible{background:var(--line);color:var(--ink)}
 #sub .rdy{color:var(--ice);font-weight:600}#sub small{flex:none;color:var(--mute);font-size:13px;font-weight:400}#sub .rdy small{color:var(--ice)}#sub .later,#sub .later small{color:#8293AB}
 #sub>p{grid-column:1/-1;margin:12px 0 0;padding-top:4px;border-top:1px solid var(--line)}#sub>p a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:500}
+#sub.sub-tools{display:block;width:380px;padding:8px}#sub.sub-tools ul{margin:0}#sub.sub-tools li a{display:block;padding:10px 14px;color:var(--ink);font-weight:600}#sub.sub-tools small{display:block;margin-top:3px;font-size:14px;line-height:1.4}
 #bn{display:none}
 
 main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
@@ -135,6 +136,36 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 .fr b{font-size:19px;font-weight:600}.fr span{margin-left:auto;color:var(--mute);font-size:15px;text-align:right}
 .fr svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fr .turn{color:var(--ice);font-weight:600}
+
+/* start: how it works, one step for each page */
+.how h2{margin-bottom:20px;font-size:21px;text-align:center}
+.how ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;margin:0;padding:0;list-style:none}
+.how li a{display:flex;flex-direction:column;height:100%;padding:18px 0;border-top:1px solid var(--line);color:var(--ink);transition:border-color .15s}.how li a:hover{border-color:var(--ice);color:var(--ink)}
+.how i{color:var(--ice);font-size:32px;font-weight:700;font-style:normal;line-height:1}
+.how b{margin-top:14px;font-size:19px;font-weight:600}.how p{margin:6px 0 14px;color:var(--soft);font-size:16px}
+.how span{margin-top:auto;color:var(--mute);font-size:15px}.how span.me{color:var(--ice);font-weight:600}
+
+/* tools: what each one does */
+.tls{max-width:760px;margin:0 auto;padding:32px 0}.tls>h1{margin-bottom:20px}.tls .fr{min-height:92px;padding:14px 0}.tls .fr div{min-width:0}.tls .fr small{display:block;margin-top:4px;color:var(--soft);font-size:15px;line-height:1.45}.tls .fr span{flex:none}
+
+/* sign up */
+.sg{display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px 72px;max-width:1016px;margin:0 auto;padding:32px 0}
+.sg>div{flex:1 1 380px;min-width:0}
+.sg-f h1{margin-bottom:12px}.sg-f>p{margin:0 0 24px;color:var(--soft);font-size:17px}
+.sg-f form>label:first-child{display:block;margin-bottom:8px;font-weight:500}
+.sg-ok{display:flex;align-items:center;gap:14px;min-height:52px;margin:12px 0 4px;cursor:pointer}.sg-ok input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ice)}
+.sg-f .set-err{margin:4px 0 12px}.sg-b{display:flex;flex-wrap:wrap;gap:12px}
+.sg-l ol{margin:0;padding:0;list-style:none}
+.sg-l li{display:flex;align-items:center;gap:14px;min-height:56px;border-top:1px solid var(--line);font-size:17px;font-weight:600}
+.sg-l li i{flex:none;width:22px;color:var(--mute);font-size:15px;font-weight:400;font-style:normal;font-variant-numeric:tabular-nums}
+.sg-l li b{min-width:0;font-weight:inherit;overflow-wrap:anywhere}.sg-l li.me{border-top-color:var(--ice)}.sg-l li small{color:var(--ice);font-size:14px;font-weight:500}
+.sg-l li>button{flex:none;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mute);font-size:15px;font-weight:500}.sg-l li>button:hover{color:var(--ink)}
+.sg-s{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto;color:var(--c);font-size:15px;font-weight:500;text-align:right}.sg-l li>button:first-of-type:nth-child(3){margin-left:auto}
+.sg-l h3{margin:28px 0 8px;color:var(--soft);font-size:15px;font-weight:500}
+.sg-f>.sg-you{display:flex;align-items:center;gap:14px;margin:0 0 24px;font-size:19px;font-weight:600;color:var(--c)}
+.seat.me{border-color:var(--ice)}
+/* step 1: signed up without a place in the draft */
+.sg-w:empty{display:none}.sg-w p{margin:0 0 10px;color:var(--soft);font-size:15px}.sg-w div{display:flex;flex-wrap:wrap;gap:8px}
 
 /* the six steps of the draft, with the moderator's tools on the same row */
 #steps{display:none}body.on-raid #steps{display:flex}
@@ -315,6 +346,7 @@ textarea.cp{display:block;min-height:200px;font-size:16px;line-height:1.5;resize
 .seat{min-height:56px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sf);font-size:17px;font-weight:600;overflow-wrap:anywhere}
 .seat:hover{border-color:var(--ice)}.seat:disabled{border-color:transparent;color:var(--mute);font-weight:400}
 .seat small{display:block;font-size:14px;font-weight:400}
+.md-box .pl-seats{max-height:min(52vh,480px);overflow:auto;padding:3px}
 
 /* viewers: the same screen, read-only */
 body.viewer .go,body.viewer .st-act,body.viewer .lockb:not(.on),body.viewer [data-act="netreset"]{display:none!important}
@@ -482,6 +514,8 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
 #fx.hold .fx-stamp{animation:hp 1.1s ease-in-out infinite}
 @keyframes hp{50%{text-shadow:0 0 50px var(--k),0 0 160px var(--k),0 0 4px #fff}}
 
+@media(max-width:900px){.top{gap:4px 16px}.tab{padding:0 10px}}
+@media(max-width:1000px){.how ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1100px){.rcols{grid-template-columns:repeat(2,minmax(0,1fr))}.dg-gs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.dg-pl{order:2;flex-basis:100%}.side{max-width:none;flex-basis:100%}}
 @media(max-width:720px){
@@ -532,6 +566,9 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
  .dg-res{flex-basis:100%}.dg-g{padding:12px 16px 8px}.dg-s{min-height:58px}
  .dg-go{position:fixed;inset:auto 0 var(--nav);z-index:15;flex-wrap:nowrap;padding:12px 20px;border-top:1px solid var(--line);background:var(--bg)}.dg-go .big{flex:1;padding:0 12px}.dg-gear span{display:none}
  .dg-empty{padding:56px 0}
+ .how ol{grid-template-columns:minmax(0,1fr)}.how li a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 12px;padding:16px 0}.how i{grid-row:1/4;font-size:26px}.how b{margin:0}.how p{margin:4px 0 6px}.how :is(b,p,span){grid-column:2}
+ .sg,.tls{gap:36px;padding:16px 0}.sg>div{flex-basis:100%}.sg-b .big{width:100%}
+ .tls .fr{flex-wrap:wrap}.tls .fr div{flex:1}.tls .fr span{order:3;flex-basis:100%;margin:0;text-align:left}
 }
 @media(max-height:820px) and (min-width:1000px){.card{min-height:128px}.dl{gap:16px}.ol li{min-height:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -560,6 +597,8 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
     <section class="screen" id="s-trade"></section>
     <section class="screen" id="s-dungeon"></section>
     <section class="screen" id="s-guides"></section>
+    <section class="screen" id="s-signup"></section>
+    <section class="screen" id="s-tools"></section>
   </main>
   <nav id="bn" aria-label="Funktioner"></nav>
 </div>
@@ -726,7 +765,7 @@ const pip=r=>`<span class="pip" style="--c:${ROLES[r].c}" title="${ROLES[r].n}">
 
 /* ---------- state ---------- */
 const rid=()=>Math.random().toString(36).slice(2,10);
-const fresh=(keep)=>({gid:keep&&keep.gid||rid(),nicks:[],phase:'setup',names:keep?keep.names:Array(N).fill(''),comp:keep?keep.comp:{...DEF_MAX},min:keep&&keep.min?keep.min:{...DEF_MIN},max:keep?keep.max:1,clock:keep?keep.clock:600,locks:keep&&Array.isArray(keep.locks)?keep.locks:Array(N).fill(null),trade:keep&&keep.trade===false?false:true,tradeTime:keep&&Number.isFinite(keep.tradeTime)?keep.tradeTime:120,sv:keep&&keep.sv||0,offers:[],swaps:[],v2:1,order:[],rev:0,p1:[],p2:[]});
+const fresh=(keep)=>({gid:keep&&keep.gid||rid(),nicks:[],phase:'setup',names:keep?keep.names:Array(N).fill(''),comp:keep?keep.comp:{...DEF_MAX},min:keep&&keep.min?keep.min:{...DEF_MIN},max:keep?keep.max:1,clock:keep?keep.clock:600,locks:keep&&Array.isArray(keep.locks)?keep.locks:Array(N).fill(null),trade:keep&&keep.trade===false?false:true,tradeTime:keep&&Number.isFinite(keep.tradeTime)?keep.tradeTime:120,sv:keep&&keep.sv||0,su:keep&&keep.su||{},offers:[],swaps:[],v2:1,order:[],rev:0,p1:[],p2:[]});
 let S=fresh(), sel=null, busy=false, closer=null, mdClose=null;
 const valid=d=>d&&typeof d==='object'&&Array.isArray(d.names)&&d.names.length===N&&d.comp&&Array.isArray(d.p1)&&Array.isArray(d.p2)&&Array.isArray(d.order)&&typeof d.phase==='string';
 function save(){if(isPlayer())return;S.sv=(S.sv||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}publish()}
@@ -959,6 +998,7 @@ function migrate(){
   if(typeof S.trade!=='boolean')S.trade=true;
   if(!Array.isArray(S.offers))S.offers=[];
   if(!Array.isArray(S.swaps))S.swaps=[];
+  if(!S.su||typeof S.su!=='object')S.su={};
   if(!Number.isFinite(S.tradeTime))S.tradeTime=120;
 }
 function render(){
@@ -1056,6 +1096,7 @@ function renderSetup(){
     <section>
       <div class="pg"><h1>${tr('Vilka är med?','Who is in?')}</h1>${mod?'<p class="hint2">'+tr('Lås med hänglåset om någon redan har sin klass','Use the padlock if someone already has their class')+'</p>':''}</div>
       <div class="names">${S.names.map((n,i)=>`<div class="nm"><i>${i+1}</i><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}" autocomplete="off" aria-label="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}"${mod?'':' readonly'}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockBtn(i)}</div>`).join('')}</div>
+      ${mod?'<div class="sg-w" id="sg-w"></div>':''}
       <div class="rs"><p>${rulesText()}</p>${mod?'<button type="button" class="ghostbtn" data-act="settings">'+tr('Ändra regler','Change rules')+'</button>':''}</div>
     </section>
     <aside id="net"></aside>
@@ -1064,6 +1105,7 @@ function renderSetup(){
   validate();updateNetUI();
 }
 function validate(){
+  sgWaitPaint();
   const btn=$('#go'),err=$('#su-err');if(!btn)return;
   const nm=S.names.map(x=>x.trim()),tot=SK.reduce((a,k)=>a+S.comp[k],0);let m='';
   if(nm.some(x=>!x))m=tr(`Fyll i alla tio namn (${nm.filter(Boolean).length}/10).`,`Fill in all ten names (${nm.filter(Boolean).length}/10).`);
@@ -1320,9 +1362,11 @@ async function act(a,t){
   if(a==='who')return menuToggle($('#b-who'),$('#who-m'));
   if(a==='more')return menuToggle(t,t.nextElementSibling);
   if(a==='howto')return howTo();
+  if(a==='me')return pickMe();
   if(a==='news')return editNews();
   if(a==='wotlk')return editWotlk();
   if(a.startsWith('dg-'))return dgAct(a,t);
+  if(a.startsWith('sg-'))return sgAct(a,t);
   if(isPlayer()){
     if(!['modlogin','join','leave','join-open','join-close','mute','copy','party','pick','lock','offer','unoffer'].includes(a))return;
     if((a==='pick'||a==='lock')&&!t.closest('#yt'))return;
@@ -1361,13 +1405,14 @@ async function act(a,t){
   else if(a==='restart'){if(busy)return;const uns=S.phase==='final'&&!savedRoster();
     const ok=await ask(tr('Starta en ny draft?','Start a new draft?'),tr('Alla val och lottningen nollställs. Namnen och inställningarna sparas.','All picks and the lottery are reset. The names and settings are kept.')+(uns?tr(' <b>Rostern är inte sparad</b> och försvinner om du inte sparar den först.',' <b>The roster is not saved</b> and will be lost unless you save it first.'):''),[{label:tr('Avbryt','Cancel'),value:false},...(uns?[{label:tr('Ny draft utan att spara','New draft without saving'),value:true},{label:tr('Spara roster först','Save the roster first'),value:'save',cls:'pri'}]:[{label:tr('Ny draft','New draft'),value:true,cls:'pri'}])]);
     if(ok==='save'&&!await saveRoster())return;
-    if(ok){S=fresh(S);sel=null;clockKey='';save();render()}}
+    if(ok){S=fresh(S);sel=null;clockKey='';save();render();sgSync()}}
   else if(a==='copy')copyText(rosterText(),tr('Rostern är kopierad. Klistra in den i Discord!','The roster is copied. Paste it into Discord!'),tr('Kopiera rostern','Copy the roster'))
   else if(a==='party'){if(!busy)lineupShow()}
 }
 document.addEventListener('pointerdown',()=>sfx.unlock(),{once:true});
 document.addEventListener('click',e=>{sfx.unlock();const t=e.target.closest('[data-act]');if(t&&!t.disabled)act(t.dataset.act,t)});
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('.nm input')){S.names[+t.dataset.i]=t.value;save();validate()}});
+document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('.nm input'))setTimeout(sgSync)});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='dg-r'&&canDg()){DG.sel=null;saveState({rid:t.value})};if(t.id==='max'){S.max=+t.value;save();refreshCfg()}if(t.id==='clock'){S.clock=+t.value;save();refreshCfg()}if(t.id==='trade'){if(t.value==='off')S.trade=false;else{S.trade=true;S.tradeTime=+t.value}save()}});
 document.addEventListener('keydown',e=>{
   const tag=document.activeElement?document.activeElement.tagName:'';
@@ -1449,7 +1494,7 @@ function pubState(){
   const nicks=Array(N).fill('');S.names.forEach((_,p)=>{if(revealedP(p))nicks[p]=nk(p)});
   return{gid:S.gid,phase:S.phase,names:S.names,comp:S.comp,min:S.min,locks:S.locks,max:S.max,clock:S.clock,order:lot?S.order.slice(0,S.rev):S.order,rev:S.rev,
     p1:h&&S.phase==='draft1'?S.p1.slice(0,-1):S.p1,p2:h&&S.phase==='draft2'?S.p2.slice(0,-1):S.p2,nicks,claims:NET.claims,pin:h,rej:NET.rej||null,cnt:S.order.length,
-    trade:S.trade,tradeTime:Number.isFinite(S.tradeTime)?S.tradeTime:120,tradeEnd:S.tradeEnd||0,offers:S.offers,swaps:S.swaps,tt:turnT,ttk:S.ttk||'',sv:S.sv||0,hid:DEV,ov:OV,v2:1};
+    trade:S.trade,tradeTime:Number.isFinite(S.tradeTime)?S.tradeTime:120,tradeEnd:S.tradeEnd||0,offers:S.offers,swaps:S.swaps,tt:turnT,ttk:S.ttk||'',sv:S.sv||0,su:S.su||{},hid:DEV,ov:OV,v2:1};
 }
 function publish(){if(!NET.on||isPlayer())return;clearTimeout(pubT);pubT=setTimeout(flush,S.phase==='setup'?300:0)}
 function pubNow(){if(!NET.on||isPlayer())return;clearTimeout(pubT);flush()}
@@ -1519,9 +1564,10 @@ function updateNetUI(){
 const joinedSeat=()=>{const d=NET.myDoc;return isPlayer()&&d&&d.gid===S.gid&&Number.isInteger(d.seat)&&d.seat>=0&&d.seat<N?d.seat:null};
 function updateWho(){
   const b=$('#b-who');if(!b)return;const s=joinedSeat();
-  paint(b,isPlayer()?(s!==null?`<b>${esc(S.names[s]||tr('Spelare ','Player ')+(s+1))}</b><span>${NET.admin?'':tr('Spelare','Player')}</span>`:'<b>'+tr('Meny','Menu')+'</b>'):`<b>${NET.off?tr('Utan server','No server'):'Moderator'}</b>`);
+  paint(b,isPlayer()?(s!==null?`<b>${esc(S.names[s]||tr('Spelare ','Player ')+(s+1))}</b><span>${NET.admin?'':tr('Spelare','Player')}</span>`:'<b>'+(esc(meName())||tr('Meny','Menu'))+'</b>'):`<b>${NET.off?tr('Utan server','No server'):'Moderator'}</b>`);
   const it=[];
-  if(isPlayer()&&NET.loaded&&NET.uid&&S.gid)it.push(['join-open',s!==null?tr('Byt namn eller nick','Change name or nick'):tr('Välj ditt namn','Choose your name')]);
+  if(isPlayer()&&NET.loaded&&NET.uid&&S.gid)it.push(['join-open',s!==null?tr('Byt plats eller nick i draften','Change spot or nick in the draft'):tr('Gå med i draften','Join the draft')]);
+  if(NET.on)it.push(['me',meName()?tr('Byt vem du är','Change who you are'):tr('Välj vem du är','Choose who you are')]);
   it.push(['mute',sfx.muted?tr('Sätt på ljudet','Turn sound on'):tr('Stäng av ljudet','Turn sound off')]);
   if(NET.on)it.push(isPlayer()?['modlogin',tr('Logga in som moderator','Log in as moderator')]:['role',tr('Lämna moderatorläget','Leave moderator mode')]);
   paint($('#who-m'),it.map(([a,t])=>`<button type="button" data-act="${a}">${t}</button>`).join(''));
@@ -1631,7 +1677,7 @@ function netFail(e){const c=(e&&e.code)||tr('fel','error');if(c==='invalid_argum
 async function join(i){
   if(!NET.on||!NET.uid||NET.ro||!Number.isInteger(i)||i<0||i>=N)return;
   const nick=(($('#pl-nick')||{}).value||'').trim().slice(0,18);sfx.unlock();
-  try{await NET.db.doc('seats/'+NET.uid).set({seat:i,nick,gid:S.gid,t:Date.now()});NET.joinOpen=undefined;ytKey='-';viewerUI();sfx.chime();burst(innerWidth/2,innerHeight/3,'#ffd166',90)}catch(e){netFail(e)}
+  try{await NET.db.doc('seats/'+NET.uid).set({seat:i,nick,gid:S.gid,t:Date.now()});NET.joinOpen=undefined;ytKey='-';if(S.names[i].trim()){const g=signOf(S.names[i]);setMe(S.names[i].trim(),g?g.id:'')}viewerUI();sfx.chime();burst(innerWidth/2,innerHeight/3,'#ffd166',90)}catch(e){netFail(e)}
 }
 async function leave(){try{await NET.db.doc('seats/'+NET.uid).delete();sel=null;NET.joinOpen=true;ytKey='-'}catch(e){netFail(e)}}
 async function submitPick(){
@@ -1650,7 +1696,7 @@ function joinHtml(joined){
   return`<div class="yt-box"><div class="yt-h"><div><b>${tr('Vem är du?','Who are you?')}</b><small>${tr('Välj ditt namn. Du ser samma sak som storskärmen och väljer här när det är din tur.','Choose your name. You see the same as the big screen and pick here when it is your turn.')}</small></div></div>
     ${NET.ro?'<p class="set-err">'+tr('Du har bara läsrätt just nu. Ladda om sidan och försök igen.','You can only watch right now. Reload the page and try again.')+'</p>':''}
     <label class="pl-nick"><span>${tr('Hemligt nick (valfritt)','Secret nick (optional)')}</span><input id="pl-nick" maxlength="18" placeholder="${tr('t.ex. Frostbite','e.g. Frostbite')}" autocomplete="off" value="${esc((NET.myDoc&&NET.myDoc.nick)||'')}"></label>
-    <div class="pl-seats">${S.names.map((n,i)=>{const tk=!!NET.claims[i]&&NET.claims[i]!==NET.uid;return`<button type="button" class="seat" data-act="join" data-i="${i}" ${tk||NET.ro?'disabled':''}>${esc(n||tr('Spelare ','Player ')+(i+1))}${tk?'<small>'+tr('Upptagen','Taken')+'</small>':''}</button>`}).join('')}</div>
+    <div class="pl-seats">${S.names.map((n,i)=>{const tk=!!NET.claims[i]&&NET.claims[i]!==NET.uid;return`<button type="button" class="seat${n.trim()&&sgKey(n)===sgKey(meName())?' me':''}" data-act="join" data-i="${i}" ${tk||NET.ro?'disabled':''}>${esc(n||tr('Spelare ','Player ')+(i+1))}${tk?'<small>'+tr('Upptagen','Taken')+'</small>':''}</button>`}).join('')}</div>
     <div class="md-btns" style="margin-top:14px">${joined?'<button type="button" data-act="leave">'+tr('Lämna min plats','Leave my spot')+'</button>':''}<button type="button" data-act="join-close">${tr('Bara titta','Just watch')}</button></div></div>`;
 }
 function viewerUI(){
@@ -1713,7 +1759,7 @@ async function becomeMod(){
   viewerOv(null);const y=$('#yt');y.className='';y.innerHTML='';ytKey='';
   NET.role='host';try{localStorage.setItem('lank-role','host')}catch(e){}
   sel=null;busy=false;closer=null;S=takeState(d);if(!S.gid)S.gid=rid();clockKey='';NET.last='';NET.takeT=Date.now();
-  hostSubs();stateSub();save();render();return true;
+  hostSubs();stateSub();save();render();sgSync();return true;
 }
 async function leaveMod(){
   const ok=await ask(tr('Lämna moderatorläget?','Leave moderator mode?'),tr('Den här skärmen visar då samma sak som alla andra. Draften står still tills någon loggar in som moderator. Du behöver lösenordet för att komma tillbaka.','This screen will then show the same as everyone else\'s. The draft stands still until someone logs in as moderator. You need the password to come back.'),[{label:tr('Avbryt','Cancel'),value:false},{label:tr('Lämna','Leave'),value:true,cls:'pri'}]);if(!ok||isPlayer())return;
@@ -1749,32 +1795,40 @@ async function netInit(){
     if(valid(r)&&S.phase==='setup'&&!S.names.some(x=>x.trim())){S=takeState(r);if(!S.gid)S.gid=rid();save()}
     NET.takeT=Date.now();hostSubs();stateSub();publish();
   }
-  render();
+  render();sgSync();
 }
 /* ---------- the functions of the site ----------
-   To add one: a line here and a <section class="screen" id="s-<id>"> in the page. The menus (first five on a computer, three
-   on a phone or two if there are more, the rest under Mer), the address and the row on the start page follow from it.
+   To add one: a line here and a <section class="screen" id="s-<id>"> in the page. TABS are the pages in the menus (first four
+   on a computer, three on a phone or two if there are more, the rest under Mer), TOOLS are the ones gathered under Tools.
+   The menus, the address and the row on the start page follow from it.
    status() = a few words for the start page, badge() = [text, is it my turn] in the menus while something is going on,
+   menu() = a panel under the function in the header, about = what a tool does,
    render() = draws the page (the draft draws itself, it runs whichever page is open). */
-const TABS=[
-  {id:'raid',hash:'raid',n:L('Raid-draft','Raid draft'),short:'Raid',ic:'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.400-8-4.500-8-9V6z"/>',status:()=>raidStatus(),badge:()=>myTurn()?[tr('Din tur','Your turn'),true]:['lottery','draft1','draft2','trade'].includes(S.phase)&&known()?[tr('Pågår','In progress'),false]:null},
-  {id:'dungeon',hash:'dungeons',n:L('Dungeon-rosters','Dungeon rosters'),short:'Dungeons',ic:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.500"/><path d="M2.500 20c.4-3.600 2.600-5.500 5.500-5.500s5.100 1.900 5.500 5.500M16 15c3 0 5 1.600 5.500 5"/>',status:()=>dungeonStatus(),render:()=>renderDungeon()},
-  {id:'guides',hash:'guides',n:'Guides',short:'Guides',ic:'<path d="M12 6c-2-1.500-5-2-8-1.500v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500c-3-.5-6 0-8 1.500zM12 6v13.500"/>',status:()=>window.LankGuides?LankGuides.status():'',menu:()=>window.LankCatalog?LankCatalog.menu({classes:CLASSES,crest:cEmb,mine:myDraft}):'',render:()=>renderGuides()}
+const TOOLS=[
+  {id:'raid',hash:'raid',n:'Class &amp; Spec Draft',about:L('Bestämmer vilken klass och spec varje spelare får.','Decides which class and spec each player gets.'),status:()=>raidStatus(),badge:()=>myTurn()?[tr('Din tur','Your turn'),true]:['lottery','draft1','draft2','trade'].includes(S.phase)&&known()?[tr('Pågår','In progress'),false]:null},
+  {id:'dungeon',hash:'dungeons',n:'Dungeon Groups',about:L('Delar in spelarna i grupper om fem.','Splits the players into groups of five.'),status:()=>dungeonStatus(),render:()=>renderDungeon()}
 ];
-const START={id:'start',hash:'start',n:'Start',short:'Start',ic:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',render:()=>renderStart()};
-const tabOf=id=>[START,...TABS].find(t=>t.id===id);
+const TABS=[
+  {id:'signup',hash:'signup',n:'Sign up',short:'Sign up',ic:'<circle cx="10" cy="8" r="3.5"/><path d="M3.500 20c.5-4 3-6 6.500-6 1.500 0 2.800.4 3.900 1.100M15 18.500l2.200 2.200 4-4.400"/>',status:()=>sgStatus(),render:()=>renderSignup()},
+  {id:'guides',hash:'guides',n:'Guides',short:'Guides',ic:'<path d="M12 6c-2-1.500-5-2-8-1.500v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500c-3-.5-6 0-8 1.500zM12 6v13.500"/>',status:()=>window.LankGuides?LankGuides.status():'',menu:()=>window.LankCatalog?LankCatalog.menu({classes:CLASSES,crest:cEmb,mine:myDraft}):'',render:()=>renderGuides()},
+  {id:'tools',hash:'tools',n:'Tools',short:'Tools',ic:'<path d="M14.700 6.300a4.500 4.500 0 0 0-6 5.700L3.500 17.200a2.300 2.300 0 0 0 3.300 3.300L12 15.300a4.500 4.500 0 0 0 5.700-6l-2.900 2.900-2.700-.5-.5-2.700z"/>',kids:TOOLS,menu:()=>toolsMenu(),render:()=>renderTools(),
+    badge:()=>TOOLS.map(t=>TAB!==t.id&&t.badge&&t.badge()).find(Boolean)}
+];
+const START={id:'start',hash:'start',n:L('Hem','Home'),short:L('Hem','Home'),ic:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',render:()=>renderStart()};
+const PAGES=[START,...TABS,...TOOLS];
+const tabOf=id=>PAGES.find(t=>t.id===id);
 /* a page can have addresses of its own below its hash, like #guides/utgarde-keep/ingvar */
-const hashTab=()=>([START,...TABS].find(t=>'#'+t.hash===location.hash.split('/')[0])||START).id;
+const hashTab=()=>(PAGES.find(t=>'#'+t.hash===location.hash.split('/')[0])||START).id;
 let TAB=hashTab();
 /* is the draft's real state here yet, or only this browser's empty one? */
 const known=()=>NET.off||!isPlayer()||(NET.loaded&&!!S.gid);
 const myTurn=()=>ytKey.startsWith('turn');
 function updateTabs(){
-  const cl=document.body.classList;[START,...TABS].forEach(t=>cl.toggle('on-'+t.id,TAB===t.id));cl.toggle('turn',TAB==='raid'&&myTurn());
-  const bdg=t=>{const b=t.badge&&TAB!==t.id&&t.badge();return b?`<span class="bdg${b[1]?' turn':''}">${b[0]}</span>`:''},cur=t=>TAB===t.id?' aria-current="page"':'';
+  const cl=document.body.classList;PAGES.forEach(t=>cl.toggle('on-'+t.id,TAB===t.id));cl.toggle('turn',TAB==='raid'&&myTurn());
+  const bdg=t=>{const b=t.badge&&TAB!==t.id&&t.badge();return b?`<span class="bdg${b[1]?' turn':''}">${b[0]}</span>`:''},cur=t=>TAB===t.id?' aria-current="page"':t.kids&&t.kids.some(k=>k.id===TAB)?' aria-current="true"':'';
   const more=(l,c,x)=>l.length?`<div class="pop"><button type="button" class="${c}" data-act="more" aria-haspopup="true" aria-expanded="false"${l.some(t=>t.id===TAB)?' aria-current="true"':''}>${x}${tr('Mer','More')}</button><div class="menu" hidden>${l.map(t=>`<a href="#${t.hash}"${cur(t)}>${t.n}</a>`).join('')}</div></div>`:'';
   const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  paint($('#tabs'),TABS.slice(0,5).map(t=>`<a class="tab" href="#${t.hash}"${t.menu?` data-sub="${t.id}"`:''}${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(TABS.slice(5),'tab',''));
+  paint($('#tabs'),[START,...TABS.slice(0,4)].map(t=>`<a class="tab" href="#${t.hash}"${t.menu?` data-sub="${t.id}"`:''}${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(TABS.slice(4),'tab',''));
   const nb=TABS.length>3?2:3;
   paint($('#bn'),[START,...TABS.slice(0,nb)].map(t=>`<a class="bi" href="#${t.hash}"${cur(t)}>${svg(t.ic)}${t.short}${bdg(t)}</a>`).join('')+more(TABS.slice(nb),'bi',svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>')));
 }
@@ -1788,10 +1842,10 @@ addEventListener('hashchange',()=>setTab(hashTab()));
 
 /* a function with menu in TABS opens a panel when a mouse rests on it; a click still goes to its page.
    With the keyboard: arrow down opens it, Escape closes it. Phones have the same choice on the page itself. */
-let subT=0;
+let subT=0,subA='';
 function subOpen(a,focus){
   clearTimeout(subT);const p=$('#sub'),t=tabOf(a.dataset.sub),h=t.menu();if(!h)return;
-  menuClose();if(p.innerHTML!==h)p.innerHTML=h;p.hidden=false;
+  menuClose();subA=a.dataset.sub;p.className='sub-'+subA;if(p.innerHTML!==h)p.innerHTML=h;p.hidden=false;
   p.style.left=Math.max(16,Math.min(a.getBoundingClientRect().left-24,document.documentElement.clientWidth-p.offsetWidth-16))+'px';
   if(focus)p.querySelector('a').focus();
 }
@@ -1806,18 +1860,136 @@ document.addEventListener('focusin',e=>{if(!$('#sub').hidden&&!e.target.closest(
 document.addEventListener('keydown',e=>{
   const a=e.target.closest&&e.target.closest('[data-sub]');if(a&&e.key==='ArrowDown'){e.preventDefault();subOpen(a,true);return}
   if($('#sub').hidden)return;
-  if(e.key==='Escape'){const inside=e.target.closest('#sub');subClose();if(inside)$('[data-sub]').focus();return}
+  if(e.key==='Escape'){const inside=e.target.closest('#sub');subClose();if(inside)$(`[data-sub="${subA}"]`).focus();return}
   if(e.target.closest('#sub')&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const l=$$('#sub a'),i=l.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);l[(i+l.length)%l.length].focus()}
 });
 addEventListener('lank-lang',subClose);
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px')).observe($('.top'));
 
 /* ---------- guides: the page itself lives in guides/guides.js, one file per dungeon or raid ---------- */
-/* what I drafted, so that the guide opens on the right role */
-function myDraft(){const p=joinedSeat();if(p===null||S.phase!=='final')return null;const q=pickOf(p);return q?{role:C[q.id].s[q.s][1],cls:q.id}:null}
+/* who you are on this device, chosen once for the whole site: from the line-up, by signing up or by joining the draft.
+   id = the sign up, when there is one, so that a changed name follows along */
+const ME={id:'',n:''};try{const m=JSON.parse(localStorage.getItem('lank-me'));if(m&&typeof m.n==='string'){ME.n=m.n;ME.id=String(m.id||'')}}catch(e){}
+function setMe(n,id=''){ME.n=n;ME.id=id;try{localStorage.setItem('lank-me',JSON.stringify(ME))}catch(e){}updateWho();if(TAB==='signup')renderSignup();else if(TAB==='guides')renderGuides()}
+const signOf=n=>SG.list.find(x=>sgKey(x.name)===sgKey(n));
+function meName(){const x=ME.id&&SG.list.find(v=>v.id===ME.id),m=sgMine();return x?x.name:ME.n||(m?m.name:'')}
+/* class and spec of a player: the finished draft (after trades), otherwise the newest saved roster with that name */
+function specOf(n){
+  const k=sgKey(n);if(!k)return null;
+  if(S.phase==='final'&&known()){const i=S.names.findIndex(x=>sgKey(x)===k),q=i>-1&&pickOf(i);if(q)return{c:q.id,s:q.s}}
+  for(const r of DG.list){const x=r.players.find(v=>sgKey(v.n)===k);if(x)return{c:x.c,s:x.s}}return null;
+}
+/* everyone in the draft or the newest roster who has not signed up */
+function unsigned(){
+  const out=[],add=n=>{n=n.trim();if(n&&!signOf(n)&&!out.some(x=>sgKey(x)===sgKey(n)))out.push(n)};
+  if(known())S.names.forEach(add);if(DG.list[0])DG.list[0].players.forEach(x=>add(x.n));return out;
+}
+async function pickMe(){
+  const l=[...SG.list.map(x=>[x.name,x.id]),...unsigned().map(n=>[n,''])],me=meName();
+  const v=await new Promise(res=>{const m=$('#md'),t=tr('Vem är du?','Who are you?');
+    m.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2><div class="md-body"><p style="margin:0 0 16px">${l.length?tr('Välj ditt namn, så visar guiderna det som gäller din klass och spec. Valet sparas på enheten.','Choose your name, and the guides show what matters to your class and spec. The choice is saved on this device.'):tr('Ingen har anmält sig än. Anmäl dig först under Sign up.','No one has signed up yet. Sign up first under Sign up.')}</p><div class="pl-seats">${l.map(([n],i)=>`<button type="button" class="seat${sgKey(n)===sgKey(me)?' me':''}" data-v="${i}">${esc(n)}</button>`).join('')}</div></div><div class="md-btns">${ME.n?`<button type="button" data-v="-1">${tr('Ingen av dem','None of them')}</button>`:''}<button type="button" data-x>${tr('Avbryt','Cancel')}</button></div></div>`;
+    m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
+    m.onclick=e=>{const b=e.target.closest('[data-v]');if(b)done(+b.dataset.v);else if(e.target===m||e.target.closest('[data-x]'))done(null)};
+    setTimeout(()=>{const b=m.querySelector('.seat.me,.seat,button');b&&b.focus()},60)});
+  if(v===null)return;sfx.blip();
+  if(v<0)return setMe('');
+  setMe(l[v][0],l[v][1]);const q=specOf(l[v][0]);toast(tr(`Du är ${l[v][0]}`,`You are ${l[v][0]}`)+(q?', '+specName(q):''));
+}
+/* what I drafted, so that the guides open on the right role and class */
+function myDraft(){const n=meName(),q=specOf(n);return q?{n,role:C[q.c].s[q.s][1],cls:q.c,si:q.s,spec:specName(q)}:null}
 function renderGuides(){
   if(!window.LankGuides){paint($('#s-guides'),'<div class="dg-empty"><h1>Guides</h1><p>'+tr('Guiderna gick inte att hämta. Ladda om sidan och försök igen.','The guides could not be loaded. Reload the page and try again.')+'</p></div>');return}
-  LankGuides.render($('#s-guides'),{esc,toast,pip,crest:cEmb,spec:sEmb,roles:ROLES,classes:CLASSES,mine:myDraft});
+  LankGuides.render($('#s-guides'),{esc,toast,pip,crest:cEmb,spec:sEmb,roles:ROLES,classes:CLASSES,mine:myDraft,me:meName});
+}
+
+/* ---------- tools: the draft and the dungeon groups ---------- */
+const toolsMenu=()=>`<ul>${TOOLS.map(t=>`<li><a href="#${t.hash}">${t.n}<small>${t.about}</small></a></li>`).join('')}</ul>`;
+function renderTools(){
+  paint($('#s-tools'),`<div class="tls"><h1>Tools</h1>${TOOLS.map(t=>`<a class="fr" href="#${t.hash}"><div><b>${t.n}</b><small>${t.about}</small></div><span>${t.status()}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</div>`);
+}
+
+/* ---------- sign up: who wants to play when WotLK comes ----------
+   signup/{uid} = {name,t}, one for each device. The moderator device puts the names in the empty places of the draft.
+   S.su = {uid: name} remembers who has been put there, so that a name the moderator takes away stays away. */
+const SG={list:[],loaded:false,err:'',edit:false,busy:false};
+const sgKey=n=>n.trim().toLowerCase(),sgClean=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,18).trim();
+const sgMine=()=>SG.list.find(x=>x.id===NET.uid)||null;
+const sgStatus=()=>!SG.loaded||SG.err?'':SG.list.length?tr(`${SG.list.length} ${SG.list.length===1?'anmäld':'anmälda'}`,`${SG.list.length} signed up`):tr('Ingen anmäld än','No one yet');
+function sgSubs(){
+  NET.db.collection('signup').onSnapshot(s=>{SG.err='';SG.loaded=true;
+    SG.list=s.docs.map(d=>{const v=d.data();return{id:d.id,name:sgClean(v&&v.name),t:v&&+v.t||0}}).filter(x=>x.name).sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
+    sgSync();sgDraw()},e=>{SG.err=(e&&e.code)||'error';sgDraw()});
+}
+function sgDraw(){updateWho();if(TAB==='signup')renderSignup();else if(TAB==='start')renderStart();else if(TAB==='guides')renderGuides()}
+/* keeps the player list in step with the sign ups while the draft is being set up */
+function sgSync(){
+  if(!NET.on||isPlayer()||S.phase!=='setup'||!SG.loaded)return;
+  const su={...S.su},at=n=>S.names.findIndex(x=>sgKey(x)===sgKey(n)),was=JSON.stringify([S.names,S.su]);
+  for(const id of Object.keys(su))if(!SG.list.some(x=>x.id===id)){const i=at(su[id]);if(i>-1){S.names[i]='';S.locks[i]=null}delete su[id]}
+  for(const x of SG.list){const old=su[x.id];
+    if(old!==undefined){if(old!==x.name){const i=at(old);if(i>-1&&(at(x.name)<0||at(x.name)===i))S.names[i]=x.name;su[x.id]=x.name}continue}
+    if(at(x.name)<0){const i=sgFree();if(i<0)continue;S.names[i]=x.name}
+    su[x.id]=x.name}
+  S.su=su;if(JSON.stringify([S.names,S.su])===was)return;
+  save();sgRedraw();
+}
+/* an empty place, but not one where the moderator is typing or somebody is connected */
+const sgFree=()=>S.names.findIndex((n,i)=>!n.trim()&&!NET.claims[i]&&!(document.activeElement&&document.activeElement.id==='n'+i));
+/* changes the fields where they stand, so the moderator can go on typing and clicking */
+function sgRedraw(){
+  if(!$('#n0'))renderSetup();
+  S.names.forEach((n,i)=>{const e=$('#n'+i),b=e.parentElement.querySelector('.lockb');if(e.value!==n)e.value=n;if(!rawLock(i)&&b.classList.contains('on'))b.outerHTML=lockBtn(i)});
+  validate();updateTabs();if(TAB==='start')renderStart();if(TAB==='tools')renderTools();if(TAB==='signup')renderSignup();
+}
+const sgWait=()=>SG.list.filter(x=>!S.names.some(n=>sgKey(n)===sgKey(x.name)));
+function sgWaitPaint(){
+  const e=$('#sg-w');if(!e)return;const l=sgWait();
+  paint(e,l.length?`<p>${tr('Anmälda som inte är med i draften. Klicka på ett namn för att lägga till det.','Signed up but not in the draft. Click a name to add it.')}</p><div>${l.map(x=>`<button type="button" class="ghostbtn" data-act="sg-add" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`:'');
+}
+function renderSignup(){
+  const e=$('#s-signup'),me=sgMine(),mod=canDg(),nm=meName(),there=me||signOf(nm),sp=there&&specOf(there.name);
+  const spec=(n,z)=>{const q=specOf(n);return q?`<span class="sg-s" style="--c:${C[q.c].c}"><span>${specName(q)}</span>${combo(q.c,q.s,z,z/2)}</span>`:''},isMe=n=>!!nm&&sgKey(n)===sgKey(nm);
+  if(!e.firstChild)e.innerHTML='<div class="sg"><div class="sg-f"></div><div class="sg-l"></div></div>';
+  const f=e.querySelector('.sg-f'),form=!there||SG.edit&&me;
+  const old=$('#sg-n'),keep=old&&f._me===(me?me.id:'')?[old.value,$('#sg-ok')&&$('#sg-ok').checked,document.activeElement===old]:null;f._me=me?me.id:'';
+  const before=f._h;
+  paint(f,NET.off?`<h1>Sign up</h1><p>${tr('Kunde inte ansluta till servern. Ladda om sidan och försök igen.','Could not connect to the server. Reload the page and try again.')}</p>`
+   :!SG.loaded?`<h1>Sign up</h1><p>${SG.err?tr('Kunde inte hämta anmälningarna. Ladda om sidan och försök igen.','Could not load the sign ups. Reload the page and try again.'):tr('Hämtar anmälningarna…','Loading the sign ups…')}</p>`
+   :form?`<h1>Sign up</h1><p>${tr('Vill du spela med LANK när Wrath of the Lich King kommer? Skriv ditt namn, så är du också med i draften där alla får sin klass och spec.','Do you want to play with LANK when Wrath of the Lich King comes? Enter your name, and you are also in the draft where everyone gets their class and spec.')}</p>
+    <form id="sg-form" novalidate><label for="sg-n">${tr('Namn','Name')}</label><input id="sg-n" class="cp" maxlength="18" autocomplete="off" aria-describedby="sg-e" value="${esc(me?me.name:nm)}">
+    ${me?'':`<label class="sg-ok"><input type="checkbox" id="sg-ok"><span>${tr('Jag vill vara med när WotLK kommer','I want to take part when WotLK comes')}</span></label>`}<p class="set-err" id="sg-e" role="alert"></p>
+    <div class="sg-b"><button type="submit" class="big">${me?tr('Spara','Save'):tr('Anmäl mig','Sign me up')}</button>${me?`<button type="button" class="ghostbtn" data-act="sg-cancel">${tr('Avbryt','Cancel')}</button>`:''}</div></form>`
+   :`<h1>${tr(`Du är anmäld, ${esc(there.name)}`,`You are signed up, ${esc(there.name)}`)}</h1><p>${tr('Vi ses när Wrath of the Lich King kommer.','See you when Wrath of the Lich King comes.')}</p>${sp?`<p class="sg-you" style="--c:${C[sp.c].c}">${combo(sp.c,sp.s,56,28)}${specName(sp)}</p>`:''}
+    ${me?`<div class="sg-b"><button type="button" class="ghostbtn" data-act="sg-edit">${tr('Byt namn','Change name')}</button><button type="button" class="ghostbtn dim" data-act="sg-del" data-id="${esc(me.id)}">${tr('Ta bort min anmälan','Remove my sign up')}</button></div>`:''}`);
+  if(before!==f._h&&keep&&$('#sg-n')){$('#sg-n').value=keep[0];if($('#sg-ok'))$('#sg-ok').checked=keep[1];if(keep[2])$('#sg-n').focus()}
+  const ex=unsigned(),who=SG.list.length||ex.length?`<button type="button" class="lnk" data-act="me">${nm?tr('Byt vem du är','Change who you are'):tr('Välj vem du är','Choose who you are')}</button>`:'';
+  const row=(n,i,b)=>`<li${isMe(n)?' class="me"':''}><i>${i}</i><b>${esc(n)}</b>${isMe(n)?`<small>${tr('Du','You')}</small>`:''}${spec(n,36)}${b}</li>`;
+  paint(e.querySelector('.sg-l'),!SG.loaded?'':`<div class="hd"><h2>Line-up${SG.list.length?', '+sgStatus():''}</h2>${who}</div>${SG.list.length?`<ol>${SG.list.map((x,i)=>row(x.name,i+1,mod&&!(me&&x.id===me.id)?`<button type="button" data-act="sg-del" data-id="${esc(x.id)}" aria-label="${tr(`Ta bort ${esc(x.name)}`,`Remove ${esc(x.name)}`)}">${tr('Ta bort','Remove')}</button>`:'')).join('')}</ol>`:`<p class="empty">${tr('Ingen har anmält sig än. Bli den första.','No one has signed up yet. Be the first.')}</p>`}${ex.length?`<h3>${tr('I draften men inte anmälda','In the draft but not signed up')}</h3><ol>${ex.map(n=>row(n,'','')).join('')}</ol>`:''}`);
+}
+const sgFail=e=>toast(tr('Kunde inte spara (','Could not save (')+((e&&e.code)||tr('fel','error'))+tr('). Försök igen.','). Try again.'));
+async function sgSend(){
+  if(SG.busy||!NET.on)return;
+  const me=sgMine(),name=sgClean($('#sg-n').value),bad=(t,f)=>{$('#sg-e').textContent=t;$(f).focus();sfx.deny()};
+  if(!name)return bad(tr('Skriv ditt namn.','Enter your name.'),'#sg-n');
+  if(SG.list.some(x=>x.id!==NET.uid&&sgKey(x.name)===sgKey(name)))return bad(tr('Namnet står redan på listan.','That name is already on the list.'),'#sg-n');
+  if(!me&&!$('#sg-ok').checked)return bad(tr('Kryssa i rutan om du vill vara med.','Tick the box if you want to take part.'),'#sg-ok');
+  SG.busy=true;
+  try{await NET.db.doc('signup/'+NET.uid).set({name,t:me?me.t:Date.now()});SG.edit=false;setMe(name,NET.uid);sfx.chime();toast(me?tr('Namnet är ändrat','The name is changed'):tr('Du är anmäld','You are signed up'));sgDraw()}catch(e){sgFail(e)}
+  SG.busy=false;
+}
+document.addEventListener('submit',e=>{if(e.target.id==='sg-form'){e.preventDefault();sgSend()}});
+async function sgAct(a,t){
+  const x=SG.list.find(v=>v.id===t.dataset.id);
+  if(a==='sg-edit'||a==='sg-cancel'){SG.edit=a==='sg-edit';renderSignup();if(SG.edit)$('#sg-n').select();return}
+  if(!x)return;
+  if(a==='sg-add'){
+    if(isPlayer()||S.phase!=='setup')return;const i=S.names.findIndex(n=>!n.trim());
+    if(i<0){sfx.deny();toast(tr('Alla tio platser är fyllda. Ta bort ett namn först.','All ten places are taken. Remove a name first.'));return}
+    S.names[i]=x.name;S.su[x.id]=x.name;save();sfx.blip();sgRedraw();return}
+  if(a==='sg-del'){
+    const own=x.id===NET.uid;if(!own&&!canDg())return;
+    if(!await ask(own?tr('Ta bort din anmälan?','Remove your sign up?'):tr(`Ta bort ${x.name}?`,`Remove ${x.name}?`),own?tr('Du försvinner från listan och från draftens förberedelser.','You are removed from the list and from the draft setup.'):tr('Namnet försvinner från listan och från draftens förberedelser.','The name is removed from the list and from the draft setup.'),[{label:tr('Avbryt','Cancel'),value:false},{label:tr('Ta bort','Remove'),value:true,cls:'pri'}]))return;
+    try{await NET.db.doc('signup/'+x.id).delete();if(own)SG.edit=false;if(x.id===ME.id)setMe('');sfx.blip()}catch(e){sgFail(e)}}
 }
 
 /* ---------- start: the guild's home page ---------- */
@@ -1834,6 +2006,15 @@ function nowLine(){
   if(S.phase==='trade')return[tr('Tradefönstret är öppet.','The trade window is open.'),tr('Till tradefönstret','To the trade window')];
   return[tr('Draften är klar och raiden är satt.','The draft is done and the raid is set.'),tr('Se raiden','See the raid')];
 }
+/* how it all works: one step for each page, with what is true for you or for the guild right now */
+function howHtml(){
+  const n=meName(),q=specOf(n),there=sgMine()||signOf(n);
+  const l=[['signup',there?tr('Du är anmäld','You are signed up'):sgStatus(),there,tr('Skriv ditt namn om du vill vara med när WotLK kommer. Du läggs till i draften automatiskt.','Enter your name if you want to take part when WotLK comes. You are added to the draft automatically.')],
+    ['raid',q?tr(`Du spelar ${specName({c:q.c,s:q.s})}`,`You play ${specName({c:q.c,s:q.s})}`):raidStatus(),q,tr('Ordningen lottas. Först väljer alla klass, sedan spec i omvänd ordning. Resultatet syns under Sign up.','The order is drawn. Everyone picks a class first, then a spec in reverse order. The result shows under Sign up.')],
+    ['guides',tabOf('guides').status(),0,tr('Välj vem du är, så visar guiderna det som gäller din klass och spec.','Choose who you are, and the guides show what matters to your class and spec.')],
+    ['dungeon',dungeonStatus(),0,tr('Alla delas in i grupper om fem, med en tank, en healer och tre dps.','Everyone is split into groups of five, with one tank, one healer and three dps.')]];
+  return`<section class="how"><h2>${tr('Så går det till','How it works')}</h2><ol>${l.map(([id,st,me,t],i)=>{const p=tabOf(id);return`<li><a href="#${p.hash}"><i>${i+1}</i><b>${p.n}</b><p>${t}</p><span${me?' class="me"':''}>${st}</span></a></li>`}).join('')}</ol></section>`;
+}
 const NEWS={text:'',t:0};
 const newsSet=d=>{NEWS.text=d&&typeof d.text==='string'?d.text.slice(0,600):'';NEWS.t=d&&+d.t||0};
 const newsHtml=()=>esc(NEWS.text).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
@@ -1842,8 +2023,9 @@ function renderStart(){
   const news=NEWS.text||ed?`<section><div class="hd"><h2>${tr('Senaste nytt','Latest news')}</h2>${ed?`<button type="button" class="lnk" data-act="news">${NEWS.text?tr('Ändra','Edit'):tr('Skriv något','Write something')}</button>`:''}</div>${NEWS.text?`<div class="news">${newsHtml()}</div>${NEWS.t?`<p class="news-t">${new Date(NEWS.t).toLocaleDateString(LankLang.locale,{day:'numeric',month:'long'})}</p>`:''}`:'<p class="empty">'+tr('Ett kort meddelande till guilden, som när nästa raid är. Bara moderatorer ser den här raden.','A short message to the guild, like when the next raid is. Only moderators see this line.')+'</p>'}</section>`:'';
   paint($('#s-start'),`<div class="home">
     <section class="hm"><div class="mark"><img src="icons/emblem.png" alt="${tr(`LANK:s emblem`,`LANK's emblem`)}" width="480" height="480"><div><h1>LANK</h1><p>Thunderstrike EU Alliance</p></div></div>${now?`<div class="nowb"><span>${now[0]}</span><a class="big" href="#raid">${now[1]}</a></div>`:''}</section>
+    ${howHtml()}
     ${wotlkHtml()}
-    <div class="two">${news}<nav aria-label="${tr('Verktyg','Tools')}"><div class="hd"><h2>${tr('Verktyg','Tools')}</h2></div>${TABS.map(t=>`<a class="fr" href="#${t.hash}"><b>${t.n}</b><span>${t.status()}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</nav></div>
+    ${news}
   </div>`);
   wotlkTick();
 }
@@ -1915,7 +2097,7 @@ function dgSetList(l){
 }
 function dgChanged(){
   if(S.phase==='final'&&TAB==='raid'&&!busy)renderFinal();
-  if(TAB==='dungeon')renderDungeon();else if(TAB==='start')renderStart();
+  if(TAB==='dungeon')renderDungeon();else if(TAB==='tools')renderTools();else sgDraw();
 }
 const dgState=d=>{DG.rid=d&&typeof d.rid==='string'?d.rid:'';DG.mode=d&&d.mode==='fill'?'fill':'even';DG.pick=d&&d.pick==='best'?'best':'random'};
 const saveState=v=>dgWrite('dungeon/state',{rid:DG.rid,mode:DG.mode,pick:DG.pick,...v});
@@ -1923,6 +2105,7 @@ function dgSubs(){
   const fail=e=>{DG.err=(e&&e.code)||tr('fel','error');dgChanged()};
   NET.db.collection('rosters').onSnapshot(s=>{DG.err='';dgSetList(s.docs.map(d=>cleanRoster(d.id,d.data())))},fail);
   NET.db.doc('dungeon/state').onSnapshot(s=>{const d=s.exists?s.data():null;dgState(d);dgChanged()},fail);
+  sgSubs();
   NET.db.doc('dungeon/news').onSnapshot(s=>{newsSet(s.exists?s.data():null);if(TAB==='start')renderStart()},()=>{});
   NET.db.doc('dungeon/wotlk').onSnapshot(s=>{wotlkSet(s.exists?s.data():null);if(TAB==='start')renderStart()},()=>{wotlkSet(null);if(TAB==='start')renderStart()});
 }
@@ -2133,10 +2316,10 @@ function playersHtml(r,can){
 function renderDungeon(){
   if(DG.play||DG.drag)return;
   const e=$('#s-dungeon'),r=curRoster(),can=canDg();
-  if(!DG.loaded){e.innerHTML=`<div class="dg-empty"><h1>${tr('Dungeon-rosters','Dungeon rosters')}</h1><p>${DG.err?tr('Kunde inte hämta sparade rosters (','Could not load saved rosters (')+esc(DG.err)+').':tr('Hämtar sparade rosters…','Loading saved rosters…')}</p></div>`;return}
+  if(!DG.loaded){e.innerHTML=`<div class="dg-empty"><h1>${'Dungeon Groups'}</h1><p>${DG.err?tr('Kunde inte hämta sparade rosters (','Could not load saved rosters (')+esc(DG.err)+').':tr('Hämtar sparade rosters…','Loading saved rosters…')}</p></div>`;return}
   if(!r){
     const now=S.phase==='final'&&can;
-    e.innerHTML=`<div class="dg-empty"><h1>${tr('Ingen sparad roster än','No saved roster yet')}</h1><p>${now?tr('Raiden är färdigdraftad. Spara rostern så kan du generera dungeon-grupper från den.','The raid is drafted. Save the roster and you can generate dungeon groups from it.'):tr('När en raid-draft är klar kan moderatorn spara rostern. Sedan genereras dungeon-grupperna här.','When a raid draft is done the moderator can save the roster. The dungeon groups are then generated here.')}</p>${now?'<button class="big" data-act="dg-save">'+tr('Spara roster','Save roster')+'</button>':'<a class="ghostbtn" href="#raid">'+tr('Till raid-draften','To the raid draft')+'</a>'}</div>`;return}
+    e.innerHTML=`<div class="dg-empty"><h1>${tr('Ingen sparad roster än','No saved roster yet')}</h1><p>${now?tr('Raiden är färdigdraftad. Spara rostern så kan du generera dungeon-grupper från den.','The raid is drafted. Save the roster and you can generate dungeon groups from it.'):tr('När draften är klar kan moderatorn spara rostern. Sedan genereras dungeon-grupperna här.','When the draft is done the moderator can save the roster. The dungeon groups are then generated here.')}</p>${now?'<button class="big" data-act="dg-save">'+tr('Spara roster','Save roster')+'</button>':'<a class="ghostbtn" href="#raid">'+tr('Till draften','To the draft')+'</a>'}</div>`;return}
   const id=r.roll?r.roll.n:'';
   if(DG.shown[r.id]!==id){
     const known=r.id in DG.shown;DG.shown[r.id]=id;

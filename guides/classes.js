@@ -116,7 +116,7 @@ function classHtml(c){
 /* all classes with their specs, also used on #guides */
 function allHtml(){
   const m=mine(),c=m&&cls(m.cls),has=m&&c.s[m.si];
-  return `${m?`<p class="c-mine" style="--c:${c.c}"><a href="${href(m.cls,m.si)}">${has?X.spec(m.cls,m.si,48):X.crest(m.cls,48)}<span><small>${tr('Du spelar','You play')}</small><b>${has?full(c,m.si):c.n}</b></span>${chev}</a></p>`:''}
+  return `${m?`<p class="c-mine" style="--c:${c.c}"><a href="${href(m.cls,m.si)}">${has?X.spec(m.cls,m.si,48):X.crest(m.cls,48)}<span><small>${tr('Du spelar','You play')}</small><b>${has?full(c,m.si):c.n}</b></span>${chev}</a></p>`:X.me()?'':`<p class="c-who"><button type="button" class="lnk" data-act="me">${tr('Välj vem du är, så får du din egen spec överst','Choose who you are to get your own spec at the top')}</button></p>`}
     <ul class="c-all">${X.classes.map(c=>`<li style="--c:${c.c}"><a class="c-n" href="${href(c.id)}">${X.crest(c.id,40)}<b>${c.n}</b></a><div>${c.s.map((s,i)=>`<a href="${href(c.id,i)}">${X.spec(c.id,i,28)}<span>${s[0]}</span></a>`).join('')}</div></li>`).join('')}</ul>`;
 }
 function load(id){
