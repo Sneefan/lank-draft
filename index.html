@@ -43,7 +43,12 @@ body.viewer .top{z-index:62}
 .bdg{padding:2px 8px;border-radius:99px;background:#1B3A4F;color:#C9ECFF;font-size:13px;font-weight:600;line-height:1.4}
 .bdg.turn{background:var(--ice);color:var(--on-ice)}
 .pop{position:relative}
-.who{margin-left:auto}
+.lang{display:flex;margin-left:auto}
+.lang button{display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;background:none;opacity:.45}
+.lang button:hover{opacity:.85}.lang button[aria-pressed=true]{opacity:1}
+.lang svg{width:26px;height:18.6px;border-radius:3px;overflow:hidden}
+.lang [aria-pressed=true] svg{outline:2px solid var(--ice);outline-offset:2px}
+.who{min-width:0;margin-left:-16px}
 .who>button{display:flex;align-items:center;gap:10px;min-height:44px;max-width:min(300px,60vw);padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px;font-weight:500;white-space:nowrap}
 .who>button:hover{border-color:var(--ice)}
 .who>button b{overflow:hidden;text-overflow:ellipsis;font-weight:500}.who>button span{color:var(--mute)}
@@ -528,6 +533,10 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
   <header class="top">
     <a class="lk" href="#start" aria-label="LANK, till startsidan"><img src="icons/emblem.png" alt="" width="36" height="36">LANK</a>
     <nav class="tabs" id="tabs" aria-label="Funktioner"></nav>
+    <div class="lang" id="lang" role="group" aria-label="Språk / Language">
+      <button type="button" data-lang="sv" lang="sv" aria-label="Svenska" title="Svenska"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#1667ad" d="M0 0h28v20H0z"/><path fill="#ffcf1c" d="M8 0h4v20H8zM0 8h28v4H0z"/></svg></button>
+      <button type="button" data-lang="en" lang="en" aria-label="English" title="English"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#1d2f6f" d="M0 0h28v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l28 20M28 0L0 20"/><path stroke="#cf1b2b" stroke-width="1.5" d="M0 0l28 20M28 0L0 20"/><path fill="#fff" d="M11 0h6v20h-6zM0 7h28v6H0z"/><path fill="#cf1b2b" d="M12.4 0h3.2v20h-3.2zM0 8.4h28v3.2H0z"/></svg></button>
+    </div>
     <div class="who pop"><button type="button" id="b-who" data-act="who" aria-haspopup="true" aria-expanded="false"></button><div class="menu" id="who-m" hidden></div></div>
   </header>
   <main>
@@ -559,14 +568,14 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
     </div>
   </div>
   <div class="fx-flash"></div>
-  <div class="fx-hint">Klicka eller tryck Space för att fortsätta</div>
+  <div class="fx-hint"></div>
 </div>
 <div id="tr" aria-live="assertive"></div>
 <div id="lu" aria-live="polite"></div>
 <div id="yt" aria-live="polite"></div>
 <div id="md"></div>
 <div id="toast" role="status"></div>
-<div id="nomod" role="status">Ingen moderator är aktiv just nu. Draften fortsätter när någon loggar in som moderator i menyn uppe till höger.</div>
+<div id="nomod" role="status"></div>
 <canvas id="fxc"></canvas>
 
 <script>
@@ -632,6 +641,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ordSv=n=>{const m=n%100,l=n%10;return n+':'+((l===1||l===2)&&m!==11&&m!==12?'a':'e')};
+const ordEn=n=>{const m=n%100,l=n%10;return n+(m>10&&m<14?'th':l===1?'st':l===2?'nd':l===3?'rd':'th')};
 const N=10, KEY='lank-wotlk-draft-v1';
 
 /* ---------- data ---------- */
@@ -649,47 +659,47 @@ const RG={
  F:'<path class="s" d="M17 3v3l-8 8-3-3 8-8z"/><path d="M4 10l6 6M7 13l-3 3"/><path d="M18 13.5v7M14.5 17h7" stroke-width="2.4"/>'
 };
 const CLASSES=[
- {id:'deathknight',n:'Death Knight',c:'#E0566E',i:'classicon_deathknight',t:'Befriad från Lich Kingens grepp. Nu är det personligt.',s:[
-  ['Blood','T','blood','Självläkande vägg av blod och is.'],
-  ['Frost','M','frost','Dual-wield och Obliterate-crits.'],
-  ['Unholy','M','unholy','Sjukdomar, ghouls och Gargoyle.']]},
- {id:'druid',n:'Druid',c:'#FF8B33',i:'classicon_druid',t:'Fyra roller, en klass. Den ultimata hybriden.',s:[
-  ['Balance','R','balance','Starfall och Eclipse-procs.'],
-  ['Feral (Bear)','T','bear','Björntank med absurd mängd HP.'],
-  ['Feral (Cat)','M','cat','Bleeds, Shred och Savage Roar.'],
-  ['Restoration','H','sprout','HoTs på hela raiden. Wild Growth!']]},
- {id:'hunter',n:'Hunter',c:'#AAD372',i:'classicon_hunter',t:'Pet, pilar och Misdirection. Toppar mätarna från dag ett.',s:[
-  ['Beast Mastery','R','wolf','Exotiska pets och Bestial Wrath.'],
-  ['Marksmanship','R','scope','Chimera Shot och Trueshot Aura.'],
-  ['Survival','R','burst','Explosive Shot och Lock and Load.']]},
- {id:'mage',n:'Mage',c:'#3FC7EB',i:'classicon_mage',t:'Glaskanon. Portaler, bord och ren skada.',s:[
-  ['Arcane','R','arcane','Arcane Blast tills manan tar slut.'],
-  ['Fire','R','fire','Hot Streak, Pyroblast. Om och om igen.'],
-  ['Frost','R','mfrost','Kyla som passar Northrend perfekt.']]},
- {id:'paladin',n:'Paladin',c:'#F48CBA',i:'classicon_paladin',t:'Ljuset självt. Tank, heal eller Ret, allt med bubbla.',s:[
-  ['Holy','H','holylight','Beacon of Light och Holy Light-spam.'],
-  ['Protection','T','crestshield','AoE-tankens kung. Consecration!'],
-  ['Retribution','M','hammer','Divine Storm och Seal of Command.']]},
- {id:'priest',n:'Priest',c:'#FFFFFF',i:'classicon_priest',t:'Sköldar, böner och skugga.',s:[
-  ['Discipline','H','bubble','Power Word: Shield på allt som rör sig.'],
-  ['Holy','H','wings','Circle of Healing och Guardian Spirit.'],
-  ['Shadow','R','eye','Mind Flay och Replenishment.']]},
- {id:'rogue',n:'Rogue',c:'#FFF468',i:'classicon_rogue',t:'Ur skuggorna, rakt in i ryggen.',s:[
-  ['Assassination','M','vial','Mutilate och gift på gift.'],
-  ['Combat','M','swords','Killing Spree och Blade Flurry.'],
-  ['Subtlety','M','mask','Shadow Dance och Shadowstep.']]},
- {id:'shaman',n:'Shaman',c:'#4C9BF0',i:'classicon_shaman',t:'Totems, Bloodlust och elementens vrede.',s:[
-  ['Elemental','R','bolt','Lava Burst och Thunderstorm.'],
-  ['Enhancement','M','axe','Maelstrom Weapon och Feral Spirits.'],
-  ['Restoration','H','waves','Chain Heal och Riptide.']]},
- {id:'warlock',n:'Warlock',c:'#A3A4F5',i:'classicon_warlock',t:'Demoner, DoTs och soulstones.',s:[
-  ['Affliction','R','spiral','Haunt och DoTs som aldrig släpper.'],
-  ['Demonology','R','horns','Metamorphosis och Felguard.'],
-  ['Destruction','R','meteor','Chaos Bolt rakt i ansiktet.']]},
- {id:'warrior',n:'Warrior',c:'#C69B6D',i:'classicon_warrior',t:'Rage, shouts och Shield Wall. Klassiker.',s:[
-  ['Arms','M','blade','Bladestorm och Mortal Strike.'],
-  ['Fury','M','axes','Titan\'s Grip: två tvåhandsvapen!'],
-  ['Protection','T','bossshield','Shield Slam och Shockwave.']]}
+ {id:'deathknight',n:'Death Knight',c:'#E0566E',i:'classicon_deathknight',t:L('Befriad från Lich Kingens grepp. Nu är det personligt.','Freed from the Lich King\'s grip. Now it\'s personal.'),s:[
+  ['Blood','T','blood',L('Självläkande vägg av blod och is.','A self-healing wall of blood and ice.')],
+  ['Frost','M','frost',L('Dual-wield och Obliterate-crits.','Dual wield and Obliterate crits.')],
+  ['Unholy','M','unholy',L('Sjukdomar, ghouls och Gargoyle.','Diseases, ghouls and a Gargoyle.')]]},
+ {id:'druid',n:'Druid',c:'#FF8B33',i:'classicon_druid',t:L('Fyra roller, en klass. Den ultimata hybriden.','Four roles, one class. The ultimate hybrid.'),s:[
+  ['Balance','R','balance',L('Starfall och Eclipse-procs.','Starfall and Eclipse procs.')],
+  ['Feral (Bear)','T','bear',L('Björntank med absurd mängd HP.','Bear tank with an absurd amount of HP.')],
+  ['Feral (Cat)','M','cat',L('Bleeds, Shred och Savage Roar.','Bleeds, Shred and Savage Roar.')],
+  ['Restoration','H','sprout',L('HoTs på hela raiden. Wild Growth!','HoTs on the whole raid. Wild Growth!')]]},
+ {id:'hunter',n:'Hunter',c:'#AAD372',i:'classicon_hunter',t:L('Pet, pilar och Misdirection. Toppar mätarna från dag ett.','Pet, arrows and Misdirection. Tops the meters from day one.'),s:[
+  ['Beast Mastery','R','wolf',L('Exotiska pets och Bestial Wrath.','Exotic pets and Bestial Wrath.')],
+  ['Marksmanship','R','scope',L('Chimera Shot och Trueshot Aura.','Chimera Shot and Trueshot Aura.')],
+  ['Survival','R','burst',L('Explosive Shot och Lock and Load.','Explosive Shot and Lock and Load.')]]},
+ {id:'mage',n:'Mage',c:'#3FC7EB',i:'classicon_mage',t:L('Glaskanon. Portaler, bord och ren skada.','Glass cannon. Portals, tables and pure damage.'),s:[
+  ['Arcane','R','arcane',L('Arcane Blast tills manan tar slut.','Arcane Blast until the mana runs out.')],
+  ['Fire','R','fire',L('Hot Streak, Pyroblast. Om och om igen.','Hot Streak, Pyroblast. Over and over again.')],
+  ['Frost','R','mfrost',L('Kyla som passar Northrend perfekt.','A chill that suits Northrend perfectly.')]]},
+ {id:'paladin',n:'Paladin',c:'#F48CBA',i:'classicon_paladin',t:L('Ljuset självt. Tank, heal eller Ret, allt med bubbla.','The Light itself. Tank, heal or Ret, all with a bubble.'),s:[
+  ['Holy','H','holylight',L('Beacon of Light och Holy Light-spam.','Beacon of Light and Holy Light spam.')],
+  ['Protection','T','crestshield',L('AoE-tankens kung. Consecration!','King of AoE tanking. Consecration!')],
+  ['Retribution','M','hammer',L('Divine Storm och Seal of Command.','Divine Storm and Seal of Command.')]]},
+ {id:'priest',n:'Priest',c:'#FFFFFF',i:'classicon_priest',t:L('Sköldar, böner och skugga.','Shields, prayers and shadow.'),s:[
+  ['Discipline','H','bubble',L('Power Word: Shield på allt som rör sig.','Power Word: Shield on everything that moves.')],
+  ['Holy','H','wings',L('Circle of Healing och Guardian Spirit.','Circle of Healing and Guardian Spirit.')],
+  ['Shadow','R','eye',L('Mind Flay och Replenishment.','Mind Flay and Replenishment.')]]},
+ {id:'rogue',n:'Rogue',c:'#FFF468',i:'classicon_rogue',t:L('Ur skuggorna, rakt in i ryggen.','Out of the shadows, straight into the back.'),s:[
+  ['Assassination','M','vial',L('Mutilate och gift på gift.','Mutilate and poison upon poison.')],
+  ['Combat','M','swords',L('Killing Spree och Blade Flurry.','Killing Spree and Blade Flurry.')],
+  ['Subtlety','M','mask',L('Shadow Dance och Shadowstep.','Shadow Dance and Shadowstep.')]]},
+ {id:'shaman',n:'Shaman',c:'#4C9BF0',i:'classicon_shaman',t:L('Totems, Bloodlust och elementens vrede.','Totems, Bloodlust and the fury of the elements.'),s:[
+  ['Elemental','R','bolt',L('Lava Burst och Thunderstorm.','Lava Burst and Thunderstorm.')],
+  ['Enhancement','M','axe',L('Maelstrom Weapon och Feral Spirits.','Maelstrom Weapon and Feral Spirits.')],
+  ['Restoration','H','waves',L('Chain Heal och Riptide.','Chain Heal and Riptide.')]]},
+ {id:'warlock',n:'Warlock',c:'#A3A4F5',i:'classicon_warlock',t:L('Demoner, DoTs och soulstones.','Demons, DoTs and soulstones.'),s:[
+  ['Affliction','R','spiral',L('Haunt och DoTs som aldrig släpper.','Haunt and DoTs that never let go.')],
+  ['Demonology','R','horns',L('Metamorphosis och Felguard.','Metamorphosis and Felguard.')],
+  ['Destruction','R','meteor',L('Chaos Bolt rakt i ansiktet.','Chaos Bolt straight to the face.')]]},
+ {id:'warrior',n:'Warrior',c:'#C69B6D',i:'classicon_warrior',t:L('Rage, shouts och Shield Wall. Klassiker.','Rage, shouts and Shield Wall. A classic.'),s:[
+  ['Arms','M','blade',L('Bladestorm och Mortal Strike.','Bladestorm and Mortal Strike.')],
+  ['Fury','M','axes',L('Titan\'s Grip: två tvåhandsvapen!','Titan\'s Grip: two two-handed weapons!')],
+  ['Protection','T','bossshield',L('Shield Slam och Shockwave.','Shield Slam and Shockwave.')]]}
 ];
 const C=Object.fromEntries(CLASSES.map(c=>[c.id,c]));
 
@@ -776,7 +786,7 @@ function rolesBar(r2,cls){
     const tot=S.comp[k],mn=minOf(k),got=ro[k],left=tot-got.length;
     const fits=r2&&left>0&&can.some(x=>slotOptions(x,cls.id).includes(k));
     const who=got.map(p=>{const q=pickOf(p);return q?'<i style="--c:'+C[q.id].c+'">'+esc(S.names[p])+'</i>':''}).join(', ');
-    return '<div class="rt'+(fits?' can':'')+'"><b>'+n.replace(' DPS','')+'</b>'+(!left?'Fullt':mn===tot?left+' av '+tot+(tot>1?' lediga':' ledig'):got.length+' valda, '+mn+' till '+tot)+(who?'<span><br>'+who+'</span>':'')+'</div>'}).join('')+'</div>';
+    return '<div class="rt'+(fits?' can':'')+'"><b>'+n.replace(' DPS','')+'</b>'+(!left?tr('Fullt','Full'):mn===tot?tr(left+' av '+tot+(tot>1?' lediga':' ledig'),left+' of '+tot+' open'):tr(got.length+' valda, '+mn+' till '+tot,got.length+' picked, '+mn+' to '+tot))+(who?'<span><br>'+who+'</span>':'')+'</div>'}).join('')+'</div>';
 }
 function roster(){
   const o2=order2(),out={};
@@ -847,29 +857,36 @@ function ask(title,body,btns){return new Promise(res=>{const m=$('#md');
   m.classList.add('on');const done=v=>{m.classList.remove('on');m.innerHTML='';mdClose=null;res(v)};mdClose=done;
   m.onclick=e=>{const b=e.target.closest('[data-v]');if(b)done(btns[+b.dataset.v].value);else if(e.target===m)done(null)};
   setTimeout(()=>{const b=m.querySelector('.pri,.tank,button');b&&b.focus()},60)})}
-const bannerHtml=(big,sub,txt,list)=>`<div><div class="tr-big">${big}</div><div class="tr-sub">${sub}</div>${txt?`<p class="tr-txt">${txt}</p>`:''}${list?`<div class="tr-list">${list}</div>`:''}<div class="tr-hint">Klicka eller tryck Space för att fortsätta</div></div>`;
+const bannerHtml=(big,sub,txt,list)=>`<div><div class="tr-big">${big}</div><div class="tr-sub">${sub}</div>${txt?`<p class="tr-txt">${txt}</p>`:''}${list?`<div class="tr-list">${list}</div>`:''}<div class="tr-hint">${tr('Klicka eller tryck Space för att fortsätta','Click or press Space to continue')}</div></div>`;
+/* an overlay in the language chosen here: Swedish at the top, English in o.en */
+const inLang=o=>LankLang.now==='en'&&o.en?{...o,...o.en}:o;
+const bannerOf=o=>{const v=inLang(o);return bannerHtml(v.big||'',v.sub||'',v.txt||'',v.list||'')};
 function bannerOn(h,fx){const b=$('#tr');b.innerHTML=h;b.classList.remove('on');b.classList.toggle('swap',fx==='swap');void b.offsetWidth;b.classList.add('on');sfx.whoosh();
   setTimeout(()=>{sfx.boom();shake();burst(W/2,H*.42,fx==='swap'?'#ffd166':'#8fdcff',fx==='swap'?260:160)},380);
   if(fx==='swap')setTimeout(()=>{sfx.boom();sfx.chime();shake();burst(W*.3,H*.55,'#ffd166',150);burst(W*.7,H*.55,'#ffffff',150);confetti(['#ffd166','#fff3c4','#ff8a1c','#ffffff'],220)},900);
   return b}
-function banner(big,sub,txt='',list='',fx=''){return new Promise(res=>{const b=bannerOn(bannerHtml(big,sub,txt,list),fx),n=ovNew({k:'bn',big,sub,txt,list,fx});
+/* mk gives [big,sub,txt,list]. It is called once per language, because the other screens can be in another language than this one. */
+function banner(mk,fx=''){return new Promise(res=>{
+  const two=LankLang.both(()=>{const[big,sub,txt='',list='']=mk();return{big,sub,txt,list}}),o={k:'bn',fx,...two.sv,en:two.en},b=bannerOn(bannerOf(o),fx),n=ovNew(o);
   let ready=false;setTimeout(()=>ready=true,800);
   closer=()=>{if(!ready)return;closer=null;b.classList.remove('on','swap');ovEnd(n);res()};b.onclick=()=>closer&&closer()})}
 
-function pickFx(o){return new Promise(async res=>{
+/* mk gives the texts of the reveal, once per language like in banner() */
+function pickFx(mk){return new Promise(async res=>{
+  const two=LankLang.both(mk),o=tr(two.sv,two.en),part=x=>({color:x.color,intro:x.intro,player:x.player,emb:x.emb,title:x.title,sub:x.sub}),head=x=>({intro:x.intro,stamp:x.stamp||''});
   const fx=$('#fx');fx.style.setProperty('--c',o.color);
   fxOpen=true;$('#fx-stamp').textContent=o.stamp||'The pick is in';$('#fx-intro').innerHTML=o.intro;$('#fx-player').innerHTML=o.player;$('#fx-emb').innerHTML=o.emb;$('#fx-name').textContent=o.title;$('#fx-sub').innerHTML=o.sub;
   fx.className='';void fx.offsetWidth;fx.className='on';
-  const n=ovNew({k:'fx',st:0,hold:false,intro:o.intro,player:o.player,stamp:o.stamp||''});
+  const n=ovNew({k:'fx',st:0,hold:false,player:o.player,...head(two.sv),en:head(two.en)});
   let stage=0,skip=false,ready=false,roll=null,hold=null;const wk=[];
   const sl=ms=>new Promise(r=>{if(skip)return r();const t=setTimeout(r,ms);wk.push(()=>{clearTimeout(t);r()})});
   closer=()=>{if(hold){const h=hold;hold=null;fx.classList.remove('hold');h();return}if(stage<3){skip=true;roll&&roll.stop();wk.splice(0).forEach(f=>f())}else if(ready){closer=null;fx.className='';fxOpen=false;pendHide=false;ovEnd(n);publish();res()}};
   fx.onclick=()=>closer&&closer();
   sfx.whoosh();await sl(260);
   stage=1;fx.classList.add('s1');ovUpd(n,{st:1});if(!skip)sfx.stamp();await sl(1250);
-  if(o.hold&&!skip){const hn=$('.fx-hint');fx.classList.add('hold');ovUpd(n,{hold:true});hn.textContent='Valet kom från mobilen · tryck Space för att avslöja';await new Promise(r=>hold=r);hn.textContent='Klicka eller tryck Space för att fortsätta';ovUpd(n,{hold:false})}
+  if(o.hold&&!skip){const hn=$('.fx-hint');fx.classList.add('hold');ovUpd(n,{hold:true});hn.textContent=tr('Valet kom från mobilen · tryck Space för att avslöja','The pick came from the phone · press Space to reveal');await new Promise(r=>hold=r);hn.textContent=tr('Klicka eller tryck Space för att fortsätta','Click or press Space to continue');ovUpd(n,{hold:false})}
   stage=2;fx.classList.add('s2');ovUpd(n,{st:2});if(!skip)roll=sfx.roll(2100);await sl(2200);roll&&roll.stop();
-  stage=3;fx.classList.add('s3');ovUpd(n,{st:3,o:{color:o.color,intro:o.intro,player:o.player,emb:o.emb,title:o.title,sub:o.sub}});sfx.boom();sfx.chime();shake();
+  stage=3;fx.classList.add('s3');ovUpd(n,{st:3,o:part(two.sv),en:{...head(two.en),o:part(two.en)}});sfx.boom();sfx.chime();shake();
   setTimeout(()=>burstAt($('#fx-emb'),o.color,200),80);
   setTimeout(()=>ready=true,450)})}
 
@@ -893,31 +910,31 @@ function autoPick(){
   if(S.phase==='draft1')opts=CLASSES.map(c=>c.id).filter(id=>classStatus(id).ok);
   else{const p=order2()[S.p2.length],id=clsOf(p);if(!id)return;opts=allowedSpecs(p,id).filter(i=>slotOptions(C[id].s[i][1],id).length>0)}
   if(!opts.length)return;
-  sel=opts[Math.floor(Math.random()*opts.length)];toast('Tiden gick ut! Valet slumpades.');lockIn();
+  sel=opts[Math.floor(Math.random()*opts.length)];toast(tr('Tiden gick ut! Valet slumpades.','Time ran out! A random pick was made.'));lockIn();
 }
 function updateClock(){
   const over=left<=0,t=!S.clock?'':over?'+'+fmt(-left):fmt(left);$$('.ckm').forEach(e=>{e.textContent=t;e.classList.toggle('warnt',!!S.clock&&left<=10)});
   const n=$('#ck-n');if(!n)return;const ck=$('#ck'),l=$('#ck-l');
-  n.textContent=t;l.textContent=!S.clock?'Ingen klocka':over?'övertid':'kvar att välja';
+  n.textContent=t;l.textContent=!S.clock?tr('Ingen klocka','No clock'):over?tr('övertid','overtime'):tr('kvar att välja','left to pick');
   ck.className='clock'+(!S.clock?'':over?' over':left<=10?' warn':'')}
 
 /* ---------- screens ---------- */
-const STEPS=[['Förberedelser',['setup']],['Lotteri',['lottery']],['Klass',['draft1']],['Spec',['draft2']],['Tradefönster',['trade']],['Klar',['final']]];
+const STEPS=[[L('Förberedelser','Setup'),['setup']],[L('Lotteri','Lottery'),['lottery']],[L('Klass','Class'),['draft1']],['Spec',['draft2']],[L('Tradefönster','Trade window'),['trade']],[L('Klar','Done'),['final']]];
 /* writes only what changed, so focus and open menus survive an update */
 const paint=(e,x)=>{if(e&&e._h!==x){e._h=x;e.innerHTML=x}};
 /* where the draft is, and the moderator's tools for it */
 function renderSteps(){
-  const l=STEPS.filter(([n])=>S.trade!==false||n!=='Tradefönster'||S.phase==='trade'),at=l.findIndex(([,p])=>p.includes(S.phase)),mod=!isPlayer();
-  paint($('#steps'),`<ol>${l.map(([n],i)=>`<li${i===at?' aria-current="step"':i<at?' class="done"':''}><i>${i<at?'✓':i+1}</i>${n}</li>`).join('')}</ol><p><span>Steg ${at+1} av ${l.length}</span> ${l[at]?l[at][0]:''}</p>
-  <div>${mod&&(S.phase.startsWith('draft')||S.phase==='trade'||S.phase==='final')?'<button type="button" class="ghostbtn" data-act="undo" title="Ångra senaste valet (Ctrl+Z)">Ångra</button>':''}${mod&&S.phase!=='setup'?'<button type="button" class="ghostbtn" data-act="restart">Ny draft</button>':''}${S.phase==='setup'?'<button type="button" class="ghostbtn" data-act="howto">Så funkar draften</button>':`<button type="button" class="ghostbtn" data-act="howto" aria-label="Så funkar draften">?</button>`}</div>`);
+  const l=STEPS.filter(([,p])=>S.trade!==false||p[0]!=='trade'||S.phase==='trade'),at=l.findIndex(([,p])=>p.includes(S.phase)),mod=!isPlayer();
+  paint($('#steps'),`<ol>${l.map(([n],i)=>`<li${i===at?' aria-current="step"':i<at?' class="done"':''}><i>${i<at?'✓':i+1}</i>${n}</li>`).join('')}</ol><p><span>${tr(`Steg ${at+1} av ${l.length}`,`Step ${at+1} of ${l.length}`)}</span> ${l[at]?l[at][0]:''}</p>
+  <div>${mod&&(S.phase.startsWith('draft')||S.phase==='trade'||S.phase==='final')?'<button type="button" class="ghostbtn" data-act="undo" title="'+tr('Ångra senaste valet (Ctrl+Z)','Undo the last pick (Ctrl+Z)')+'">'+tr('Ångra','Undo')+'</button>':''}${mod&&S.phase!=='setup'?'<button type="button" class="ghostbtn" data-act="restart">'+tr('Ny draft','New draft')+'</button>':''}${S.phase==='setup'?'<button type="button" class="ghostbtn" data-act="howto">'+tr('Så funkar draften','How the draft works')+'</button>':`<button type="button" class="ghostbtn" data-act="howto" aria-label="${tr('Så funkar draften','How the draft works')}">?</button>`}</div>`);
 }
-function howTo(){ask('Så funkar draften',`<ul class="howto">
-  <li><b>Lotteriet.</b> Ordningen slumpas och avslöjas en i taget, från första till sista valet. Den som har låst klass hamnar först i klassdraften, och därmed sist i specdraften.</li>
-  <li><b>Klass.</b> Ni väljer klass i lottad ordning. Välj på mobilen när det är din tur. Ingen ser valet förrän det avslöjas.</li>
-  <li><b>Spec.</b> Omvänd ordning. Den som valde klass sist väljer spec först.</li>
-  <li><b>Tradefönstret.</b> Den som öppnar sig för byte är med i en lottning när tiden är slut. Klass och spec lottas om mellan alla som är öppna. Ingen ser vilka de är, bara hur många.</li>
-  <li><b>Lås.</b> Med hänglåset kan moderatorn låsa en klass i förväg, eller begränsa vilka specar som går att välja. En enda spec låser helt. Den som är låst är inte med i tradefönstret.</li>
-  <li>Val som skulle göra raiden omöjlig att fylla är spärrade.</li></ul>`,[{label:'Stäng',value:1,cls:'pri'}])}
+function howTo(){ask(tr('Så funkar draften','How the draft works'),`<ul class="howto">
+  <li>${tr('<b>Lotteriet.</b> Ordningen slumpas och avslöjas en i taget, från första till sista valet. Den som har låst klass hamnar först i klassdraften, och därmed sist i specdraften.','<b>The lottery.</b> The order is random and revealed one at a time, from the first pick to the last. Anyone with a locked class goes first in the class draft, and therefore last in the spec draft.')}</li>
+  <li>${tr('<b>Klass.</b> Ni väljer klass i lottad ordning. Välj på mobilen när det är din tur. Ingen ser valet förrän det avslöjas.','<b>Class.</b> You pick classes in the drawn order. Pick on your phone when it is your turn. No one sees the pick until it is revealed.')}</li>
+  <li>${tr('<b>Spec.</b> Omvänd ordning. Den som valde klass sist väljer spec först.','<b>Spec.</b> Reverse order. Whoever picked class last picks spec first.')}</li>
+  <li>${tr('<b>Tradefönstret.</b> Den som öppnar sig för byte är med i en lottning när tiden är slut. Klass och spec lottas om mellan alla som är öppna. Ingen ser vilka de är, bara hur många.','<b>The trade window.</b> Anyone who opens up to trade takes part in a lottery when time is up. Class and spec are redrawn among everyone who is open. No one sees who they are, only how many.')}</li>
+  <li>${tr('<b>Lås.</b> Med hänglåset kan moderatorn låsa en klass i förväg, eller begränsa vilka specar som går att välja. En enda spec låser helt. Den som är låst är inte med i tradefönstret.','<b>Locks.</b> With the padlock the moderator can lock a class in advance, or limit which specs can be picked. A single spec locks completely. Anyone locked is not part of the trade window.')}</li>
+  <li>${tr('Val som skulle göra raiden omöjlig att fylla är spärrade.','Picks that would make the raid impossible to fill are blocked.')}</li></ul>`,[{label:tr('Stäng','Close'),value:1,cls:'pri'}])}
 function migrate(){
   if(!S.comp||!('T' in S.comp)||'MT' in S.comp||'F' in S.comp){S.comp={...DEF_MAX};S.min={...DEF_MIN};
     if(Array.isArray(S.p2)&&S.p2.some(x=>!SK.includes(x.slot))){S.p2=[];if(S.phase==='final')S.phase='draft2'}}
@@ -947,34 +964,34 @@ const IC={
   gear:'<svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>'};
 function pIcons(p){
   if(NET.off)return'';const on=!!NET.claims[p];
-  return(on&&!isPlayer()&&NET.nick[p]&&!(S.nicks&&S.nicks[p])?`<span title="Har ett hemligt nick">${IC.mask}</span>`:'')+(on?'<span class="on">Ansluten</span>':'<span>Inte ansluten</span>');
+  return(on&&!isPlayer()&&NET.nick[p]&&!(S.nicks&&S.nicks[p])?`<span title="${tr('Har ett hemligt nick','Has a secret nick')}">${IC.mask}</span>`:'')+(on?'<span class="on">'+tr('Ansluten','Connected')+'</span>':'<span>'+tr('Inte ansluten','Not connected')+'</span>');
 }
 /* in the order list: a dot for those who choose on their own phone */
-const pDot=p=>NET.claims[p]?'<i class="dot" title="Ansluten, väljer själv"></i>':'';
+const pDot=p=>NET.claims[p]?'<i class="dot" title="'+tr('Ansluten, väljer själv','Connected, picks for themselves')+'"></i>':'';
 function compErr(){const mn=SK.reduce((a,k)=>a+minOf(k),0),mx=SK.reduce((a,k)=>a+S.comp[k],0);
-  if(mn>N)return`Minimum blir ${mn} platser, men raiden har bara ${N}.`;
-  if(mx<N)return`Max blir ${mx} platser, men raiden behöver ${N}.`;
-  if(M_()<2)return'Minst två spelare måste vara med i draften.';
-  if(Object.values(capsFor(lockedCls())).some(v=>v<0))return'För många låsta spelare har samma klass (max per klass).';
-  {const br=baseRem();if(SK.some(k=>br[k]<0))return'De låsta spelarna tar fler platser än raiden har i någon roll.'}
-  if(Object.values(capsFor([...lockedCls(),...S.names.map((_,p)=>clsLockOf(p)&&clsLockOf(p).c).filter(Boolean)])).some(v=>v<0))return'För många låsta spelare har samma klass (max per klass).';
-  {const L=S.names.map((_,p)=>p).filter(p=>!lockOf(p)).map(p=>clsLockOf(p)?ent(p,clsLockOf(p).c):null);if(!feasible(baseRem(),L,capsFor([...lockedCls(),...L.filter(Boolean).map(e=>e.id)])))return'De låsta klasserna och specarna gör att raiden inte går att fylla.'}
-  if(!feasible(baseRem(),Array(M_()).fill(null),capsFor(lockedCls())))return'De platserna går inte att fylla med WotLK:s klasser och nuvarande max per klass.';return''}
+  if(mn>N)returntr(`Minimum blir ${mn} platser, men raiden har bara ${N}.`,`The minimum adds up to ${mn} spots, but the raid only has ${N}.`);
+  if(mx<N)returntr(`Max blir ${mx} platser, men raiden behöver ${N}.`,`The maximum adds up to ${mx} spots, but the raid needs ${N}.`);
+  if(M_()<2)returntr('Minst två spelare måste vara med i draften.','At least two players must be in the draft.');
+  if(Object.values(capsFor(lockedCls())).some(v=>v<0))returntr('För många låsta spelare har samma klass (max per klass).','Too many locked players have the same class (max per class).');
+  {const br=baseRem();if(SK.some(k=>br[k]<0))returntr('De låsta spelarna tar fler platser än raiden har i någon roll.','The locked players take more spots than the raid has in some role.')}
+  if(Object.values(capsFor([...lockedCls(),...S.names.map((_,p)=>clsLockOf(p)&&clsLockOf(p).c).filter(Boolean)])).some(v=>v<0))returntr('För många låsta spelare har samma klass (max per klass).','Too many locked players have the same class (max per class).');
+  {const L=S.names.map((_,p)=>p).filter(p=>!lockOf(p)).map(p=>clsLockOf(p)?ent(p,clsLockOf(p).c):null);if(!feasible(baseRem(),L,capsFor([...lockedCls(),...L.filter(Boolean).map(e=>e.id)])))returntr('De låsta klasserna och specarna gör att raiden inte går att fylla.','The locked classes and specs make the raid impossible to fill.')}
+  if(!feasible(baseRem(),Array(M_()).fill(null),capsFor(lockedCls())))returntr('De platserna går inte att fylla med WotLK:s klasser och nuvarande max per klass.','Those spots cannot be filled with the WotLK classes and the current max per class.');return''}
 function settingsHtml(){const mn=SK.reduce((a,k)=>a+minOf(k),0),mx=SK.reduce((a,k)=>a+S.comp[k],0),okT=mn<=N&&mx>=N;
-  const stp=(k,n,f,v)=>`<span class="stp"><small>${f==='min'?'Min':'Max'}</small><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="-1" aria-label="${f==='min'?'Lägre minimum':'Lägre max'} ${n}">−</button><span class="v">${v}</span><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="1" aria-label="${f==='min'?'Högre minimum':'Högre max'} ${n}">+</button></span>`;
-  return`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="Regler för draften"><h2>Regler för draften</h2>
-    <h3>Raidens platser</h3>
+  const stp=(k,n,f,v)=>`<span class="stp"><small>${f==='min'?'Min':'Max'}</small><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="-1" aria-label="${f==='min'?tr('Lägre minimum','Lower minimum'):tr('Lägre max','Lower max')} ${n}">−</button><span class="v">${v}</span><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="1" aria-label="${f==='min'?tr('Högre minimum','Higher minimum'):tr('Högre max','Higher max')} ${n}">+</button></span>`;
+  return`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="${tr('Regler för draften','Draft rules')}"><h2>${tr('Regler för draften','Draft rules')}</h2>
+    <h3>${tr('Raidens platser','Raid spots')}</h3>
     <div>${SLOTS.map(([k,n])=>`<div class="cr2"><b>${n}</b>${stp(k,n,'min',minOf(k))}${stp(k,n,'max',S.comp[k])}</div>`).join('')}</div>
-    <div class="tot"><span>Min ${mn} · Max ${mx}</span><span class="${okT?'good':'bad'}">Raiden: ${N} platser</span></div>
-    <p class="hint2">En färdig raid måste ha minst <i>Min</i> och högst <i>Max</i> spelare i varje roll.</p>
+    <div class="tot"><span>Min ${mn} · Max ${mx}</span><span class="${okT?'good':'bad'}">${tr(`Raiden: ${N} platser`,`The raid: ${N} spots`)}</span></div>
+    <p class="hint2">${tr('En färdig raid måste ha minst <i>Min</i> och högst <i>Max</i> spelare i varje roll.','A finished raid must have at least <i>Min</i> and at most <i>Max</i> players in each role.')}</p>
     <div class="sets">
-      <label>Max per klass<select id="max">${[[1,'1 (unika klasser)'],[2,'2'],[3,'3'],[0,'Obegränsat']].map(([v,t])=>`<option value="${v}" ${S.max===v?'selected':''}>${t}</option>`).join('')}</select></label>
-      <label>Tid per val<select id="clock">${[[0,'Av'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min'],[900,'15 min'],[1200,'20 min']].map(([v,t])=>`<option value="${v}" ${S.clock===v?'selected':''}>${t}</option>`).join('')}</select></label>
-      <label>Tradefönster<select id="trade">${[['off','Av'],['60','På · 1 min'],['120','På · 2 min'],['180','På · 3 min'],['300','På · 5 min'],['600','På · 10 min'],['0','På · ingen tidsgräns']].map(([v,t])=>`<option value="${v}" ${(S.trade===false?'off':String(S.tradeTime))===v?'selected':''}>${t}</option>`).join('')}</select></label>
+      <label>${tr('Max per klass','Max per class')}<select id="max">${[[1,tr('1 (unika klasser)','1 (unique classes)')],[2,'2'],[3,'3'],[0,tr('Obegränsat','Unlimited')]].map(([v,t])=>`<option value="${v}" ${S.max===v?'selected':''}>${t}</option>`).join('')}</select></label>
+      <label>${tr('Tid per val','Time per pick')}<select id="clock">${[[0,tr('Av','Off')],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min'],[900,'15 min'],[1200,'20 min']].map(([v,t])=>`<option value="${v}" ${S.clock===v?'selected':''}>${t}</option>`).join('')}</select></label>
+      <label>${tr('Tradefönster','Trade window')}<select id="trade">${[['off',tr('Av','Off')],['60',tr('På · 1 min','On · 1 min')],['120',tr('På · 2 min','On · 2 min')],['180',tr('På · 3 min','On · 3 min')],['300',tr('På · 5 min','On · 5 min')],['600',tr('På · 10 min','On · 10 min')],['0',tr('På · ingen tidsgräns','On · no time limit')]].map(([v,t])=>`<option value="${v}" ${(S.trade===false?'off':String(S.tradeTime))===v?'selected':''}>${t}</option>`).join('')}</select></label>
     </div>
-    <p class="hint2">När tiden för ett val går ut slumpas ett giltigt val. I tradefönstret kan spelarna öppna sig för byte. När fönstret stänger lottas klass och spec om mellan alla som är öppna.</p>
+    <p class="hint2">${tr('När tiden för ett val går ut slumpas ett giltigt val. I tradefönstret kan spelarna öppna sig för byte. När fönstret stänger lottas klass och spec om mellan alla som är öppna.','When the time for a pick runs out, a valid pick is made at random. In the trade window players can open up to trade. When the window closes, class and spec are redrawn among everyone who is open.')}</p>
     <p class="set-err" id="set-err">${compErr()}</p>
-    <div class="md-btns"><button type="button" class="pri" data-close>Klar</button></div></div>`}
+    <div class="md-btns"><button type="button" class="pri" data-close>${tr('Klar','Done')}</button></div></div>`}
 function openSettings(){
   const m=$('#md');m.innerHTML=settingsHtml();m.classList.add('on');
   const done=()=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;if(S.phase==='setup')renderSetup()};
@@ -983,25 +1000,25 @@ function openSettings(){
 }
 function refreshCfg(){const e=$('#set-err');if(e)e.textContent=compErr();validate()}
 function lockBtn(i){const l=lockOf(i),cl=clsLockOf(i);
-  if(cl){const t=C[cl.c].n+(cl.ss.length?' ('+cl.ss.map(j=>C[cl.c].s[j][0]).join(' eller ')+')':', valfri spec');return`<button type="button" class="lockb on" data-act="plock" data-i="${i}" style="--c:${C[cl.c].c}" title="Låst klass: ${t}. Klicka för att ändra." aria-label="Låst klass: ${t}">${cEmb(cl.c,38)}</button>`}
-  if(l){const t=C[l.c].s[l.s][0]+' '+C[l.c].n;return`<button type="button" class="lockb on" data-act="plock" data-i="${i}" style="--c:${C[l.c].c}" title="Låst: ${t}. Klicka för att ändra." aria-label="Låst: ${t}">${sEmb(l.c,l.s,38)}</button>`}
-  return`<button type="button" class="lockb" data-act="plock" data-i="${i}" title="Lås klass och spec i förväg" aria-label="Lås klass och spec för spelare ${i+1}">${IC.lock}</button>`}
+  if(cl){const t=C[cl.c].n+(cl.ss.length?' ('+cl.ss.map(j=>C[cl.c].s[j][0]).join(tr(' eller ',' or '))+')':tr(', valfri spec',', any spec'));return`<button type="button" class="lockb on" data-act="plock" data-i="${i}" style="--c:${C[cl.c].c}" title="${tr(`Låst klass: ${t}. Klicka för att ändra.`,`Locked class: ${t}. Click to change.`)}" aria-label="${tr(`Låst klass: ${t}`,`Locked class: ${t}`)}">${cEmb(cl.c,38)}</button>`}
+  if(l){const t=C[l.c].s[l.s][0]+' '+C[l.c].n;return`<button type="button" class="lockb on" data-act="plock" data-i="${i}" style="--c:${C[l.c].c}" title="${tr(`Låst: ${t}. Klicka för att ändra.`,`Locked: ${t}. Click to change.`)}" aria-label="${tr(`Låst: ${t}`,`Locked: ${t}`)}">${sEmb(l.c,l.s,38)}</button>`}
+  return`<button type="button" class="lockb" data-act="plock" data-i="${i}" title="${tr('Lås klass och spec i förväg','Lock class and spec in advance')}" aria-label="${tr(`Lås klass och spec för spelare ${i+1}`,`Lock class and spec for player ${i+1}`)}">${IC.lock}</button>`}
 async function lockPlayer(i){
   if(S.phase!=='setup'||!Number.isInteger(i)||i<0||i>=N)return;
   if(!S.locks)S.locks=Array(N).fill(null);
-  const cur=lockOf(i),nm=esc(S.names[i].trim()||'Spelare '+(i+1));
+  const cur=lockOf(i),nm=esc(S.names[i].trim()||tr('Spelare ','Player ')+(i+1));
   const btns=CLASSES.map(c=>({label:cEmb(c.id,34)+'<span>'+c.n+'</span>',value:c.id,cls:'lkc'}));
-  if(cur)btns.push({label:'Ta bort låset',value:'__x'});btns.push({label:'Avbryt',value:null});
-  const c=await ask('Lås klass och spec',`Välj klass för <b>${nm}</b>. Spelaren hoppar över klassdraften. Sedan väljer du spec.<span class="lkinfo"><b>Regel:</b> Det är bara tillåtet att låsa en klass om spelaren redan har en karaktär i den klassen på max level (70) sedan The Burning Crusade.</span>`,btns);
+  if(cur)btns.push({label:tr('Ta bort låset','Remove the lock'),value:'__x'});btns.push({label:tr('Avbryt','Cancel'),value:null});
+  const c=await ask(tr('Lås klass och spec','Lock class and spec'),tr(`Välj klass för <b>${nm}</b>. Spelaren hoppar över klassdraften. Sedan väljer du spec.<span class="lkinfo"><b>Regel:</b> Det är bara tillåtet att låsa en klass om spelaren redan har en karaktär i den klassen på max level (70) sedan The Burning Crusade.</span>`,`Pick a class for <b>${nm}</b>. The player skips the class draft. You choose the spec next.<span class="lkinfo"><b>Rule:</b> A class may only be locked if the player already has a max-level (70) character of that class from The Burning Crusade.</span>`),btns);
   if(c===null||c===undefined)return;
   if(c==='__x'){S.locks[i]=null;save();sfx.blip();renderSetup();return}
   const pre=rawLock(i)&&rawLock(i).c===c?rawLock(i).ss:[];
   const ss=await new Promise(res=>{const m=$('#md');
-    m.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="Välj spec"><h2>Välj spec</h2><div class="md-body"><p style="margin:0 0 10px"><b style="color:${C[c].c}">${C[c].n}</b> för ${nm}. Välj <b>en</b> spec för att låsa helt, <b>flera</b> för att spelaren bara får välja bland dem i specdraften, eller <b>ingen</b> för att bara låsa klassen.</p>
+    m.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="${tr('Välj spec','Choose spec')}"><h2>${tr('Välj spec','Choose spec')}</h2><div class="md-body"><p style="margin:0 0 10px">${tr(`<b style="color:${C[c].c}">${C[c].n}</b> för ${nm}. Välj <b>en</b> spec för att låsa helt, <b>flera</b> för att spelaren bara får välja bland dem i specdraften, eller <b>ingen</b> för att bara låsa klassen.`,`<b style="color:${C[c].c}">${C[c].n}</b> for ${nm}. Choose <b>one</b> spec to lock completely, <b>several</b> to let the player pick only among those in the spec draft, or <b>none</b> to lock just the class.`)}</p>
       <div class="md-btns" style="justify-content:stretch">${C[c].s.map((x,j)=>`<button type="button" class="lkc spc${pre.includes(j)?' on':''}" data-j="${j}" aria-pressed="${pre.includes(j)}">${sEmb(c,j,34)}<span>${x[0]} · ${ROLES[x[1]].n}</span></button>`).join('')}</div><p class="hint2" id="spc-h"></p></div>
-      <div class="md-btns"><button type="button" data-x>Avbryt</button><button type="button" class="pri" data-ok>Spara</button></div></div>`;
+      <div class="md-btns"><button type="button" data-x>${tr('Avbryt','Cancel')}</button><button type="button" class="pri" data-ok>${tr('Spara','Save')}</button></div></div>`;
     m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
-    const hint=()=>{const n=m.querySelectorAll('.spc.on').length;$('#spc-h').textContent=n===0?'Bara klassen låses. Spelaren väljer fritt i specdraften.':n===1?'Helt låst. Spelaren är inte med i draften.':`Spelaren är med i specdraften men kan bara välja bland ${n} specar.`};hint();
+    const hint=()=>{const n=m.querySelectorAll('.spc.on').length;$('#spc-h').textContent=n===0?tr('Bara klassen låses. Spelaren väljer fritt i specdraften.','Only the class is locked. The player picks freely in the spec draft.'):n===1?tr('Helt låst. Spelaren är inte med i draften.','Fully locked. The player is not in the draft.'):tr(`Spelaren är med i specdraften men kan bara välja bland ${n} specar.`,`The player is in the spec draft but can only pick among ${n} specs.`)};hint();
     m.onclick=e=>{const b=e.target.closest('.spc');if(b){b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));sfx.blip();hint();return}
       if(e.target===m||e.target.closest('[data-x]'))done(null);
       else if(e.target.closest('[data-ok]'))done([...m.querySelectorAll('.spc.on')].map(b=>+b.dataset.j))}});
@@ -1012,33 +1029,33 @@ async function lockPlayer(i){
 async function presentLocked(){const ls=lockedPs(),cs=S.names.map((_,p)=>p).filter(p=>clsLockOf(p));if(!ls.length&&!cs.length)return;
   const items=ls.map(p=>{const q=pickOf(p);return[C[q.id].c,sEmb(q.id,q.s,30),esc(S.names[p]),`${C[q.id].s[q.s][0]} ${C[q.id].n}`]})
     .concat(cs.map(p=>{const l=clsLockOf(p);return[C[l.c].c,cEmb(l.c,30),esc(S.names[p]),C[l.c].n+(l.ss.length?' · '+l.ss.map(j=>C[l.c].s[j][0]).join(' / '):'')]}));
-  await banner('Förvalda',items.length>1?'Låsta i förväg':'Låst i förväg',(ls.length?'Helt låsta är inte med i draften. ':'')+(cs.length?'Med låst klass hoppar man över klassdraften men är med i specdraften.':''),items.map(([c,e,n,t],i)=>`<span style="--c:${c};animation-delay:${.7+i*.12}s">${e}${n} <b>${t}</b></span>`).join(''))}
+  await banner(()=>[tr('Förvalda','Already set'),items.length>1?tr('Låsta i förväg','Locked in advance'):tr('Låst i förväg','Locked in advance'),(ls.length?tr('Helt låsta är inte med i draften. ','Fully locked players are not in the draft. '):'')+(cs.length?tr('Med låst klass hoppar man över klassdraften men är med i specdraften.','With a locked class you skip the class draft but take part in the spec draft.'):''),items.map(([c,e,n,t],i)=>`<span style="--c:${c};animation-delay:${.7+i*.12}s">${e}${n} <b>${t}</b></span>`).join('')])}
 /* the rules in words */
 function rulesText(){
-  const n=(k,one,many)=>{const a=minOf(k),b=S.comp[k];return a===b?a+' '+(a===1?one:many):a+' till '+b+' '+many},m=s=>s<60?s+' sekunder':s===60?'1 minut':s/60+' minuter';
-  return`${n('T','tank','tankar')}, ${n('H','healer','healers')}, ${n('M','melee','melee')}, ${n('R','ranged','ranged')}. ${S.max===1?'Unika klasser':S.max?'Högst '+S.max+' av varje klass':'Fritt antal av varje klass'}. ${S.clock?m(S.clock)[0].toUpperCase()+m(S.clock).slice(1)+' per val':'Ingen klocka'}. ${S.trade===false?'Inget tradefönster':S.tradeTime?'Tradefönster i '+m(S.tradeTime):'Tradefönster utan tidsgräns'}.`;
+  const n=(k,one,many)=>{const a=minOf(k),b=S.comp[k];return a===b?a+' '+(a===1?one:many):a+tr(' till ',' to ')+b+' '+many},m=s=>s<60?s+tr(' sekunder',' seconds'):s===60?tr('1 minut','1 minute'):s/60+tr(' minuter',' minutes');
+  return`${n('T','tank',tr('tankar','tanks'))}, ${n('H','healer','healers')}, ${n('M','melee','melee')}, ${n('R','ranged','ranged')}. ${S.max===1?tr('Unika klasser','Unique classes'):S.max?tr('Högst ','At most ')+S.max+tr(' av varje klass',' of each class'):tr('Fritt antal av varje klass','Any number of each class')}. ${S.clock?m(S.clock)[0].toUpperCase()+m(S.clock).slice(1)+tr(' per val',' per pick'):tr('Ingen klocka','No clock')}. ${S.trade===false?tr('Inget tradefönster','No trade window'):S.tradeTime?tr('Tradefönster i ','Trade window for ')+m(S.tradeTime):tr('Tradefönster utan tidsgräns','Trade window without a time limit')}.`;
 }
 function renderSetup(){
   const mod=!isPlayer();
   $('#s-setup').innerHTML=`
   <div class="cols">
     <section>
-      <div class="pg"><h1>Vilka är med?</h1>${mod?'<p class="hint2">Lås med hänglåset om någon redan har sin klass</p>':''}</div>
-      <div class="names">${S.names.map((n,i)=>`<div class="nm"><i>${i+1}</i><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="Spelare ${i+1}" autocomplete="off" aria-label="Spelare ${i+1}"${mod?'':' readonly'}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockBtn(i)}</div>`).join('')}</div>
-      <div class="rs"><p>${rulesText()}</p>${mod?'<button type="button" class="ghostbtn" data-act="settings">Ändra regler</button>':''}</div>
+      <div class="pg"><h1>${tr('Vilka är med?','Who is in?')}</h1>${mod?'<p class="hint2">'+tr('Lås med hänglåset om någon redan har sin klass','Use the padlock if someone already has their class')+'</p>':''}</div>
+      <div class="names">${S.names.map((n,i)=>`<div class="nm"><i>${i+1}</i><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}" autocomplete="off" aria-label="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}"${mod?'':' readonly'}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockBtn(i)}</div>`).join('')}</div>
+      <div class="rs"><p>${rulesText()}</p>${mod?'<button type="button" class="ghostbtn" data-act="settings">'+tr('Ändra regler','Change rules')+'</button>':''}</div>
     </section>
     <aside id="net"></aside>
   </div>
-  <div class="go"><p id="su-err"></p><button class="big" data-act="go" id="go">Starta lotteriet</button></div>`;
+  <div class="go"><p id="su-err"></p><button class="big" data-act="go" id="go">${tr('Starta lotteriet','Start the lottery')}</button></div>`;
   validate();updateNetUI();
 }
 function validate(){
   const btn=$('#go'),err=$('#su-err');if(!btn)return;
   const nm=S.names.map(x=>x.trim()),tot=SK.reduce((a,k)=>a+S.comp[k],0);let m='';
-  if(nm.some(x=>!x))m=`Fyll i alla tio namn (${nm.filter(Boolean).length}/10).`;
-  else if(new Set(nm.map(x=>x.toLowerCase())).size<N)m='Två spelare har samma namn.';
+  if(nm.some(x=>!x))m=tr(`Fyll i alla tio namn (${nm.filter(Boolean).length}/10).`,`Fill in all ten names (${nm.filter(Boolean).length}/10).`);
+  else if(new Set(nm.map(x=>x.toLowerCase())).size<N)m=tr('Två spelare har samma namn.','Two players have the same name.');
   else m=compErr();
-  err.textContent=m||'Alla tio namn är ifyllda. Ordningen lottas när du startar.';err.classList.toggle('bad',!!m);btn.disabled=!!m;
+  err.textContent=m||tr('Alla tio namn är ifyllda. Ordningen lottas när du startar.','All ten names are filled in. The order is drawn when you start.');err.classList.toggle('bad',!!m);btn.disabled=!!m;
 }
 
 function renderLottery(){
@@ -1047,16 +1064,16 @@ function renderLottery(){
   <div class="lot">
     <div class="stage" id="stage">
       <div class="st-no" id="st-gh">${done?'':S.rev+1}</div>
-      <div class="st-lbl" id="st-lbl">${done?'Ordningen är klar':'Vem får välja som nummer '+(S.rev+1)+'?'}</div>
-      <div class="st-nm" id="st-nm">${done?esc(S.names[S.order[0]])+' börjar':'Lotteriet'}</div>
-      <div class="st-sub" id="st-sub">${done?`${esc(S.names[S.order[L-1]])} väljer klass sist, men spec först.`:'Ordningen avslöjas från första till sista valet.'}</div>
+      <div class="st-lbl" id="st-lbl">${done?tr('Ordningen är klar','The order is set'):tr('Vem får välja som nummer ','Who gets pick number ')+(S.rev+1)+'?'}</div>
+      <div class="st-nm" id="st-nm">${done?esc(S.names[S.order[0]])+tr(' börjar',' goes first'):tr('Lotteriet','The lottery')}</div>
+      <div class="st-sub" id="st-sub">${done?tr(`${esc(S.names[S.order[L-1]])} väljer klass sist, men spec först.`,`${esc(S.names[S.order[L-1]])} picks class last, but spec first.`):tr('Ordningen avslöjas från första till sista valet.','The order is revealed from the first pick to the last.')}</div>
       <span class="ring"></span>
-      <div class="st-act">${done?`<button class="big" data-act="r1">Starta klassdraften</button>`:`<button class="big" data-act="reveal" id="st-btn">Avslöja nästa</button><button class="ghostbtn" data-act="revall">Avslöja resten</button>`}</div>
+      <div class="st-act">${done?`<button class="big" data-act="r1">${tr('Starta klassdraften','Start the class draft')}</button>`:`<button class="big" data-act="reveal" id="st-btn">${tr('Avslöja nästa','Reveal next')}</button><button class="ghostbtn" data-act="revall">${tr('Avslöja resten','Reveal the rest')}</button>`}</div>
       <div class="pool">${S.names.map((n,p)=>lockOf(p)?'':`<span class="chip ${inOrd(p)?'gone':''}" id="ch${p}">${esc(n)}</span>`).join('')}</div>
     </div>
-    <aside class="side"><h2>Ordning</h2>
-      <ol class="ol order">${boardLocked()}${Array.from({length:L},(_,i)=>{const p=S.order[i];return`<li class="${i<S.rev?'in':''}" id="lo${i}"><b>${i+1}</b><span class="bn">${i<S.rev?esc(S.names[p])+nickTag(p):'Inte avslöjad'}</span></li>`}).join('')}</ol>
-      <p class="hint2">Specdraften går i omvänd ordning, så nummer ${L} börjar där.</p>
+    <aside class="side"><h2>${tr('Ordning','Order')}</h2>
+      <ol class="ol order">${boardLocked()}${Array.from({length:L},(_,i)=>{const p=S.order[i];return`<li class="${i<S.rev?'in':''}" id="lo${i}"><b>${i+1}</b><span class="bn">${i<S.rev?esc(S.names[p])+nickTag(p):tr('Inte avslöjad','Not revealed')}</span></li>`}).join('')}</ol>
+      <p class="hint2">${tr(`Specdraften går i omvänd ordning, så nummer ${L} börjar där.`,`The spec draft runs in reverse order, so number ${L} goes first there.`)}</p>
     </aside>
   </div>`;
 }
@@ -1065,30 +1082,30 @@ async function revealNext(){
   if(busy||S.rev>=S.order.length)return;busy=true;
   const k=S.rev,target=S.order[k],pool=S.order.slice(k).filter(p=>!!clsLockOf(p)===!!clsLockOf(target)),st=$('#stage'),nm=$('#st-nm'),lbl=$('#st-lbl'),sub=$('#st-sub'),btn=$('#st-btn');
   btn.disabled=true;$('#st-gh').textContent=k+1;const n=ovNew({k:'roll',i:k,ph:'roll'});
-  lbl.textContent=k===0?'Första valet går till':k===S.order.length-1?'Och sist ut…':`Val nummer ${k+1}`;lbl.classList.remove('slam');void lbl.offsetWidth;lbl.classList.add('slam');
+  lbl.textContent=k===0?tr('Första valet går till','The first pick goes to'):k===S.order.length-1?tr('Och sist ut…','And last up…'):tr(`Val nummer ${k+1}`,`Pick number ${k+1}`);lbl.classList.remove('slam');void lbl.offsetWidth;lbl.classList.add('slam');
   sub.textContent='';sfx.whoosh();st.classList.remove('hit');st.classList.add('rolling');
   const dur=pool.length>1?2700:1800,roll=sfx.roll(dur);
   if(pool.length>1){let t=0,d=45,last=-1;while(t<dur-120){let p;do{p=pool[Math.floor(Math.random()*pool.length)]}while(p===last);last=p;nm.textContent=S.names[p];await wait(d);t+=d;d*=1.09}}
   else{nm.textContent='…';await wait(dur)}
   roll.stop();st.classList.remove('rolling');nm.textContent=S.names[target];st.classList.add('hit');
-  sub.textContent=k===0?'Första klassvalet är ditt!':k===S.order.length-1?'Sist i klassdraften, men först i specdraften!':`Väljer som nummer ${k+1}.`;
+  sub.textContent=k===0?tr('Första klassvalet är ditt!','The first class pick is yours!'):k===S.order.length-1?tr('Sist i klassdraften, men först i specdraften!','Last in the class draft, but first in the spec draft!'):tr(`Väljer som nummer ${k+1}.`,`Picks as number ${k+1}.`);
   sfx.boom();sfx.chime();shake();burstAt(nm,'#8fdcff',150);
   S.rev++;revealRow(k);if(OV&&OV.n===n)OV={...OV,ph:'hit'};save();
   const nick=nk(target);
-  if(nick){await wait(1300);ovUpd(n,{ph:'nick'});lbl.textContent='Även känd som…';lbl.classList.remove('slam');void lbl.offsetWidth;lbl.classList.add('slam');sfx.roll(900);await wait(950);
+  if(nick){await wait(1300);ovUpd(n,{ph:'nick'});lbl.textContent=tr('Även känd som…','Also known as…');lbl.classList.remove('slam');void lbl.offsetWidth;lbl.classList.add('slam');sfx.roll(900);await wait(950);
     sub.innerHTML=`<span class="nickrev">“${esc(nick)}”</span><br>${esc(sub.textContent)}`;sfx.stamp();sfx.chime();shake();burstAt(sub,'#ffd166',160)}
   await wait(700);busy=false;ovEnd(n);
-  if(S.rev>=S.order.length){await wait(900);renderLottery()}else{btn.disabled=false;btn.textContent='Avslöja nästa'}
+  if(S.rev>=S.order.length){await wait(900);renderLottery()}else{btn.disabled=false;btn.textContent=tr('Avslöja nästa','Reveal next')}
 }
 async function revealAll(){if(busy)return;busy=true;while(S.rev<S.order.length){const k=S.rev;S.rev++;revealRow(k);sfx.tick(true);await wait(170)}save();sfx.boom();shake();busy=false;renderLottery()}
 
 function boardItems(r2,ord,k){
   return ord.map((p,i)=>{const id=clsOf(p);let sub,cl,c='#8FD8FF';
     if(i<k){cl='done';if(r2){const x=S.p2[i];c=C[id].c;sub=C[id].s[x.s][0]+' '+C[id].n}else{c=C[S.p1[i]].c;sub=C[S.p1[i]].n}}
-    else if(i===k){cl='now';sub='Väljer nu'}else{cl='wait';sub=r2?C[id].n:clsLockOf(p)?'Förvald':'';if(r2)c=C[id].c}
+    else if(i===k){cl='now';sub=tr('Väljer nu','Picking now')}else{cl='wait';sub=r2?C[id].n:clsLockOf(p)?tr('Förvald','Preset'):'';if(r2)c=C[id].c}
     return`<li class="${cl}" style="--c:${c}"><b>${i+1}</b><span class="bn">${esc(S.names[p])}<span class="pdot" data-p="${p}">${pDot(p)}</span></span><small>${sub}</small></li>`}).join('');
 }
-function boardLocked(){return lockedPs().map(p=>{const q=pickOf(p);return`<li class="done" style="--c:${C[q.id].c}"><b title="Låst i förväg">${IC.lock}</b><span class="bn">${esc(S.names[p])}</span><small>${C[q.id].s[q.s][0]} ${C[q.id].n}</small></li>`}).join('')}
+function boardLocked(){return lockedPs().map(p=>{const q=pickOf(p);return`<li class="done" style="--c:${C[q.id].c}"><b title="${tr('Låst i förväg','Locked in advance')}">${IC.lock}</b><span class="bn">${esc(S.names[p])}</span><small>${C[q.id].s[q.s][0]} ${C[q.id].n}</small></li>`}).join('')}
 function renderDraft(){
   const r2=S.phase==='draft2',ord=r2?order2():S.order,k=r2?S.p2.length:S.p1.length,p=ord[k];
   if(p===undefined){if(isPlayer())return;S.phase=r2?(S.trade?'trade':'final'):'draft2';if(S.phase==='trade')openTrade();save();return render()}
@@ -1101,36 +1118,36 @@ function renderDraft(){
 const rolesTxt=id=>classRoles(id).map(r=>ROLES[r].n.replace(' DPS','')).join(', ');
 function classCards(){
   return CLASSES.map(c=>{const st=classStatus(c.id);
-    return`<button type="button" class="card${st.ok?'':' off'}" data-act="pick" data-v="${c.id}" style="--c:${c.c}"${st.ok?'':' aria-disabled="true"'}>${cEmb(c.id,60)}<span class="cn">${c.n}</span><span class="ct">${st.ok?rolesTxt(c.id)+(S.max!==1&&st.n?`<br>${st.n} av ${S.max||'∞'} tagna`:''):st.why==='taken'?'Tagen av '+esc(st.by):'Ingen plats i raiden'}</span></button>`}).join('');
+    return`<button type="button" class="card${st.ok?'':' off'}" data-act="pick" data-v="${c.id}" style="--c:${c.c}"${st.ok?'':' aria-disabled="true"'}>${cEmb(c.id,60)}<span class="cn">${c.n}</span><span class="ct">${st.ok?rolesTxt(c.id)+(S.max!==1&&st.n?`<br>${tr(`${st.n} av ${S.max||'∞'} tagna`,`${st.n} of ${S.max||'∞'} taken`)}`:''):st.why==='taken'?tr('Tagen av ','Taken by ')+esc(st.by):tr('Ingen plats i raiden','No spot in the raid')}</span></button>`}).join('');
 }
 function specCards(cls){
   const cp=order2()[S.p2.length],al=cp===undefined?null:allowedSpecs(cp,cls.id);
   return cls.s.map(([n,r,ic,t],i)=>{const ban=al&&!al.includes(i),ok=!ban&&slotOptions(r,cls.id).length>0;
-    return`<button type="button" class="card${ok?'':' off'}" data-act="pick" data-v="${i}" style="--c:${cls.c}"${ok?'':' aria-disabled="true"'}>${sEmb(cls.id,i,64)}<span class="cn">${n}</span><span class="rl">${ROLES[r].n}</span><span class="ct">${ok?t:ban?'Bortvald i förväg':roleFree(r,cls.id)?'Då går raiden inte att fylla':'Rollen är full'}</span></button>`}).join('');
+    return`<button type="button" class="card${ok?'':' off'}" data-act="pick" data-v="${i}" style="--c:${cls.c}"${ok?'':' aria-disabled="true"'}>${sEmb(cls.id,i,64)}<span class="cn">${n}</span><span class="rl">${ROLES[r].n}</span><span class="ct">${ok?t:ban?tr('Bortvald i förväg','Ruled out in advance'):roleFree(r,cls.id)?tr('Då går raiden inte att fylla','The raid could not be filled'):tr('Rollen är full','The role is full')}</span></button>`}).join('');
 }
 function draftHtml(r2,cls,col,p,k,nx,ord,cards){
   return`
   <div class="draft">
     <section class="dl">
-      <div class="otc"><div><p>Val ${k+1} av ${ord.length}. ${nx.length?'Härnäst: '+nx[0]:'Det är sista valet.'} <span id="otc-net"></span></p><h1>${r2?cEmb(cls.id,52):''}${esc(S.names[p])} väljer ${r2?'spec':'klass'}</h1></div>
+      <div class="otc"><div><p>${tr(`Val ${k+1} av ${ord.length}.`,`Pick ${k+1} of ${ord.length}.`)} ${nx.length?tr('Härnäst: ','Next: ')+nx[0]:tr('Det är sista valet.','This is the last pick.')} <span id="otc-net"></span></p><h1>${r2?cEmb(cls.id,52):''}${tr(`${esc(S.names[p])} väljer ${r2?'spec':'klass'}`,`${esc(S.names[p])} picks a ${r2?'spec':'class'}`)}</h1></div>
         <div class="clock" id="ck"><b id="ck-n"></b><small id="ck-l"></small></div></div>
       ${r2?rolesBar(r2,cls):''}
       <div class="cards${r2?' specs':''}">${cards}</div>
       ${isPlayer()?'':'<div class="lock" id="lock"></div>'}
     </section>
-    <aside class="side"><h2>Ordning</h2><ol class="ol">${r2?'':boardLocked()}${boardItems(r2,ord,k)}${r2?boardLocked():''}</ol>
-      ${r2?'':`<p class="hint2">Specdraften går i omvänd ordning, så ${esc(S.names[ord[ord.length-1]])} börjar där.</p>`}</aside>
+    <aside class="side"><h2>${tr('Ordning','Order')}</h2><ol class="ol">${r2?'':boardLocked()}${boardItems(r2,ord,k)}${r2?boardLocked():''}</ol>
+      ${r2?'':`<p class="hint2">${tr(`Specdraften går i omvänd ordning, så ${esc(S.names[ord[ord.length-1]])} börjar där.`,`The spec draft runs in reverse order, so ${esc(S.names[ord[ord.length-1]])} goes first there.`)}</p>`}</aside>
   </div>`;
 }
 function updateLock(){
   const l=$('#lock');if(!l)return;const r2=S.phase==='draft2',id=r2?clsOf(order2()[S.p2.length]):sel;
   const s=sel===null?null:r2?C[id].s[sel]:null,n=sel===null?'':r2?s[0]:C[id].n;
-  l.innerHTML=`<p>${sel===null?(r2?'Välj en spec.':'Välj en klass.'):r2?s[3]:C[id].t}</p><button type="button" class="big lk-btn" data-act="lock"${sel===null?' disabled':''}>Lås in${n?' '+n:''}</button>`;
+  l.innerHTML=`<p>${sel===null?(r2?tr('Välj en spec.','Pick a spec.'):tr('Välj en klass.','Pick a class.')):r2?s[3]:C[id].t}</p><button type="button" class="big lk-btn" data-act="lock"${sel===null?' disabled':''}>${tr('Lås in','Lock in')}${n?' '+n:''}</button>`;
   $$('.screen.on .card,#yt .card').forEach(x=>{const on=sel!==null&&x.dataset.v===String(sel);x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
 }
-function fxOpt1(k,p,id){const c=C[id];return{color:c.c,intro:`Med det <b>${ordSv(k+1)}</b> valet väljer`,player:esc(S.names[p])+nickTag(p),emb:cEmb(id,150),title:c.n,
-  sub:`${c.t}<br><span style="font-size:.85em;color:var(--mute)">Kan spela: ${classRoles(id).map(r=>`<span class="rl" style="--rc:${ROLES[r].c}">${ROLES[r].n}</span>`).join(' · ')}</span>`}}
-function fxOpt2(k,p,id,si,slot){const s=C[id].s[si];return{color:C[id].c,intro:`Med det <b>${ordSv(k+1)}</b> specvalet väljer`,player:esc(S.names[p])+nickTag(p),emb:combo(id,si,150,64),title:s[0],
+function fxOpt1(k,p,id){const c=C[id];return{color:c.c,intro:`${tr(`Med det <b>${ordSv(k+1)}</b> valet väljer`,`With the <b>${ordEn(k+1)}</b> pick`)}`,player:esc(S.names[p])+nickTag(p),emb:cEmb(id,150),title:c.n,
+  sub:`${c.t}<br><span style="font-size:.85em;color:var(--mute)">${tr('Kan spela:','Can play:')} ${classRoles(id).map(r=>`<span class="rl" style="--rc:${ROLES[r].c}">${ROLES[r].n}</span>`).join(' · ')}</span>`}}
+function fxOpt2(k,p,id,si,slot){const s=C[id].s[si];return{color:C[id].c,intro:`${tr(`Med det <b>${ordSv(k+1)}</b> specvalet väljer`,`With the <b>${ordEn(k+1)}</b> spec pick`)}`,player:esc(S.names[p])+nickTag(p),emb:combo(id,si,150,64),title:s[0],
   sub:`${C[id].n} · <span class="rl" style="--rc:${ROLES[SL[slot].r].c}">${SL[slot].n}</span><br><span style="font-size:.85em;color:var(--mute)">${s[3]}</span>`}}
 async function lockIn(remote){
   if(isPlayer())return submitPick();
@@ -1139,25 +1156,25 @@ async function lockIn(remote){
     if(!C[sel]||!classStatus(sel).ok){sel=null;return}
     busy=true;const k=S.p1.length,p=S.order[k],c=C[sel];
     pendHide=true;fxOpen=true;S.p1.push(sel);sel=null;save();stopClock();
-    await pickFx({...fxOpt1(k,p,c.id),hold:!!remote,...(clsLockOf(p)?{stamp:'Förvald',intro:`Låst i förväg · val <b>${k+1}</b> går automatiskt till`}:{})});
+    await pickFx(()=>({...fxOpt1(k,p,c.id),hold:!!remote,...(clsLockOf(p)?{stamp:tr('Förvald','Preset'),intro:tr(`Låst i förväg · val <b>${k+1}</b> går automatiskt till`,`Locked in advance · pick <b>${k+1}</b> goes automatically to`)}:{})}));
     busy=false;
     if(S.p1.length===S.order.length){S.phase='draft2';save();
       const o2=order2();
-      await banner('Specdraften','Nu väljer ni spec','Omvänd ordning! Den som valde klass sist väljer spec först.',o2.map((x,i)=>{const id=clsOf(x);return`<span style="--c:${C[id].c};animation-delay:${.7+i*.08}s"><b>${i+1}</b>${cEmb(id,30)}${esc(S.names[x])}</span>`}).join(''))}
+      await banner(()=>[tr('Specdraften','The spec draft'),tr('Nu väljer ni spec','Now you pick specs'),tr('Omvänd ordning! Den som valde klass sist väljer spec först.','Reverse order! Whoever picked class last picks spec first.'),o2.map((x,i)=>{const id=clsOf(x);return`<span style="--c:${C[id].c};animation-delay:${.7+i*.08}s"><b>${i+1}</b>${cEmb(id,30)}${esc(S.names[x])}</span>`}).join('')])}
     render();
   }else if(S.phase==='draft2'){
     const k=S.p2.length,p=order2()[k],id=clsOf(p),s=C[id].s[sel];if(!s||!allowedSpecs(p,id).includes(sel)){sel=null;return}const opts=slotOptions(s[1],id);
     if(!opts.length){sel=null;return}
     let slot=remote&&opts.includes(remote.slot)?remote.slot:opts[0];
     if(!remote&&opts.includes('MT')&&opts.includes('OT')){
-      slot=await ask('Vilken tankplats?',`${esc(S.names[p])} låser in <b style="color:${C[id].c}">${s[0]} ${C[id].n}</b>. Ta Main Tank eller Off Tank?`,[{label:'Main Tank',value:'MT',cls:'tank'},{label:'Off Tank',value:'OT',cls:'tank'}]);
+      slot=await ask(tr('Vilken tankplats?','Which tank spot?'),tr(`${esc(S.names[p])} låser in <b style="color:${C[id].c}">${s[0]} ${C[id].n}</b>. Ta Main Tank eller Off Tank?`,`${esc(S.names[p])} locks in <b style="color:${C[id].c}">${s[0]} ${C[id].n}</b>. Take Main Tank or Off Tank?`),[{label:'Main Tank',value:'MT',cls:'tank'},{label:'Off Tank',value:'OT',cls:'tank'}]);
       if(!slot)return;
     }
     busy=true;pendHide=true;fxOpen=true;const si=sel;S.p2.push({s:si,slot});sel=null;save();stopClock();
-    await pickFx({...fxOpt2(k,p,id,si,slot),hold:!!remote});
+    await pickFx(()=>({...fxOpt2(k,p,id,si,slot),hold:!!remote}));
     busy=false;
     if(S.p2.length===S.order.length){
-      if(S.trade){S.phase='trade';openTrade();S.tradeEnd=0;save();await banner('Tradefönstret','Vågar du vara öppen för byte?',TRADE_TXT);if(S.phase==='trade'){S.tradeEnd=S.tradeTime?Date.now()+S.tradeTime*1000:0;save()}render();return}
+      if(S.trade){S.phase='trade';openTrade();S.tradeEnd=0;save();await banner(()=>[tr('Tradefönstret','The trade window'),tr('Vågar du vara öppen för byte?','Do you dare to be open to trade?'),TRADE_TXT]);if(S.phase==='trade'){S.tradeEnd=S.tradeTime?Date.now()+S.tradeTime*1000:0;save()}render();return}
       await sealLineup();return}
     render();
   }
@@ -1172,7 +1189,7 @@ function lineupRows(){
 let luCtl=null;
 function lineupShow(v){return new Promise(async res=>{
   if(!v)busy=true;const o=$('#lu');
-  o.innerHTML=`<div class="lu-head"><span class="lk">LANK</span><b>Line-up</b><small>Wrath of the Lich King · 10-man</small></div><div class="lu-list">${lineupRows()}</div><div class="lu-hint">Klicka eller tryck Space för att fortsätta</div>`;
+  o.innerHTML=`<div class="lu-head"><span class="lk">LANK</span><b>Line-up</b><small>Wrath of the Lich King · 10-man</small></div><div class="lu-list">${lineupRows()}</div><div class="lu-hint">${tr('Klicka eller tryck Space för att fortsätta','Click or press Space to continue')}</div>`;
   o.className='on';sfx.whoosh();
   const rows=[...o.querySelectorAll('.lu')];let skip=false,done=false,shut=false;const wk=[];
   const n=v?null:ovNew({k:'lu',sk:false});
@@ -1209,21 +1226,21 @@ function tradeLottery(){
 async function sealLineup(){
   if(busy)return;busy=true;if(mdClose)mdClose(null);
   const open=S.phase==='trade'?(S.offers||[]).filter(canTrade):[];
-  if(open.length===1){S.tradeEnd=0;save();await banner('Ingen lottning',`Bara ${esc(S.names[open[0]])} vågade`,'Det behövs minst två som är öppna för byte. Alla behåller sina val.')}
+  if(open.length===1){S.tradeEnd=0;save();await banner(()=>[tr('Ingen lottning','No lottery'),tr(`Bara ${esc(S.names[open[0]])} vågade`,`Only ${esc(S.names[open[0]])} dared`),tr('Det behövs minst två som är öppna för byte. Alla behåller sina val.','At least two players must be open to trade. Everyone keeps their picks.')])}
   else if(open.length>=2){S.tradeEnd=0;save();
-    await banner('Byteslotteriet',`${open.length} spelare chansade`,'Klass och spec lottas nu om mellan alla som var öppna för byte. Ingen får behålla sin egen!');
+    await banner(()=>[tr('Byteslotteriet','The trade lottery'),tr(`${open.length} spelare chansade`,`${open.length} players took the chance`),tr('Klass och spec lottas nu om mellan alla som var öppna för byte. Ingen får behålla sin egen!','Class and spec are now redrawn among everyone who was open to trade. No one gets to keep their own!')]);
     const before=Object.fromEntries(open.map(p=>[p,pickOf(p)])),op=tradeLottery();
     if(op){S.offers=[];pendHide=false;save();
       for(let i=0;i<op.length;i++){const p=op[i],q=pickOf(p),o=before[p],s=C[q.id].s[q.s];
-        await pickFx({stamp:'Byte!',color:C[q.id].c,intro:`Byteslotteriet · ${i+1} av ${op.length} · var <b>${C[o.id].s[o.s][0]} ${C[o.id].n}</b>`,player:esc(S.names[p])+nickTag(p),emb:combo(q.id,q.s,150,64),title:s[0],
-          sub:`${C[q.id].n} · <span class="rl" style="--rc:${ROLES[SL[q.slot].r].c}">${SL[q.slot].n}</span><br><span style="font-size:.85em;color:var(--mute)">Tidigare ${esc(S.names[S.swaps[i].b])}s val</span>`})}
+        await pickFx(()=>({stamp:tr('Byte!','Trade!'),color:C[q.id].c,intro:`${tr(`Byteslotteriet · ${i+1} av ${op.length} · var <b>`,`The trade lottery · ${i+1} of ${op.length} · was <b>`)}${C[o.id].s[o.s][0]} ${C[o.id].n}</b>`,player:esc(S.names[p])+nickTag(p),emb:combo(q.id,q.s,150,64),title:s[0],
+          sub:`${C[q.id].n} · <span class="rl" style="--rc:${ROLES[SL[q.slot].r].c}">${SL[q.slot].n}</span><br><span style="font-size:.85em;color:var(--mute)">${tr(`Tidigare ${esc(S.names[S.swaps[i].b])}s val`,`Previously ${esc(S.names[S.swaps[i].b])}'s pick`)}</span>`}))}
       render();
-      await banner('BOOOM!','Så blev det','',op.map((p,i)=>{const q=pickOf(p);return`<span style="--c:${C[q.id].c};animation-delay:${.7+i*.15}s">${sEmb(q.id,q.s,34)}${esc(S.names[p])} <b>→ ${C[q.id].s[q.s][0]} ${C[q.id].n}</b></span>`}).join(''),'swap')}
+      await banner(()=>['BOOOM!',tr('Så blev det','Here is the result'),'',op.map((p,i)=>{const q=pickOf(p);return`<span style="--c:${C[q.id].c};animation-delay:${.7+i*.15}s">${sEmb(q.id,q.s,34)}${esc(S.names[p])} <b>→ ${C[q.id].s[q.s][0]} ${C[q.id].n}</b></span>`}).join('')],'swap')}
   }
   S.phase='final';S.offers=[];save();
-  await banner('Klart!','LANK:s raid är draftad','Northrend, här kommer vi.');busy=false;render();await lineupShow();
+  await banner(()=>[tr('Klart!','Done!'),tr('LANK:s raid är draftad','LANK\'s raid is drafted'),tr('Northrend, här kommer vi.','Northrend, here we come.')]);busy=false;render();await lineupShow();
 }
-const TRADE_TXT='Flagga dig som öppen för byte. När tiden är slut lottas klass och spec om mellan alla som är öppna. Du vet inte vad du får!';
+const TRADE_TXT=L('Flagga dig som öppen för byte. När tiden är slut lottas klass och spec om mellan alla som är öppna. Du vet inte vad du får!','Flag yourself as open to trade. When time is up, class and spec are redrawn at random among everyone who is open. You don\'t know what you will get!');
 function openTrade(){S.offers=[];S.swaps=[];S.tradeT=Date.now();S.tradeEnd=S.tradeTime?Date.now()+S.tradeTime*1000:0}
 const tradeLeft=()=>S.tradeEnd?Math.ceil((S.tradeEnd-hostNow())/1000):null;
 const canTrade=p=>S.order.includes(p)&&!rawLock(p);
@@ -1233,13 +1250,13 @@ function renderTrade(){
   const me=isPlayer()?mySeat():null,inD=me!==null&&canTrade(me),meOpen=inD&&S.offers.includes(me),l=tradeLeft();
   const n=openN(),ro=roster();
   $('#s-trade').innerHTML=`
-  <div class="trade"><section><h1>Vill du chansa på något annat?</h1>
+  <div class="trade"><section><h1>${tr('Vill du chansa på något annat?','Want to take a chance on something else?')}</h1>
     <div id="trc" class="${l!==null&&l<=10?'warn':''}"><b role="timer">${trTxt(l)}</b></div>
-    <p class="tr-n"><b>${n===0?'Ingen':n===1?'1 spelare':n+' spelare'}</b> är ${n>1?'öppna':'öppen'} för byte.${n?' Vilka är hemligt.':''}</p>
-    ${inD?`<button type="button" class="big${meOpen?' open':''}" data-act="${meOpen?'unoffer':'offer'}" data-p="${me}" aria-pressed="${meOpen}">${meOpen?'Du är öppen. Ångra':'Öppna mig för byte'}</button>`:me!==null?'<p class="hint2">Du är låst och är inte med i lottningen.</p>':''}
-    ${isPlayer()||S.tradeEnd?'':'<button class="big" data-act="seal">Avsluta tradefönstret</button>'}
-    <p class="hint2">${S.tradeTime||S.tradeEnd?'När tiden är slut':'När moderatorn avslutar'} lottas klass och spec om mellan alla som är öppna. Alla som är med får någon annans val. Den som är låst är inte med.</p></section>
-  <section><h2>Line-up just nu</h2><ul class="rl2">${SK.flatMap(k=>ro[k]).map(p=>{const q=pickOf(p);return q?`<li${p===me?' class="me"':''} style="--c:${C[q.id].c}">${sEmb(q.id,q.s,38)}<b>${esc(S.names[p])}${canTrade(p)?'':' <small>låst</small>'}</b><span>${C[q.id].s[q.s][0]} ${C[q.id].n}</span></li>`:''}).join('')}</ul></section></div>`;
+    <p class="tr-n">${tr(`<b>${n===0?'Ingen':n===1?'1 spelare':n+' spelare'}</b> är ${n>1?'öppna':'öppen'} för byte.${n?' Vilka är hemligt.':''}`,`<b>${n===0?'No one':n===1?'1 player':n+' players'}</b> ${n>1?'are':'is'} open to trade.${n?' Who is a secret.':''}`)}</p>
+    ${inD?`<button type="button" class="big${meOpen?' open':''}" data-act="${meOpen?'unoffer':'offer'}" data-p="${me}" aria-pressed="${meOpen}">${meOpen?tr('Du är öppen. Ångra','You are open. Undo'):tr('Öppna mig för byte','Open me to trade')}</button>`:me!==null?'<p class="hint2">'+tr('Du är låst och är inte med i lottningen.','You are locked and not part of the lottery.')+'</p>':''}
+    ${isPlayer()||S.tradeEnd?'':'<button class="big" data-act="seal">'+tr('Avsluta tradefönstret','Close the trade window')+'</button>'}
+    <p class="hint2">${tr(`${S.tradeTime||S.tradeEnd?'När tiden är slut':'När moderatorn avslutar'} lottas klass och spec om mellan alla som är öppna. Alla som är med får någon annans val. Den som är låst är inte med.`,`${S.tradeTime||S.tradeEnd?'When time is up':'When the moderator closes the window'}, class and spec are redrawn among everyone who is open. Everyone taking part gets someone else's pick. Locked players are not included.`)}</p></section>
+  <section><h2>${tr('Line-up just nu','Line-up right now')}</h2><ul class="rl2">${SK.flatMap(k=>ro[k]).map(p=>{const q=pickOf(p);return q?`<li${p===me?' class="me"':''} style="--c:${C[q.id].c}">${sEmb(q.id,q.s,38)}<b>${esc(S.names[p])}${canTrade(p)?'':' <small>'+tr('låst','locked')+'</small>'}</b><span>${C[q.id].s[q.s][0]} ${C[q.id].n}</span></li>`:''}).join('')}</ul></section></div>`;
 }
 let trLast=null;
 setInterval(()=>{
@@ -1247,7 +1264,7 @@ setInterval(()=>{
   const l=tradeLeft(),e=$('#trc');
   if(e){const v=trTxt(l),b=e.querySelector('b');if(b&&b.textContent!==v)b.textContent=v;e.classList.toggle('warn',l!==null&&l<=10)}
   if(l!==null&&l!==trLast){trLast=l;if(l>0&&l<=10)sfx.tick(l<=5)}
-  if(!isPlayer()&&l!==null&&l<=0&&!busy&&!closer){toast('Tiden är slut! Line-upen spikas.');sealLineup()}
+  if(!isPlayer()&&l!==null&&l<=0&&!busy&&!closer){toast(tr('Tiden är slut! Line-upen spikas.','Time is up! The line-up is final.'));sealLineup()}
 },250);
 async function sendTrade(kind,p){
   const me=mySeat();if(me===null){NET.joinOpen=true;viewerUI();return}
@@ -1256,34 +1273,34 @@ async function sendTrade(kind,p){
     /* show the new state at once; the moderator's next update confirms it */
     if(kind==='offer'&&!S.offers.includes(me)){S.offers=[...S.offers,me];renderTrade()}
     else if(kind==='unoffer'&&S.offers.includes(me)){S.offers=S.offers.filter(x=>x!==me);renderTrade()}
-    if(kind==='offer')toast('Du är öppen för byte. När tiden är slut lottas du om!')}catch(e){netFail(e)}
+    if(kind==='offer')toast(tr('Du är öppen för byte. När tiden är slut lottas du om!','You are open to trade. When time is up you are in the lottery!'))}catch(e){netFail(e)}
 }
 /* a roster in four columns, one per role. ps = [{n,nick,c,s}] */
 const rosterCols=ps=>`<div class="rcols">${SLOTS.map(([k,n])=>{const l=ps.filter(x=>roleOf(x)===k);return l.length?`<div><h2>${n.replace(' DPS','')}<span>${l.length}</span></h2><ul>${l.map(x=>`<li style="--c:${C[x.c].c}">${sEmb(x.c,x.s,44)}<span><b>${esc(x.n)}</b>${x.nick?`<span class="nick">“${esc(x.nick)}”</span>`:''}<small>${specName(x)}</small></span></li>`).join('')}</ul></div>`:''}).join('')}</div>`;
 function renderFinal(){
   const o2=order2(),r=savedRoster(),lg=$('#s-final .lg'),open=!!lg&&lg.open;
   $('#s-final').innerHTML=`
-  <div class="fin"><div class="fin-h"><div><h1>Raiden är satt</h1><p>${r?'Sparad som '+esc(r.name)+'.':canDg()?'Spara rostern, så kan ni göra dungeon-grupper av den.':'Northrend, här kommer vi.'}</p></div>
-    <div class="fin-act">${saveBtn()}<button class="ghostbtn tall" data-act="copy">Kopiera till Discord</button><button class="ghostbtn tall" data-act="party">Spela upp igen</button></div></div>
+  <div class="fin"><div class="fin-h"><div><h1>${tr('Raiden är satt','The raid is set')}</h1><p>${r?tr('Sparad som ','Saved as ')+esc(r.name)+'.':canDg()?tr('Spara rostern, så kan ni göra dungeon-grupper av den.','Save the roster, and you can make dungeon groups from it.'):tr('Northrend, här kommer vi.','Northrend, here we come.')}</p></div>
+    <div class="fin-act">${saveBtn()}<button class="ghostbtn tall" data-act="copy">${tr('Kopiera till Discord','Copy to Discord')}</button><button class="ghostbtn tall" data-act="party">${tr('Spela upp igen','Play again')}</button></div></div>
   ${rosterCols(finalPlayers())}
-  <details class="lg"${open?' open':''}><summary>Visa draftloggen</summary><div style="overflow-x:auto"><table class="log"><thead><tr><th>Klassval</th><th>Spelare</th><th>Klass</th><th>Specval</th><th>Spec</th><th>Plats</th></tr></thead><tbody>
+  <details class="lg"${open?' open':''}><summary>${tr('Visa draftloggen','Show the draft log')}</summary><div style="overflow-x:auto"><table class="log"><thead><tr><th>${tr('Klassval','Class pick')}</th><th>${tr('Spelare','Player')}</th><th>${tr('Klass','Class')}</th><th>${tr('Specval','Spec pick')}</th><th>Spec</th><th>${tr('Plats','Spot')}</th></tr></thead><tbody>
   ${S.order.map((p,i)=>{const id=S.p1[i],j=o2.indexOf(p),x=S.p2[j];return`<tr><td>${i+1}</td><td>${esc(S.names[p])}</td><td style="color:${C[id].c}">${C[id].n}</td><td>${j+1}</td><td>${C[id].s[x.s][0]}</td><td>${SL[x.slot].n}</td></tr>`}).join('')}
-  ${lockedPs().map(p=>{const q=pickOf(p);return`<tr><td>Låst</td><td>${esc(S.names[p])}</td><td style="color:${C[q.id].c}">${C[q.id].n}</td><td>Låst</td><td>${C[q.id].s[q.s][0]}</td><td>${SL[q.slot].n}</td></tr>`}).join('')}
+  ${lockedPs().map(p=>{const q=pickOf(p);return`<tr><td>${tr('Låst','Locked')}</td><td>${esc(S.names[p])}</td><td style="color:${C[q.id].c}">${C[q.id].n}</td><td>${tr('Låst','Locked')}</td><td>${C[q.id].s[q.s][0]}</td><td>${SL[q.slot].n}</td></tr>`}).join('')}
   </tbody></table></div></details></div>`;
 }
 function rosterText(){const ro=roster(),o2=order2();let t='**LANK – WotLK Raid Roster**\n';
   SK.forEach(k=>ro[k].forEach(p=>{const q=pickOf(p);if(!q)return;const id=q.id,x=q;t+=`${SL[k].n}: ${S.names[p]}${nk(p)?" ("+nk(p)+")":""} – ${C[id].s[x.s][0]} ${C[id].n}\n`}));
-  t+='\nDraftordning (klass): '+S.order.map((p,i)=>`${i+1}. ${S.names[p]}`).join(', ');return t}
+  t+='\n'+tr('Draftordning (klass): ','Draft order (class): ')+S.order.map((p,i)=>`${i+1}. ${S.names[p]}`).join(', ');return t}
 
 /* ---------- actions ---------- */
 function undo(){
   if(busy)return;
-  if(S.phase==='final'&&S.trade){S.phase='trade';const sw=S.swaps;openTrade();S.swaps=sw;sel=null;save();render();toast('Tradefönstret är öppet igen');return}
+  if(S.phase==='final'&&S.trade){S.phase='trade';const sw=S.swaps;openTrade();S.swaps=sw;sel=null;save();render();toast(tr('Tradefönstret är öppet igen','The trade window is open again'));return}
   if(S.phase==='final'||S.phase==='trade'){S.phase='draft2';S.p2.pop();S.offers=[]}
   else if(S.phase==='draft2'){if(S.p2.length)S.p2.pop();else{S.phase='draft1';S.p1.pop()}}
   else if(S.phase==='draft1'){if(!S.p1.length)return;S.p1.pop()}
   else return;
-  sel=null;clockKey='';save();render();toast('Senaste valet är ångrat');
+  sel=null;clockKey='';save();render();toast(tr('Senaste valet är ångrat','The last pick is undone'));
 }
 async function act(a,t){
   if(a==='who')return menuToggle($('#b-who'),$('#who-m'));
@@ -1317,10 +1334,10 @@ async function act(a,t){
     const o=[...Array(N).keys()],r=new Uint32Array(N);crypto.getRandomValues(r);for(let i=N-1;i>0;i--){const j=r[i]%(i+1);[o[i],o[j]]=[o[j],o[i]]}
     S.order=o.filter(p=>clsLockOf(p)).concat(o.filter(p=>!rawLock(p)));S.rev=0;S.p1=[];S.p2=[];S.phase='lottery';save();
     await presentLocked();
-    await banner('Lotteriet','Vem väljer först?','Ordningen är dragen. Den avslöjas nu, en i taget, från första till sista valet.');render()}
+    await banner(()=>[tr('Lotteriet','The lottery'),tr('Vem väljer först?','Who picks first?'),tr('Ordningen är dragen. Den avslöjas nu, en i taget, från första till sista valet.','The order is drawn. It is revealed now, one at a time, from the first pick to the last.')]);render()}
   else if(a==='reveal')revealNext();
   else if(a==='revall')revealAll();
-  else if(a==='r1'){S.phase='draft1';save();await banner('Klassdraften','Nu väljer ni klass','I lottad ordning. Den som väljer klass sist väljer spec först.');render()}
+  else if(a==='r1'){S.phase='draft1';save();await banner(()=>[tr('Klassdraften','The class draft'),tr('Nu väljer ni klass','Now you pick classes'),tr('I lottad ordning. Den som väljer klass sist väljer spec först.','In the drawn order. Whoever picks class last picks spec first.')]);render()}
   else if(a==='pick'){const v=S.phase==='draft2'?+t.dataset.v:t.dataset.v;
     if(t.getAttribute('aria-disabled')==='true'){sfx.deny();return}
     if(sel===v){lockIn();return}sel=v;sfx.blip();updateLock()}
@@ -1328,10 +1345,10 @@ async function act(a,t){
   else if(a==='undo')undo();
   else if(a==='mute'){sfx.muted=!sfx.muted;updateWho();if(!sfx.muted)sfx.blip()}
   else if(a==='restart'){if(busy)return;const uns=S.phase==='final'&&!savedRoster();
-    const ok=await ask('Starta en ny draft?','Alla val och lottningen nollställs. Namnen och inställningarna sparas.'+(uns?' <b>Rostern är inte sparad</b> och försvinner om du inte sparar den först.':''),[{label:'Avbryt',value:false},...(uns?[{label:'Ny draft utan att spara',value:true},{label:'Spara roster först',value:'save',cls:'pri'}]:[{label:'Ny draft',value:true,cls:'pri'}])]);
+    const ok=await ask(tr('Starta en ny draft?','Start a new draft?'),tr('Alla val och lottningen nollställs. Namnen och inställningarna sparas.','All picks and the lottery are reset. The names and settings are kept.')+(uns?tr(' <b>Rostern är inte sparad</b> och försvinner om du inte sparar den först.',' <b>The roster is not saved</b> and will be lost unless you save it first.'):''),[{label:tr('Avbryt','Cancel'),value:false},...(uns?[{label:tr('Ny draft utan att spara','New draft without saving'),value:true},{label:tr('Spara roster först','Save the roster first'),value:'save',cls:'pri'}]:[{label:tr('Ny draft','New draft'),value:true,cls:'pri'}])]);
     if(ok==='save'&&!await saveRoster())return;
     if(ok){S=fresh(S);sel=null;clockKey='';save();render()}}
-  else if(a==='copy')copyText(rosterText(),'Rostern är kopierad. Klistra in den i Discord!','Kopiera rostern')
+  else if(a==='copy')copyText(rosterText(),tr('Rostern är kopierad. Klistra in den i Discord!','The roster is copied. Paste it into Discord!'),tr('Kopiera rostern','Copy the roster'))
   else if(a==='party'){if(!busy)lineupShow()}
 }
 document.addEventListener('pointerdown',()=>sfx.unlock(),{once:true});
@@ -1393,7 +1410,7 @@ const qrSvg=(()=>{
     let best=0,bp=1e9;for(let m=0;m<8;m++){apply(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}apply(m)}
     apply(best);fmt(best);
     let d='';for(let y=0;y<sz;y++)for(let x=0;x<sz;x++)if(M[y][x])d+=`M${x+4},${y+4}h1v1h-1z`;
-    const w=sz+8;return`<svg class="qr" viewBox="0 0 ${w} ${w}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR-kod till draften"><rect width="${w}" height="${w}" fill="#fff"/><path d="${d}" fill="#04101e"/></svg>`};
+    const w=sz+8;return`<svg class="qr" viewBox="0 0 ${w} ${w}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="${tr('QR-kod till draften','QR code to the draft')}"><rect width="${w}" height="${w}" fill="#fff"/><path d="${d}" fill="#04101e"/></svg>`};
 })();
 /* ---------- live mode: secret picks from phones (db) ---------- */
 const NET={on:false,off:false,role:'player',admin:false,owner:false,db:null,user:null,uid:null,seats:{},picks:{},claims:{},nick:{},myDoc:null,loaded:false,sent:'',sentT:0,used:new Set(),rej:null,ro:false,err:'',writing:false,dirty:false,last:'',lastW:0,subH:false,subP:false,subS:false,alerted:'',skew:null,skewH:'',core:'',lastD:undefined};
@@ -1425,7 +1442,7 @@ function pubNow(){if(!NET.on||isPlayer())return;clearTimeout(pubT);flush()}
 async function flush(){
   if(!NET.on||isPlayer())return;if(NET.writing){NET.dirty=true;return}
   const d=pubState(),j=JSON.stringify(d);if(j===NET.last)return;NET.writing=true;
-  try{await NET.db.doc('game/state').set({...d,now:Date.now()});NET.last=j;NET.lastW=Date.now();NET.err=''}catch(e){NET.err=(e&&e.code)||'fel'}
+  try{await NET.db.doc('game/state').set({...d,now:Date.now()});NET.last=j;NET.lastW=Date.now();NET.err=''}catch(e){NET.err=(e&&e.code)||tr('fel','error')}
   NET.writing=false;updateNetUI();if(NET.dirty){NET.dirty=false;flush()}
 }
 /* while a clock runs, a heartbeat keeps every phone's countdown in step */
@@ -1451,7 +1468,7 @@ function checkRemote(){
   let ok=false;
   if(S.phase==='draft1')ok=typeof pk.v==='string'&&own(C,pk.v)&&classStatus(pk.v).ok;
   else{const id=clsOf(p),s=Number.isInteger(pk.v)?C[id].s[pk.v]:null;ok=!!s&&allowedSpecs(p,id).includes(pk.v)&&slotOptions(s[1],id).length>0}
-  if(!ok){NET.rej={turn:tk,t:pk.t};publish();sfx.deny();toast(S.names[p]+':s val gick inte. Hen får välja igen.');return}
+  if(!ok){NET.rej={turn:tk,t:pk.t};publish();sfx.deny();toast(S.names[p]+tr(':s val gick inte. Hen får välja igen.',': that pick did not work. They get to pick again.'));return}
   sel=null;lockIn({v:pk.v,slot:pk.slot});
 }
 function checkTrade(){
@@ -1467,32 +1484,32 @@ function checkTrade(){
   if(ch){save();render()}
 }
 async function netReset(){
-  const ok=await ask('Koppla bort alla?','Alla anslutna spelare och deras inskickade val tas bort. De kan gå med igen direkt.',[{label:'Avbryt',value:false},{label:'Koppla bort',value:true,cls:'pri'}]);if(!ok)return;
-  try{for(const id of Object.keys(NET.seats))await NET.db.doc('seats/'+id).delete();for(const id of Object.keys(NET.picks))await NET.db.doc('picks/'+id).delete();toast('Alla är bortkopplade')}catch(e){toast('Kunde inte koppla bort: '+((e&&e.code)||'fel'))}
+  const ok=await ask(tr('Koppla bort alla?','Disconnect everyone?'),tr('Alla anslutna spelare och deras inskickade val tas bort. De kan gå med igen direkt.','All connected players and the picks they sent are removed. They can join again right away.'),[{label:tr('Avbryt','Cancel'),value:false},{label:tr('Koppla bort','Disconnect'),value:true,cls:'pri'}]);if(!ok)return;
+  try{for(const id of Object.keys(NET.seats))await NET.db.doc('seats/'+id).delete();for(const id of Object.keys(NET.picks))await NET.db.doc('picks/'+id).delete();toast(tr('Alla är bortkopplade','Everyone is disconnected'))}catch(e){toast(tr('Kunde inte koppla bort: ','Could not disconnect: ')+((e&&e.code)||tr('fel','error')))}
 }
 function updateNetUI(){
   updateWho();
   const n=$('#net');
   if(n){
     const cnt=Object.keys(NET.claims).length;
-    const txt=!NET.on?(NET.off?'Kunde inte ansluta till servern, så mobilerna kan inte vara med just nu. Här väljer du åt alla.':NET.err==='timeout'?'Når inte servern än. Du kan köra draften här ändå.':'Ansluter…')
-      :'Scanna, välj ditt namn och ange gärna ett hemligt nick. Den som inte är ansluten kan ändå vara med. Då väljer moderatorn.';
-    paint(n,`<h2>Scanna och gå med</h2>${qrSvg(JOIN_URL,216)}${NET.on?`<p class="cnt">${cnt} av ${N} <span>är anslutna</span></p>`:''}<p class="hint2">${txt}</p>
-      ${NET.err&&NET.on?`<p class="set-err">Kunde inte spara (${esc(NET.err)}).</p>`:''}${cnt?'<button class="ghostbtn" data-act="netreset">Koppla bort alla</button>':''}`);
+    const txt=!NET.on?(NET.off?tr('Kunde inte ansluta till servern, så mobilerna kan inte vara med just nu. Här väljer du åt alla.','Could not connect to the server, so phones cannot join right now. You pick for everyone here.'):NET.err==='timeout'?tr('Når inte servern än. Du kan köra draften här ändå.','Cannot reach the server yet. You can run the draft here anyway.'):tr('Ansluter…','Connecting…'))
+      :tr('Scanna, välj ditt namn och ange gärna ett hemligt nick. Den som inte är ansluten kan ändå vara med. Då väljer moderatorn.','Scan, choose your name and add a secret nick if you like. Anyone not connected can still take part. The moderator then picks for them.');
+    paint(n,`<h2>${tr('Scanna och gå med','Scan to join')}</h2>${qrSvg(JOIN_URL,216)}${NET.on?`<p class="cnt">${tr(`${cnt} av ${N} <span>är anslutna</span>`,`${cnt} of ${N} <span>connected</span>`)}</p>`:''}<p class="hint2">${txt}</p>
+      ${NET.err&&NET.on?`<p class="set-err">${tr(`Kunde inte spara (${esc(NET.err)}).`,`Could not save (${esc(NET.err)}).`)}</p>`:''}${cnt?'<button class="ghostbtn" data-act="netreset">'+tr('Koppla bort alla','Disconnect everyone')+'</button>':''}`);
   }
   $$('.pico[data-p]').forEach(e=>paint(e,pIcons(+e.dataset.p)));$$('.pdot[data-p]').forEach(e=>paint(e,pDot(+e.dataset.p)));
-  const o=$('#otc-net');if(o){const p=curP();o.textContent=p!==undefined&&NET.claims[p]?'Väljer i hemlighet på mobilen.':''}
+  const o=$('#otc-net');if(o){const p=curP();o.textContent=p!==undefined&&NET.claims[p]?tr('Väljer i hemlighet på mobilen.','Picking in secret on their phone.'):''}
   if(TAB==='start')renderStart();
 }
 /* the one button in the header: who you are here, and what you can change about it */
 const joinedSeat=()=>{const d=NET.myDoc;return isPlayer()&&d&&d.gid===S.gid&&Number.isInteger(d.seat)&&d.seat>=0&&d.seat<N?d.seat:null};
 function updateWho(){
   const b=$('#b-who');if(!b)return;const s=joinedSeat();
-  paint(b,isPlayer()?(s!==null?`<b>${esc(S.names[s]||'Spelare '+(s+1))}</b><span>${NET.admin?'':'Spelare'}</span>`:'<b>Meny</b>'):`<b>${NET.off?'Utan server':'Moderator'}</b>`);
+  paint(b,isPlayer()?(s!==null?`<b>${esc(S.names[s]||tr('Spelare ','Player ')+(s+1))}</b><span>${NET.admin?'':tr('Spelare','Player')}</span>`:'<b>'+tr('Meny','Menu')+'</b>'):`<b>${NET.off?tr('Utan server','No server'):'Moderator'}</b>`);
   const it=[];
-  if(isPlayer()&&NET.loaded&&NET.uid&&S.gid)it.push(['join-open',s!==null?'Byt namn eller nick':'Välj ditt namn']);
-  it.push(['mute',sfx.muted?'Sätt på ljudet':'Stäng av ljudet']);
-  if(NET.on)it.push(isPlayer()?['modlogin','Logga in som moderator']:['role','Lämna moderatorläget']);
+  if(isPlayer()&&NET.loaded&&NET.uid&&S.gid)it.push(['join-open',s!==null?tr('Byt namn eller nick','Change name or nick'):tr('Välj ditt namn','Choose your name')]);
+  it.push(['mute',sfx.muted?tr('Sätt på ljudet','Turn sound on'):tr('Stäng av ljudet','Turn sound off')]);
+  if(NET.on)it.push(isPlayer()?['modlogin',tr('Logga in som moderator','Log in as moderator')]:['role',tr('Lämna moderatorläget','Leave moderator mode')]);
   paint($('#who-m'),it.map(([a,t])=>`<button type="button" data-act="${a}">${t}</button>`).join(''));
 }
 /* the menus in the header and at the bottom: one open at a time, closed by a click anywhere or Escape */
@@ -1522,7 +1539,7 @@ function playerSubs(){
 function demote(){
   NET.role='player';sel=null;busy=false;fxOpen=false;pendHide=false;closer=null;OV=null;luCtl=null;stopClock();clockKey='';
   if(mdClose)mdClose(null);$('#fx').className='';$('#tr').classList.remove('on');$('#lu').className='';$('#lu').innerHTML='';
-  vOv=null;NET.core='';toast('Någon annan är moderator nu. Du ser samma sak som alla andra.');
+  vOv=null;NET.core='';toast(tr('Någon annan är moderator nu. Du ser samma sak som alla andra.','Someone else is moderator now. You see the same as everyone else.'));
   playerSubs();applyState(NET.lastD,true);
 }
 function applyState(d,quiet){
@@ -1552,7 +1569,7 @@ function vFx(o,p){
 function vRoll(o,p){
   const L=Number.isInteger(S.cnt)?S.cnt:S.order.length,k=+o.i;
   const el=()=>({st:$('#stage'),nm:$('#st-nm'),lbl:$('#st-lbl'),sub:$('#st-sub'),gh:$('#st-gh')});
-  const head=(e,slam)=>{e.gh.textContent=k+1;e.lbl.textContent=k===0?'Första valet går till':k===L-1?'Och sist ut…':`Val nummer ${k+1}`;if(slam){e.lbl.classList.remove('slam');void e.lbl.offsetWidth;e.lbl.classList.add('slam')}};
+  const head=(e,slam)=>{e.gh.textContent=k+1;e.lbl.textContent=k===0?tr('Första valet går till','The first pick goes to'):k===L-1?tr('Och sist ut…','And last up…'):tr(`Val nummer ${k+1}`,`Pick number ${k+1}`);if(slam){e.lbl.classList.remove('slam');void e.lbl.offsetWidth;e.lbl.classList.add('slam')}};
   if(!p&&o.ph==='roll'){
     vRollStop();const e=el();if(!e.st)return;head(e,true);e.sub.textContent='';sfx.whoosh();e.st.classList.remove('hit');e.st.classList.add('rolling');
     const nCls=S.names.filter((_,i)=>clsLockOf(i)).length;const pool=S.names.map((_,i)=>i).filter(i=>!lockOf(i)&&!S.order.slice(0,S.rev).includes(i)&&!!clsLockOf(i)===(k<nCls));
@@ -1564,12 +1581,12 @@ function vRoll(o,p){
   if(o.ph!=='roll'&&(!p||p.ph==='roll')){
     vRollStop();const e=el(),q=S.order[k];if(!e.st||q===undefined)return;head(e,!p);
     e.st.classList.remove('rolling','hit');void e.st.offsetWidth;e.nm.textContent=S.names[q];e.st.classList.add('hit');
-    e.sub.textContent=k===0?'Första klassvalet är ditt!':k===L-1?'Sist i klassdraften, men först i specdraften!':`Väljer som nummer ${k+1}.`;
+    e.sub.textContent=k===0?tr('Första klassvalet är ditt!','The first class pick is yours!'):k===L-1?tr('Sist i klassdraften, men först i specdraften!','Last in the class draft, but first in the spec draft!'):tr(`Väljer som nummer ${k+1}.`,`Picks as number ${k+1}.`);
     if(p){sfx.boom();sfx.chime();shake();burstAt(e.nm,'#8fdcff',150)}
   }
   if(o.ph==='nick'&&(!p||p.ph!=='nick')){
     const e=el(),q=S.order[k],nick=q!==undefined&&S.nicks&&S.nicks[q];if(!e.st||!nick)return;
-    e.lbl.textContent='Även känd som…';e.lbl.classList.remove('slam');void e.lbl.offsetWidth;e.lbl.classList.add('slam');if(p)sfx.roll(900);
+    e.lbl.textContent=tr('Även känd som…','Also known as…');e.lbl.classList.remove('slam');void e.lbl.offsetWidth;e.lbl.classList.add('slam');if(p)sfx.roll(900);
     const show=()=>{const e=el();if(!e.sub||e.sub.querySelector('.nickrev'))return;e.sub.innerHTML=`<span class="nickrev">“${esc(nick)}”</span><br>${esc(e.sub.textContent)}`;if(p){sfx.stamp();sfx.chime();shake();burstAt(e.sub,'#ffd166',160)}};
     p?setTimeout(show,950):show();
   }
@@ -1584,8 +1601,8 @@ function viewerOv(o){
   }
   if(!o||!isPlayer())return;
   const same=p&&p.n===o.n?p:null;
-  if(o.k==='bn'){if(!same){const b=bannerOn(bannerHtml(o.big||'',o.sub||'',o.txt||'',o.list||''),o.fx||'');b.onclick=null}}
-  else if(o.k==='fx')vFx(o,same);
+  if(o.k==='bn'){if(!same){const b=bannerOn(bannerOf(o),o.fx||'');b.onclick=null}}
+  else if(o.k==='fx')vFx(inLang(o),same);
   else if(o.k==='lu'){if(!same){lineupShow(true);if(o.sk&&luCtl)luCtl.skip()}else if(o.sk&&!same.sk&&luCtl)luCtl.skip()}
   else if(o.k==='roll')vRoll(o,same);
 }
@@ -1594,9 +1611,9 @@ function viewerFx(a,b){
   if(!a||!b||!a.gid||a.gid!==b.gid)return;
   if(b.phase==='lottery'&&a.phase==='lottery'&&b.rev>a.rev){for(let i=a.rev;i<b.rev;i++){const li=$('#lo'+i);li&&li.classList.add('new')}if(b.rev-a.rev>1){sfx.boom();shake()}}
   if(b.phase==='trade'&&a.phase==='trade'&&b.swaps.length>a.swaps.length){const x=b.swaps[b.swaps.length-1],me=mySeat();
-    if(me!==null&&(me===x.a||me===x.b)){const q=pickOf(me);toast('Du bytte med '+b.names[me===x.a?x.b:x.a]+'! Nu spelar du '+(q?C[q.id].s[q.s][0]+' '+C[q.id].n:'något nytt')+'.');try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}}}
+    if(me!==null&&(me===x.a||me===x.b)){const q=pickOf(me);const o=b.names[me===x.a?x.b:x.a],w=q?specName({c:q.id,s:q.s}):'';toast(tr(`Du bytte med ${o}! Nu spelar du ${w||'något nytt'}.`,`You traded with ${o}! You now play ${w||'something new'}.`));try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}}}
 }
-function netFail(e){const c=(e&&e.code)||'fel';if(c==='invalid_argument'){NET.ro=true;render();toast('Du får inte välja här just nu. Ladda om sidan och försök igen.')}else toast('Det gick inte att skicka ('+c+'). Försök igen.')}
+function netFail(e){const c=(e&&e.code)||tr('fel','error');if(c==='invalid_argument'){NET.ro=true;render();toast(tr('Du får inte välja här just nu. Ladda om sidan och försök igen.','You are not allowed to pick here right now. Reload the page and try again.'))}else toast(tr('Det gick inte att skicka (','Could not send (')+c+tr('). Försök igen.','). Try again.'))}
 async function join(i){
   if(!NET.on||!NET.uid||NET.ro||!Number.isInteger(i)||i<0||i>=N)return;
   const nick=(($('#pl-nick')||{}).value||'').trim().slice(0,18);sfx.unlock();
@@ -1608,7 +1625,7 @@ async function submitPick(){
   const tk=turnKey();let slot=null;
   if(S.phase==='draft1'){if(!classStatus(sel).ok)return}
   else{const id=clsOf(me),s=C[id].s[sel];if(!s)return;const opts=slotOptions(s[1],id);if(!opts.length)return;slot=opts[0];
-    if(opts.includes('MT')&&opts.includes('OT')){slot=await ask('Vilken tankplats?',`Du låser in <b style="color:${C[id].c}">${s[0]} ${C[id].n}</b>. Main Tank eller Off Tank?`,[{label:'Main Tank',value:'MT',cls:'tank'},{label:'Off Tank',value:'OT',cls:'tank'}]);if(!slot)return}}
+    if(opts.includes('MT')&&opts.includes('OT')){slot=await ask(tr('Vilken tankplats?','Which tank spot?'),tr(`Du låser in <b style="color:${C[id].c}">${s[0]} ${C[id].n}</b>. Main Tank eller Off Tank?`,`You are locking in <b style="color:${C[id].c}">${s[0]} ${C[id].n}</b>. Main Tank or Off Tank?`),[{label:'Main Tank',value:'MT',cls:'tank'},{label:'Off Tank',value:'OT',cls:'tank'}]);if(!slot)return}}
   const t=Math.round(hostNow());
   try{await NET.db.doc('picks/'+NET.uid).set({gid:S.gid,turn:tk,v:sel,slot,t});NET.sent=tk;NET.sentT=t;sfx.stamp();shake();burst(innerWidth/2,innerHeight/2,'#ffffff',120);render()}catch(e){netFail(e)}
 }
@@ -1616,30 +1633,30 @@ function mySeat(){const d=NET.myDoc;if(!d||d.gid!==S.gid||!Number.isInteger(d.se
 let ytKey='';
 const ytMsg=(t,p,c='#8fdcff',extra='')=>`<div class="yt-box" style="--c:${c}"><div class="yt-h"><div><b>${t}</b>${p?`<small>${p}</small>`:''}</div></div>${extra}</div>`;
 function joinHtml(joined){
-  return`<div class="yt-box"><div class="yt-h"><div><b>Vem är du?</b><small>Välj ditt namn. Du ser samma sak som storskärmen och väljer här när det är din tur.</small></div></div>
-    ${NET.ro?'<p class="set-err">Du har bara läsrätt just nu. Ladda om sidan och försök igen.</p>':''}
-    <label class="pl-nick"><span>Hemligt nick (valfritt)</span><input id="pl-nick" maxlength="18" placeholder="t.ex. Frostbite" autocomplete="off" value="${esc((NET.myDoc&&NET.myDoc.nick)||'')}"></label>
-    <div class="pl-seats">${S.names.map((n,i)=>{const tk=!!NET.claims[i]&&NET.claims[i]!==NET.uid;return`<button type="button" class="seat" data-act="join" data-i="${i}" ${tk||NET.ro?'disabled':''}>${esc(n||'Spelare '+(i+1))}${tk?'<small>Upptagen</small>':''}</button>`}).join('')}</div>
-    <div class="md-btns" style="margin-top:14px">${joined?'<button type="button" data-act="leave">Lämna min plats</button>':''}<button type="button" data-act="join-close">Bara titta</button></div></div>`;
+  return`<div class="yt-box"><div class="yt-h"><div><b>${tr('Vem är du?','Who are you?')}</b><small>${tr('Välj ditt namn. Du ser samma sak som storskärmen och väljer här när det är din tur.','Choose your name. You see the same as the big screen and pick here when it is your turn.')}</small></div></div>
+    ${NET.ro?'<p class="set-err">'+tr('Du har bara läsrätt just nu. Ladda om sidan och försök igen.','You can only watch right now. Reload the page and try again.')+'</p>':''}
+    <label class="pl-nick"><span>${tr('Hemligt nick (valfritt)','Secret nick (optional)')}</span><input id="pl-nick" maxlength="18" placeholder="${tr('t.ex. Frostbite','e.g. Frostbite')}" autocomplete="off" value="${esc((NET.myDoc&&NET.myDoc.nick)||'')}"></label>
+    <div class="pl-seats">${S.names.map((n,i)=>{const tk=!!NET.claims[i]&&NET.claims[i]!==NET.uid;return`<button type="button" class="seat" data-act="join" data-i="${i}" ${tk||NET.ro?'disabled':''}>${esc(n||tr('Spelare ','Player ')+(i+1))}${tk?'<small>'+tr('Upptagen','Taken')+'</small>':''}</button>`}).join('')}</div>
+    <div class="md-btns" style="margin-top:14px">${joined?'<button type="button" data-act="leave">'+tr('Lämna min plats','Leave my spot')+'</button>':''}<button type="button" data-act="join-close">${tr('Bara titta','Just watch')}</button></div></div>`;
 }
 function viewerUI(){
   const y=$('#yt');if(!y)return;
   if(!isPlayer()){if(ytKey||y.className){y.className='';y.innerHTML='';ytKey=''}return}
   const d=NET.myDoc,joined=!!d&&d.gid===S.gid&&Number.isInteger(d.seat)&&d.seat>=0&&d.seat<N,seat=joined?d.seat:null,mine=seat!==null&&NET.claims[seat]===NET.uid;
   let key='',h='';
-  if(!NET.loaded){key='load'+NET.err;h=ytMsg('Ansluter…',NET.err==='timeout'?'Når inte draften än. Sidan försöker igen av sig själv.':'')}
-  else if(NET.err&&NET.err!=='timeout'){key='err';h=ytMsg('Ingen kontakt','Draften går inte att nå just nu.','#ff6b6b')}
-  else if(!NET.uid){key='noid';h=ytMsg('Kunde inte logga in','Anslutningen till draften misslyckades. Ladda om sidan och försök igen.')}
-  else if(!S.gid||!S.names.some(x=>x.trim())){key='wait';h=ytMsg('Snart dags','Moderatorn har inte skrivit in namnen än. Sidan uppdateras av sig själv.')}
+  if(!NET.loaded){key='load'+NET.err;h=ytMsg(tr('Ansluter…','Connecting…'),NET.err==='timeout'?tr('Når inte draften än. Sidan försöker igen av sig själv.','Cannot reach the draft yet. The page keeps trying on its own.'):'')}
+  else if(NET.err&&NET.err!=='timeout'){key='err';h=ytMsg(tr('Ingen kontakt','No connection'),tr('Draften går inte att nå just nu.','The draft cannot be reached right now.'),'#ff6b6b')}
+  else if(!NET.uid){key='noid';h=ytMsg(tr('Kunde inte logga in','Could not sign in'),tr('Anslutningen till draften misslyckades. Ladda om sidan och försök igen.','The connection to the draft failed. Reload the page and try again.'))}
+  else if(!S.gid||!S.names.some(x=>x.trim())){key='wait';h=ytMsg(tr('Snart dags','Soon'),tr('Moderatorn har inte skrivit in namnen än. Sidan uppdateras av sig själv.','The moderator has not entered the names yet. The page updates on its own.'))}
   else if(NET.joinOpen===true||(!joined&&NET.joinOpen!==false)){key='join:'+JSON.stringify(NET.claims)+NET.ro+joined;h=joinHtml(joined)}
-  else if(joined&&!mine){key='wait-seat'+!!NET.claims[seat];h=NET.claims[seat]?ytMsg('Upptagen','Någon annan hann före till den platsen.','#ff6b6b','<div class="md-btns"><button type="button" data-act="join-open">Välj igen</button></div>'):''}
+  else if(joined&&!mine){key='wait-seat'+!!NET.claims[seat];h=NET.claims[seat]?ytMsg(tr('Upptagen','Taken'),tr('Någon annan hann före till den platsen.','Someone else got to that spot first.'),'#ff6b6b','<div class="md-btns"><button type="button" data-act="join-open">'+tr('Välj igen','Choose again')+'</button></div>'):''}
   else if(mine&&S.phase.startsWith('draft')&&curP()===seat&&!S.pin&&!(S.phase==='draft1'&&clsLockOf(seat))){
     const r2=S.phase==='draft2',tk=turnKey(),rej=!!NET.rej&&NET.rej.turn===tk&&NET.rej.t===NET.sentT;
-    if(NET.sent===tk&&!rej){key='sent:'+tk;h=ytMsg('Inskickat','Ditt val är låst. Håll masken tills det avslöjas på storskärmen.','#6dfba0')}
+    if(NET.sent===tk&&!rej){key='sent:'+tk;h=ytMsg(tr('Inskickat','Sent'),tr('Ditt val är låst. Håll masken tills det avslöjas på storskärmen.','Your pick is locked. Keep a straight face until it is revealed on the big screen.'),'#6dfba0')}
     else{key='turn:'+tk+(rej?':rej':'');
       if(NET.alerted!==tk){NET.alerted=tk;sfx.horn();try{navigator.vibrate&&navigator.vibrate([120,60,220])}catch(e){}}
       const cls=r2?C[clsOf(seat)]:null,col=cls?cls.c:'#8fdcff';
-      h=`<div class="yt-box turn" style="--c:${col}"><div class="yt-h"><div><b>Din tur, ${esc(S.names[seat])}</b><small>${rej?'Ditt förra val gick inte längre. Välj igen.':r2?`Välj spec för din ${cls.n}. Ingen annan ser valet förrän det avslöjas.`:'Välj klass. Ingen annan ser valet förrän det avslöjas.'}</small></div><span class="ckm"></span></div>
+      h=`<div class="yt-box turn" style="--c:${col}"><div class="yt-h"><div><b>${tr(`Din tur, ${esc(S.names[seat])}`,`Your turn, ${esc(S.names[seat])}`)}</b><small>${rej?tr('Ditt förra val gick inte längre. Välj igen.','Your last pick was no longer possible. Pick again.'):r2?tr(`Välj spec för din ${cls.n}. Ingen annan ser valet förrän det avslöjas.`,`Pick a spec for your ${cls.n}. No one else sees the pick until it is revealed.`):tr('Välj klass. Ingen annan ser valet förrän det avslöjas.','Pick a class. No one else sees the pick until it is revealed.')}</small></div><span class="ckm"></span></div>
         ${r2?rolesBar(true,cls):''}<div class="cards ${r2?'specs':''}">${r2?specCards(cls):classCards()}</div><div class="lock" id="lock"></div></div>`}
   }
   if(key!==ytKey){
@@ -1663,29 +1680,29 @@ function takeState(d){
 const MOD_HASH='6655b203411082bd06b4dc35ffcd33bc3edccc2473a32d8519e564bc47945952';
 async function modLogin(){
   const v=await new Promise(res=>{const m=$('#md');
-    m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Moderator"><h2>Moderator</h2><div class="md-body"><p style="margin:0 0 10px">Ange moderatorlösenordet.</p><input id="mpw" type="password" autocomplete="current-password" class="cp"><p class="set-err" id="mpw-e"></p></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Logga in</button></div></form>`;
+    m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Moderator"><h2>Moderator</h2><div class="md-body"><p style="margin:0 0 10px">${tr('Ange moderatorlösenordet.','Enter the moderator password.')}</p><input id="mpw" type="password" autocomplete="current-password" class="cp"><p class="set-err" id="mpw-e"></p></div><div class="md-btns"><button type="button" data-x>${tr('Avbryt','Cancel')}</button><button type="submit" class="pri">${tr('Logga in','Log in')}</button></div></form>`;
     m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
     m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))done(null)};
     m.querySelector('form').onsubmit=async e=>{e.preventDefault();const pw=$('#mpw').value;
       const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lank:'+pw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-      if(h===MOD_HASH)done(true);else{$('#mpw-e').textContent='Fel lösenord.';sfx.deny();$('#mpw').select()}};
+      if(h===MOD_HASH)done(true);else{$('#mpw-e').textContent=tr('Fel lösenord.','Wrong password.');sfx.deny();$('#mpw').select()}};
     setTimeout(()=>{const i=$('#mpw');i&&i.focus()},60)});
   if(!v||!isPlayer())return;
   const was=NET.admin;NET.admin=true;
   if(!await becomeMod()){NET.admin=was;return}
   try{localStorage.setItem('lank-admin','1')}catch(e){}
-  toast('Du är inloggad som moderator');
+  toast(tr('Du är inloggad som moderator','You are logged in as moderator'));
 }
 async function becomeMod(){
   const d=NET.lastD,other=!!d&&!!d.hid&&d.hid!==DEV;
-  if(other){const ok=await ask('Ta över som moderator?','Den här enheten tar över och styr draften. Den som är moderator nu ser sedan samma sak som alla andra.',[{label:'Avbryt',value:false},{label:'Ta över',value:true,cls:'pri'}]);if(!ok||!isPlayer())return false}
+  if(other){const ok=await ask(tr('Ta över som moderator?','Take over as moderator?'),tr('Den här enheten tar över och styr draften. Den som är moderator nu ser sedan samma sak som alla andra.','This device takes over and runs the draft. The current moderator will then see the same as everyone else.'),[{label:tr('Avbryt','Cancel'),value:false},{label:tr('Ta över','Take over'),value:true,cls:'pri'}]);if(!ok||!isPlayer())return false}
   viewerOv(null);const y=$('#yt');y.className='';y.innerHTML='';ytKey='';
   NET.role='host';try{localStorage.setItem('lank-role','host')}catch(e){}
   sel=null;busy=false;closer=null;S=takeState(d);if(!S.gid)S.gid=rid();clockKey='';NET.last='';NET.takeT=Date.now();
   hostSubs();stateSub();save();render();return true;
 }
 async function leaveMod(){
-  const ok=await ask('Lämna moderatorläget?','Den här skärmen visar då samma sak som alla andra. Draften står still tills någon loggar in som moderator. Du behöver lösenordet för att komma tillbaka.',[{label:'Avbryt',value:false},{label:'Lämna',value:true,cls:'pri'}]);if(!ok||isPlayer())return;
+  const ok=await ask(tr('Lämna moderatorläget?','Leave moderator mode?'),tr('Den här skärmen visar då samma sak som alla andra. Draften står still tills någon loggar in som moderator. Du behöver lösenordet för att komma tillbaka.','This screen will then show the same as everyone else\'s. The draft stands still until someone logs in as moderator. You need the password to come back.'),[{label:tr('Avbryt','Cancel'),value:false},{label:tr('Lämna','Leave'),value:true,cls:'pri'}]);if(!ok||isPlayer())return;
   if(mdClose)mdClose(null);$('#fx').className='';$('#tr').classList.remove('on','swap');$('#lu').className='';$('#lu').innerHTML='';busy=false;fxOpen=false;pendHide=false;closer=null;
   NET.role='player';NET.admin=false;try{localStorage.setItem('lank-role','player');localStorage.removeItem('lank-admin')}catch(e){}
   sel=null;OV=null;stopClock();clockKey='';NET.core='';vOv=null;playerSubs();
@@ -1726,8 +1743,8 @@ async function netInit(){
    status() = a few words for the start page, badge() = [text, is it my turn] in the menus while something is going on,
    render() = draws the page (the draft draws itself, it runs whichever page is open). */
 const TABS=[
-  {id:'raid',hash:'raid',n:'Raid-draft',short:'Raid',ic:'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.400-8-4.500-8-9V6z"/>',status:()=>raidStatus(),badge:()=>myTurn()?['Din tur',true]:['lottery','draft1','draft2','trade'].includes(S.phase)&&known()?['Pågår',false]:null},
-  {id:'dungeon',hash:'dungeons',n:'Dungeon-rosters',short:'Dungeons',ic:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.500"/><path d="M2.500 20c.4-3.600 2.600-5.500 5.500-5.500s5.100 1.900 5.500 5.500M16 15c3 0 5 1.600 5.500 5"/>',status:()=>dungeonStatus(),render:()=>renderDungeon()},
+  {id:'raid',hash:'raid',n:L('Raid-draft','Raid draft'),short:'Raid',ic:'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.400-8-4.500-8-9V6z"/>',status:()=>raidStatus(),badge:()=>myTurn()?[tr('Din tur','Your turn'),true]:['lottery','draft1','draft2','trade'].includes(S.phase)&&known()?[tr('Pågår','In progress'),false]:null},
+  {id:'dungeon',hash:'dungeons',n:L('Dungeon-rosters','Dungeon rosters'),short:'Dungeons',ic:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.500"/><path d="M2.500 20c.4-3.600 2.600-5.500 5.500-5.500s5.100 1.900 5.500 5.500M16 15c3 0 5 1.600 5.500 5"/>',status:()=>dungeonStatus(),render:()=>renderDungeon()},
   {id:'guides',hash:'guides',n:'Guides',short:'Guides',ic:'<path d="M12 6c-2-1.500-5-2-8-1.500v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500c-3-.5-6 0-8 1.500zM12 6v13.500"/>',status:()=>window.LankGuides?LankGuides.status():'',render:()=>renderGuides()}
 ];
 const START={id:'start',hash:'start',n:'Start',short:'Start',ic:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',render:()=>renderStart()};
@@ -1741,7 +1758,7 @@ const myTurn=()=>ytKey.startsWith('turn');
 function updateTabs(){
   const cl=document.body.classList;[START,...TABS].forEach(t=>cl.toggle('on-'+t.id,TAB===t.id));cl.toggle('turn',TAB==='raid'&&myTurn());
   const bdg=t=>{const b=t.badge&&TAB!==t.id&&t.badge();return b?`<span class="bdg${b[1]?' turn':''}">${b[0]}</span>`:''},cur=t=>TAB===t.id?' aria-current="page"':'';
-  const more=(l,c,x)=>l.length?`<div class="pop"><button type="button" class="${c}" data-act="more" aria-haspopup="true" aria-expanded="false"${l.some(t=>t.id===TAB)?' aria-current="true"':''}>${x}Mer</button><div class="menu" hidden>${l.map(t=>`<a href="#${t.hash}"${cur(t)}>${t.n}</a>`).join('')}</div></div>`:'';
+  const more=(l,c,x)=>l.length?`<div class="pop"><button type="button" class="${c}" data-act="more" aria-haspopup="true" aria-expanded="false"${l.some(t=>t.id===TAB)?' aria-current="true"':''}>${x}${tr('Mer','More')}</button><div class="menu" hidden>${l.map(t=>`<a href="#${t.hash}"${cur(t)}>${t.n}</a>`).join('')}</div></div>`:'';
   const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   paint($('#tabs'),TABS.slice(0,5).map(t=>`<a class="tab" href="#${t.hash}"${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(TABS.slice(5),'tab',''));
   const nb=TABS.length>3?2:3;
@@ -1760,34 +1777,34 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('.top
 /* what I drafted, so that the guide opens on the right role */
 function myDraft(){const p=joinedSeat();if(p===null||S.phase!=='final')return null;const q=pickOf(p);return q?{role:C[q.id].s[q.s][1],cls:q.id}:null}
 function renderGuides(){
-  if(!window.LankGuides){paint($('#s-guides'),'<div class="dg-empty"><h1>Guides</h1><p>Guiderna gick inte att hämta. Ladda om sidan och försök igen.</p></div>');return}
+  if(!window.LankGuides){paint($('#s-guides'),'<div class="dg-empty"><h1>Guides</h1><p>'+tr('Guiderna gick inte att hämta. Ladda om sidan och försök igen.','The guides could not be loaded. Reload the page and try again.')+'</p></div>');return}
   LankGuides.render($('#s-guides'),{esc,toast,pip,crest:cEmb,roles:ROLES,classes:CLASSES,mine:myDraft});
 }
 
 /* ---------- start: the guild's home page ---------- */
 const hasNames=()=>S.names.some(x=>x.trim());
-const raidStatus=()=>!known()?'':myTurn()?'<b class="turn">Din tur</b>':S.phase==='setup'?(hasNames()?'Förbereds':'Inte startad'):S.phase==='final'?'Klar':'Pågår';
-function dungeonStatus(){const r=curRoster();if(!DG.loaded)return'';if(!r)return'Ingen roster än';const n=groupsOf(r).filter(g=>g.some(i=>i!==null)).length;return n?n+(n===1?' grupp':' grupper'):'Inga grupper än'}
+const raidStatus=()=>!known()?'':myTurn()?tr('<b class="turn">Din tur</b>','<b class="turn">Your turn</b>'):S.phase==='setup'?(hasNames()?tr('Förbereds','Being set up'):tr('Inte startad','Not started')):S.phase==='final'?tr('Klar','Done'):tr('Pågår','In progress');
+function dungeonStatus(){const r=curRoster();if(!DG.loaded)return'';if(!r)returntr('Ingen roster än','No roster yet');const n=groupsOf(r).filter(g=>g.some(i=>i!==null)).length;return n?n+(n===1?tr(' grupp',' group'):tr(' grupper',' groups')):tr('Inga grupper än','No groups yet')}
 /* what is going on right now: [line, button], or nothing at all */
 function nowLine(){
   if(!known())return null;const p=curP(),nm=p===undefined?'':esc(S.names[p]);
-  if(myTurn())return S.phase==='draft2'?['Det är din tur att välja spec.','Välj spec']:['Det är din tur att välja klass.','Välj klass'];
-  if(S.phase==='setup')return hasNames()?['Draften förbereds.'+(NET.on?` ${Object.keys(NET.claims).length} av ${N} spelare är med.`:''),isPlayer()&&joinedSeat()===null?'Gå med':'Till draften']:null;
-  if(S.phase==='lottery')return['Lotteriet pågår.','Följ lotteriet'];
-  if(S.phase==='draft1'||S.phase==='draft2')return[(S.phase==='draft1'?'Klassdraften':'Specdraften')+' pågår.'+(nm&&!S.pin?` ${nm} väljer.`:''),'Följ draften'];
-  if(S.phase==='trade')return['Tradefönstret är öppet.','Till tradefönstret'];
-  return['Draften är klar och raiden är satt.','Se raiden'];
+  if(myTurn())return S.phase==='draft2'?[tr('Det är din tur att välja spec.','It is your turn to pick a spec.'),tr('Välj spec','Pick a spec')]:[tr('Det är din tur att välja klass.','It is your turn to pick a class.'),tr('Välj klass','Pick a class')];
+  if(S.phase==='setup')return hasNames()?[tr('Draften förbereds.','The draft is being set up.')+(NET.on?tr(` ${Object.keys(NET.claims).length} av ${N} spelare är med.`,` ${Object.keys(NET.claims).length} of ${N} players have joined.`):''),isPlayer()&&joinedSeat()===null?tr('Gå med','Join'):tr('Till draften','To the draft')]:null;
+  if(S.phase==='lottery')return[tr('Lotteriet pågår.','The lottery is on.'),tr('Följ lotteriet','Follow the lottery')];
+  if(S.phase==='draft1'||S.phase==='draft2')return[(S.phase==='draft1'?tr('Klassdraften','The class draft'):tr('Specdraften','The spec draft'))+tr(' pågår.',' is on.')+(nm&&!S.pin?tr(` ${nm} väljer.`,` ${nm} is picking.`):''),tr('Följ draften','Follow the draft')];
+  if(S.phase==='trade')return[tr('Tradefönstret är öppet.','The trade window is open.'),tr('Till tradefönstret','To the trade window')];
+  return[tr('Draften är klar och raiden är satt.','The draft is done and the raid is set.'),tr('Se raiden','See the raid')];
 }
 const NEWS={text:'',t:0};
 const newsSet=d=>{NEWS.text=d&&typeof d.text==='string'?d.text.slice(0,600):'';NEWS.t=d&&+d.t||0};
 const newsHtml=()=>esc(NEWS.text).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 function renderStart(){
   const now=nowLine(),ed=canDg();
-  const news=NEWS.text||ed?`<section><div class="hd"><h2>Senaste nytt</h2>${ed?`<button type="button" class="lnk" data-act="news">${NEWS.text?'Ändra':'Skriv något'}</button>`:''}</div>${NEWS.text?`<div class="news">${newsHtml()}</div>${NEWS.t?`<p class="news-t">${new Date(NEWS.t).toLocaleDateString('sv-SE',{day:'numeric',month:'long'})}</p>`:''}`:'<p class="empty">Ett kort meddelande till guilden, som när nästa raid är. Bara moderatorer ser den här raden.</p>'}</section>`:'';
+  const news=NEWS.text||ed?`<section><div class="hd"><h2>${tr('Senaste nytt','Latest news')}</h2>${ed?`<button type="button" class="lnk" data-act="news">${NEWS.text?tr('Ändra','Edit'):tr('Skriv något','Write something')}</button>`:''}</div>${NEWS.text?`<div class="news">${newsHtml()}</div>${NEWS.t?`<p class="news-t">${new Date(NEWS.t).toLocaleDateString(LankLang.locale,{day:'numeric',month:'long'})}</p>`:''}`:'<p class="empty">'+tr('Ett kort meddelande till guilden, som när nästa raid är. Bara moderatorer ser den här raden.','A short message to the guild, like when the next raid is. Only moderators see this line.')+'</p>'}</section>`:'';
   paint($('#s-start'),`<div class="home">
-    <section class="hm"><div class="mark"><img src="icons/emblem.png" alt="LANK:s emblem" width="480" height="480"><div><h1>LANK</h1><p>Thunderstrike EU Alliance</p></div></div>${now?`<div class="nowb"><span>${now[0]}</span><a class="big" href="#raid">${now[1]}</a></div>`:''}</section>
+    <section class="hm"><div class="mark"><img src="icons/emblem.png" alt="${tr(`LANK:s emblem`,`LANK's emblem`)}" width="480" height="480"><div><h1>LANK</h1><p>Thunderstrike EU Alliance</p></div></div>${now?`<div class="nowb"><span>${now[0]}</span><a class="big" href="#raid">${now[1]}</a></div>`:''}</section>
     ${wotlkHtml()}
-    <div class="two">${news}<nav aria-label="Verktyg"><div class="hd"><h2>Verktyg</h2></div>${TABS.map(t=>`<a class="fr" href="#${t.hash}"><b>${t.n}</b><span>${t.status()}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</nav></div>
+    <div class="two">${news}<nav aria-label="${tr('Verktyg','Tools')}"><div class="hd"><h2>${tr('Verktyg','Tools')}</h2></div>${TABS.map(t=>`<a class="fr" href="#${t.hash}"><b>${t.n}</b><span>${t.status()}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</nav></div>
   </div>`);
   wotlkTick();
 }
@@ -1795,10 +1812,10 @@ function renderStart(){
 const WOTLK={t:0,loaded:false};
 const wotlkSet=d=>{const t=d&&+d.t;WOTLK.t=t>0&&t<4e12?t:0;WOTLK.loaded=true};
 const wotlkOut=()=>WOTLK.t>0&&Date.now()>=WOTLK.t;
-const wotlkDate=()=>new Date(WOTLK.t).toLocaleString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const wotlkDate=()=>new Date(WOTLK.t).toLocaleString(LankLang.locale,{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function wotlkHtml(){
   const t=WOTLK.t,out=wotlkOut();
-  return `<section class="wl${t?'':' none'}"><h2>${out?'Wrath of the Lich King är släppt!':'Wrath of the Lich King'}</h2>${out?'':`<ul role="timer" aria-label="Nedräkning">${['dagar','timmar','minuter','sekunder'].map(x=>`<li><b>?</b><span>${x}</span></li>`).join('')}</ul>`}<p>${t?wotlkDate():WOTLK.loaded?'Datumet är inte utannonserat än.':'Hämtar datumet…'}</p>${canDg()?`<button type="button" class="lnk" data-act="wotlk">${t?'Ändra datum':'Fyll i datum'}</button>`:''}</section>`;
+  return `<section class="wl${t?'':' none'}"><h2>${out?tr('Wrath of the Lich King är släppt!','Wrath of the Lich King is out!'):'Wrath of the Lich King'}</h2>${out?'':`<ul role="timer" aria-label="${tr('Nedräkning','Countdown')}">${[tr('dagar','days'),tr('timmar','hours'),tr('minuter','minutes'),tr('sekunder','seconds')].map(x=>`<li><b>?</b><span>${x}</span></li>`).join('')}</ul>`}<p>${t?wotlkDate():WOTLK.loaded?tr('Datumet är inte utannonserat än.','The date has not been announced yet.'):tr('Hämtar datumet…','Loading the date…')}</p>${canDg()?`<button type="button" class="lnk" data-act="wotlk">${t?tr('Ändra datum','Change date'):tr('Fyll i datum','Set date')}</button>`:''}</section>`;
 }
 /* only the numbers change every second, so nothing else on the page is redrawn */
 function wotlkTick(){
@@ -1810,24 +1827,24 @@ function wotlkTick(){
 setInterval(()=>{if(TAB==='start')wotlkTick()},1000);
 /* a small form in the dialog; resolves to the trimmed value of the field #mf, or null when cancelled */
 const mdForm=(title,body)=>new Promise(res=>{const m=$('#md');
-  m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="${title}"><h2>${title}</h2><div class="md-body">${body}</div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Spara</button></div></form>`;
+  m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="${title}"><h2>${title}</h2><div class="md-body">${body}</div><div class="md-btns"><button type="button" data-x>${tr('Avbryt','Cancel')}</button><button type="submit" class="pri">${tr('Spara','Save')}</button></div></form>`;
   m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
   m.onclick=e=>{if(e.target.closest('[data-x]'))done(null)};
   m.querySelector('form').onsubmit=e=>{e.preventDefault();done($('#mf').value.trim())};setTimeout(()=>{const i=$('#mf');i&&i.focus()},60)});
 async function editNews(){
   if(!canDg())return;
-  const v=await mdForm('Senaste nytt',`<label for="mf" style="display:block;margin-bottom:10px">Syns för alla på startsidan. Lämna tomt för att ta bort.</label><textarea id="mf" class="cp" maxlength="600">${esc(NEWS.text)}</textarea>`);
+  const v=await mdForm(tr('Senaste nytt','Latest news'),`<label for="mf" style="display:block;margin-bottom:10px">${tr('Syns för alla på startsidan. Lämna tomt för att ta bort.','Shown to everyone on the start page. Leave empty to remove.')}</label><textarea id="mf" class="cp" maxlength="600">${esc(NEWS.text)}</textarea>`);
   if(v===null||v===NEWS.text)return;
-  if(await dgWrite('dungeon/news',v?{text:v,t:Date.now()}:null)){if(!v||NET.off){newsSet(v?{text:v,t:Date.now()}:null);renderStart()}toast(v?'Meddelandet är sparat':'Meddelandet är borttaget')}
+  if(await dgWrite('dungeon/news',v?{text:v,t:Date.now()}:null)){if(!v||NET.off){newsSet(v?{text:v,t:Date.now()}:null);renderStart()}toast(v?tr('Meddelandet är sparat','The message is saved'):tr('Meddelandet är borttaget','The message is removed'))}
 }
 async function editWotlk(){
   if(!canDg())return;
   const loc=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
-  const v=await mdForm('När släpps WotLK?',`<label for="mf" style="display:block;margin-bottom:10px">Datum och tid enligt din klocka. Lämna tomt om datumet inte är utannonserat.</label><input id="mf" class="cp" type="datetime-local" max="2099-12-31T23:59" value="${WOTLK.t?loc(WOTLK.t):''}">`);
+  const v=await mdForm(tr('När släpps WotLK?','When is WotLK released?'),`<label for="mf" style="display:block;margin-bottom:10px">${tr('Datum och tid enligt din klocka. Lämna tomt om datumet inte är utannonserat.','Date and time by your clock. Leave empty if the date has not been announced.')}</label><input id="mf" class="cp" type="datetime-local" max="2099-12-31T23:59" value="${WOTLK.t?loc(WOTLK.t):''}">`);
   if(v===null||v===(WOTLK.t?loc(WOTLK.t):''))return;
   const t=v?new Date(v).getTime():0,d=t?{t}:null;
-  if(v&&!t)return toast('Datumet gick inte att läsa.');
-  if(await dgWrite('dungeon/wotlk',d)){wotlkSet(d);renderStart();toast(t?'Nedräkningen är sparad':'Datumet är borttaget')}
+  if(v&&!t)return toast(tr('Datumet gick inte att läsa.','The date could not be read.'));
+  if(await dgWrite('dungeon/wotlk',d)){wotlkSet(d);renderStart();toast(t?tr('Nedräkningen är sparad','The countdown is saved'):tr('Datumet är borttaget','The date is removed'))}
 }
 
 /* ---------- saved rosters and dungeon groups ----------
@@ -1864,7 +1881,7 @@ function dgChanged(){
 const dgState=d=>{DG.rid=d&&typeof d.rid==='string'?d.rid:'';DG.mode=d&&d.mode==='fill'?'fill':'even';DG.pick=d&&d.pick==='best'?'best':'random'};
 const saveState=v=>dgWrite('dungeon/state',{rid:DG.rid,mode:DG.mode,pick:DG.pick,...v});
 function dgSubs(){
-  const fail=e=>{DG.err=(e&&e.code)||'fel';dgChanged()};
+  const fail=e=>{DG.err=(e&&e.code)||tr('fel','error');dgChanged()};
   NET.db.collection('rosters').onSnapshot(s=>{DG.err='';dgSetList(s.docs.map(d=>cleanRoster(d.id,d.data())))},fail);
   NET.db.doc('dungeon/state').onSnapshot(s=>{const d=s.exists?s.data():null;dgState(d);dgChanged()},fail);
   NET.db.doc('dungeon/news').onSnapshot(s=>{newsSet(s.exists?s.data():null);if(TAB==='start')renderStart()},()=>{});
@@ -1877,10 +1894,10 @@ async function dgWrite(path,v){
   if(NET.off){
     const [k,id]=path.split('/');
     if(id==='news')newsSet(v);else if(id==='wotlk')wotlkSet(v);else if(k==='dungeon')dgState(v);else{const l=DG.list.filter(x=>x.id!==id);if(v)l.push(cleanRoster(id,v));DG.list=l}
-    try{localStorage.setItem(DG_KEY,JSON.stringify({rid:DG.rid,mode:DG.mode,pick:DG.pick,list:DG.list,news:NEWS,wotlk:{t:WOTLK.t}}))}catch(e){toast('Kunde inte spara i webbläsaren.');return false}
+    try{localStorage.setItem(DG_KEY,JSON.stringify({rid:DG.rid,mode:DG.mode,pick:DG.pick,list:DG.list,news:NEWS,wotlk:{t:WOTLK.t}}))}catch(e){toast(tr('Kunde inte spara i webbläsaren.','Could not save in the browser.'));return false}
     dgSetList(DG.list);return true;
   }
-  try{const r=NET.db.doc(path);await(v?r.set(v):r.delete());return true}catch(e){toast('Kunde inte spara ('+((e&&e.code)||'fel')+'). Försök igen.');return false}
+  try{const r=NET.db.doc(path);await(v?r.set(v):r.delete());return true}catch(e){toast(tr('Kunde inte spara (','Could not save (')+((e&&e.code)||tr('fel','error'))+tr('). Försök igen.','). Try again.'));return false}
 }
 
 /* the finished draft as roster players, tanks first */
@@ -1890,11 +1907,11 @@ const savedRoster=()=>{const g=finalSig();return DG.list.find(x=>x.sig===g)||nul
 function saveBtn(){
   if(S.phase!=='final')return'';
   const r=savedRoster();
-  if(r)return`<button class="big" data-act="dg-open" data-id="${esc(r.id)}">${canDg()?'Generera':'Visa'} dungeon-grupper</button>`;
-  return canDg()&&DG.loaded?'<button class="big" data-act="dg-save">Spara roster</button>':'';
+  if(r)return`<button class="big" data-act="dg-open" data-id="${esc(r.id)}">${tr(`${canDg()?'Generera':'Visa'} dungeon-grupper`,`${canDg()?'Generate':'Show'} dungeon groups`)}</button>`;
+  return canDg()&&DG.loaded?'<button class="big" data-act="dg-save">'+tr('Spara roster','Save roster')+'</button>':'';
 }
 function askName(def){return new Promise(res=>{const m=$('#md');
-  m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="Spara roster"><h2>Spara roster</h2><div class="md-body"><label for="rn" style="display:block;margin:0 0 8px">Namn på rostern</label><input id="rn" class="cp" maxlength="40" autocomplete="off" value="${esc(def)}"></div><div class="md-btns"><button type="button" data-x>Avbryt</button><button type="submit" class="pri">Spara</button></div></form>`;
+  m.innerHTML=`<form class="md-box" role="dialog" aria-modal="true" aria-label="${tr('Spara roster','Save roster')}"><h2>${tr('Spara roster','Save roster')}</h2><div class="md-body"><label for="rn" style="display:block;margin:0 0 8px">${tr('Namn på rostern','Name of the roster')}</label><input id="rn" class="cp" maxlength="40" autocomplete="off" value="${esc(def)}"></div><div class="md-btns"><button type="button" data-x>${tr('Avbryt','Cancel')}</button><button type="submit" class="pri">${tr('Spara','Save')}</button></div></form>`;
   m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
   m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))done(null)};
   m.querySelector('form').onsubmit=e=>{e.preventDefault();done($('#rn').value.trim()||def)};
@@ -1903,10 +1920,10 @@ async function saveRoster(){
   if(S.phase!=='final'||!canDg())return false;
   if(savedRoster())return true;
   const players=finalPlayers(),sig=finalSig();
-  const name=await askName('Raid '+new Date().toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'}));if(!name)return false;
+  const name=await askName('Raid '+new Date().toLocaleDateString(LankLang.locale,{day:'numeric',month:'long',year:'numeric'}));if(!name)return false;
   const id=rid()+rid();
   if(!await dgWrite('rosters/'+id,{id,name,t:Date.now(),sig,players,out:[],roll:null}))return false;
-  await saveState({rid:id});sfx.chime();toast('Rostern är sparad');return true;
+  await saveState({rid:id});sfx.chime();toast(tr('Rostern är sparad','The roster is saved'));return true;
 }
 
 const emptyGroup=()=>Array(2+DPS).fill(null);
@@ -1947,8 +1964,8 @@ function bestGroups(r,T,H,D,c){
 function groupMiss(r,g){
   if(g.every(i=>i===null))return'';
   const fits=j=>g[j]!==null&&!r.out.includes(g[j])&&dgRole(r.players[g[j]])===PLACE[j],d=[2,3,4].filter(j=>!fits(j)).length;
-  const m=[...(fits(0)?[]:['tank']),...(fits(1)?[]:['healer']),...(d?[d===1?'en dps':d+' dps']:[])];
-  return m.length?'Saknar '+(m.length>1?m.slice(0,-1).join(', ')+' och ':'')+m[m.length-1]:'';
+  const m=[...(fits(0)?[]:['tank']),...(fits(1)?[]:['healer']),...(d?[d===1?tr('en dps','one dps'):d+' dps']:[])];
+  return m.length?tr('Saknar ','Missing ')+(m.length>1?m.slice(0,-1).join(', ')+tr(' och ',' and '):'')+m[m.length-1]:'';
 }
 /* move a player to a place ({g,j}) or out of the groups (null); whoever stood there takes the mover's old place */
 function movePlayer(r,i,to){
@@ -1969,27 +1986,27 @@ function freePlace(r,i,g){
    A paladin gives each player one blessing, a warrior keeps one shout up and a shaman one air totem: those compete.
    The worth numbers are a judgement, not from a source. */
 const BUFFS=[
-  ['40 sekunder med 30 % haste',[1,2,6,6],['Bloodlust / Heroism','spell_nature_bloodlust','shaman',0]],
-  ['Alla stats +10 %',[4,3,4,3],['Blessing of Kings','spell_magic_magearmor','paladin',0,'bless']],
-  ['Alla stats och armor',[2.5,1,1.5,1],['Mark of the Wild','spell_nature_regeneration','druid',0]],
-  ['Mana tillbaka till alla',[0,3,.5,2],['Replenishment (Vampiric Touch)','spell_holy_stoicism','priest',[2]],['Replenishment (Judgements of the Wise)','ability_paladin_judgementofthewise','paladin',[2]],['Replenishment (Hunting Party)','ability_hunter_huntingparty','hunter',[2]],['Replenishment (Enduring Winter)','spell_frost_summonwaterelemental_2','mage',[2]],['Replenishment (Improved Soul Leech)','ability_warlock_improvedsoulleech','warlock',[2]]],
-  ['All skada +3 %',[1,0,3,3],['Ferocious Inspiration','ability_hunter_ferociousinspiration','hunter',[0]],['Sanctified Retribution','spell_holy_mindvision','paladin',[2]],['Arcane Empowerment','spell_nature_starfall','mage',[0]]],
-  ['Haste +3 %',[.5,1,2.5,2.5],['Improved Moonkin Form','ability_druid_improvedmoonkinform','druid',[0]],['Swift Retribution','ability_paladin_swiftretribution','paladin',[2]]],
+  [L('40 sekunder med 30 % haste','40 seconds of 30% haste'),[1,2,6,6],['Bloodlust / Heroism','spell_nature_bloodlust','shaman',0]],
+  [L('Alla stats +10 %','All stats +10%'),[4,3,4,3],['Blessing of Kings','spell_magic_magearmor','paladin',0,'bless']],
+  [L('Alla stats och armor','All stats and armor'),[2.5,1,1.5,1],['Mark of the Wild','spell_nature_regeneration','druid',0]],
+  [L('Mana tillbaka till alla','Mana back to everyone'),[0,3,.5,2],['Replenishment (Vampiric Touch)','spell_holy_stoicism','priest',[2]],['Replenishment (Judgements of the Wise)','ability_paladin_judgementofthewise','paladin',[2]],['Replenishment (Hunting Party)','ability_hunter_huntingparty','hunter',[2]],['Replenishment (Enduring Winter)','spell_frost_summonwaterelemental_2','mage',[2]],['Replenishment (Improved Soul Leech)','ability_warlock_improvedsoulleech','warlock',[2]]],
+  [L('All skada +3 %','All damage +3%'),[1,0,3,3],['Ferocious Inspiration','ability_hunter_ferociousinspiration','hunter',[0]],['Sanctified Retribution','spell_holy_mindvision','paladin',[2]],['Arcane Empowerment','spell_nature_starfall','mage',[0]]],
+  [L('Haste +3 %','Haste +3%'),[.5,1,2.5,2.5],['Improved Moonkin Form','ability_druid_improvedmoonkinform','druid',[0]],['Swift Retribution','ability_paladin_swiftretribution','paladin',[2]]],
   ['Melee haste',[1,0,5,0],['Windfury Totem','spell_nature_windfury','shaman',0,'air'],['Improved Icy Talons','spell_deathknight_icytalons','deathknight',[1]]],
-  ['Strength och Agility',[1.5,0,3,0],['Horn of Winter','inv_misc_horn_02','deathknight',0],['Strength of Earth Totem','spell_nature_earthbindtotem','shaman',0]],
+  [L('Strength och Agility','Strength and Agility'),[1.5,0,3,0],['Horn of Winter','inv_misc_horn_02','deathknight',0],['Strength of Earth Totem','spell_nature_earthbindtotem','shaman',0]],
   ['Attack power',[1,0,3,0],['Battle Shout','ability_warrior_battleshout','warrior',0,'shout'],['Blessing of Might','spell_holy_fistofjustice','paladin',0,'bless']],
-  ['Attack power +10 %',[1,0,4,0],['Trueshot Aura','ability_trueshot','hunter',[1]],['Abomination\'s Might','ability_warrior_intensifyrage','deathknight',[0]],['Unleashed Rage','spell_nature_unleashedrage','shaman',[1]]],
-  ['Fysisk crit +5 %',[1,0,4,0],['Leader of the Pack','spell_nature_unyeildingstamina','druid',[1,2]],['Rampage','ability_warrior_rampage','warrior',[1]]],
-  ['Spell haste +5 %',[0,2,0,4],['Wrath of Air Totem','spell_nature_slowingtotem','shaman',0,'air']],
+  [L('Attack power +10 %','Attack power +10%'),[1,0,4,0],['Trueshot Aura','ability_trueshot','hunter',[1]],['Abomination\'s Might','ability_warrior_intensifyrage','deathknight',[0]],['Unleashed Rage','spell_nature_unleashedrage','shaman',[1]]],
+  [L('Fysisk crit +5 %','Physical crit +5%'),[1,0,4,0],['Leader of the Pack','spell_nature_unyeildingstamina','druid',[1,2]],['Rampage','ability_warrior_rampage','warrior',[1]]],
+  [L('Spell haste +5 %','Spell haste +5%'),[0,2,0,4],['Wrath of Air Totem','spell_nature_slowingtotem','shaman',0,'air']],
   ['Spell power',[0,2.5,0,5],['Totem of Wrath','spell_fire_totemofwrath','shaman',[0]],['Demonic Pact','spell_shadow_demonicpact','warlock',[1]],['Flametongue Totem','spell_nature_guardianward','shaman',[1,2]]],
-  ['Spell crit +5 %',[0,1.5,0,4],['Moonkin Aura','spell_nature_moonglow','druid',[0]],['Elemental Oath','spell_shaman_elementaloath','shaman',[0]]],
+  [L('Spell crit +5 %','Spell crit +5%'),[0,1.5,0,4],['Moonkin Aura','spell_nature_moonglow','druid',[0]],['Elemental Oath','spell_shaman_elementaloath','shaman',[0]]],
   ['Stamina',[2,1,.5,.5],['Power Word: Fortitude','spell_holy_wordfortitude','priest',0]],
   ['Intellect',[0,1,0,1],['Arcane Intellect','spell_holy_magicalsentry','mage',0],['Fel Intelligence','spell_shadow_brainwash','warlock',[0]]],
   ['Spirit',[0,1,0,.5],['Divine Spirit','spell_holy_divinespirit','priest',0],['Fel Intelligence','spell_shadow_brainwash','warlock',[0]]],
   ['Mana regen',[0,2,0,1],['Blessing of Wisdom','spell_holy_sealofwisdom','paladin',0,'bless'],['Mana Spring Totem','spell_nature_manaregentotem','shaman',0]],
-  ['Hälsa',[1.5,.5,.25,.25],['Commanding Shout','ability_warrior_rallyingcry','warrior',0,'shout'],['Blood Pact','spell_shadow_bloodboil','warlock',[2]]],
-  ['Tar 3 % mindre skada',[3,.5,.5,.5],['Blessing of Sanctuary','spell_nature_lightningshield','paladin',[1],'bless'],['Renewed Hope','spell_holy_holyprotection','priest',[0]]],
-  ['Får mer healing',[3,2,0,0],['Tree of Life','ability_druid_treeoflife','druid',[3]],['Improved Devotion Aura','spell_holy_devotionaura','paladin',[0,1]]]
+  [L('Hälsa','Health'),[1.5,.5,.25,.25],['Commanding Shout','ability_warrior_rallyingcry','warrior',0,'shout'],['Blood Pact','spell_shadow_bloodboil','warlock',[2]]],
+  [L('Tar 3 % mindre skada','Takes 3% less damage'),[3,.5,.5,.5],['Blessing of Sanctuary','spell_nature_lightningshield','paladin',[1],'bless'],['Renewed Hope','spell_holy_holyprotection','priest',[0]]],
+  [L('Får mer healing','Receives more healing'),[3,2,0,0],['Tree of Life','ability_druid_treeoflife','druid',[3]],['Improved Devotion Aura','spell_holy_devotionaura','paladin',[0,1]]]
 ];
 /* debuffs on the enemies count for the best set-up too, but are not listed */
 const DEBUFFS=[
@@ -2021,15 +2038,15 @@ function groupScore(ps){
   return v+2*Math.min(2,new Set(ps.map(p=>p.c).filter(c=>CROWD.includes(c))).size);
 }
 let showBuffs=false;try{showBuffs=localStorage.getItem('lank-buffs')==='1'}catch(e){}
-const BUFF_TIP='Peka eller tryck på en ikon för att se vad den gör och vem som har den.';
+const BUFF_TIP=L('Peka eller tryck på en ikon för att se vad den gör och vem som har den.','Point at or tap an icon to see what it does and who has it.');
 /* one icon per effect the group has; the rest is told on the line below when an icon is chosen */
 function buffsHtml(r,g){
   const l=[];
   BUFFS.forEach(([n,,...src])=>{const by=src.flatMap(([b,ic,c,sp,x])=>g.filter(i=>i!==null&&!r.out.includes(i)&&isFrom(r.players[i],c,sp)).map(i=>({b,ic,i,x})));if(by.length)l.push([n,by])});
   if(!l.length)return'';
-  const NOTE={bless:'En blessing per paladin och spelare.',shout:'En shout åt gången per warrior.',air:'En air-totem åt gången per shaman.'};
-  return`<div class="dg-buffs"><div class="dg-bi">${l.map(([n,by])=>{const nt=by.every(x=>x.x)?' '+NOTE[by[0].x]:'',t=n+': '+by.map(x=>x.b+' från '+r.players[x.i].n).join(', ')+'.'+nt;
-    return`<button type="button" data-act="dg-buff" data-by="${by.map(x=>x.i).join()}" data-tip="${esc(`<b>${n}</b><br>${by.map(x=>x.b+' från '+esc(r.players[x.i].n)).join(', ')}.${nt}`)}" aria-pressed="false" aria-label="${esc(t)}"><img src="icons/b_${by[0].ic}.jpg" alt="" loading="lazy"></button>`}).join('')}</div><p role="status">${BUFF_TIP}</p></div>`;
+  const NOTE={bless:L('En blessing per paladin och spelare.','One blessing per paladin and player.'),shout:L('En shout åt gången per warrior.','One shout at a time per warrior.'),air:L('En air-totem åt gången per shaman.','One air totem at a time per shaman.')};
+  return`<div class="dg-buffs"><div class="dg-bi">${l.map(([n,by])=>{const nt=by.every(x=>x.x)?' '+NOTE[by[0].x]:'',t=n+': '+by.map(x=>x.b+tr(' från ',' from ')+r.players[x.i].n).join(', ')+'.'+nt;
+    return`<button type="button" data-act="dg-buff" data-by="${by.map(x=>x.i).join()}" data-tip="${esc(`<b>${n}</b><br>${by.map(x=>x.b+tr(' från ',' from ')+esc(r.players[x.i].n)).join(', ')}.${nt}`)}" aria-pressed="false" aria-label="${esc(t)}"><img src="icons/b_${by[0].ic}.jpg" alt="" loading="lazy"></button>`}).join('')}</div><p role="status">${BUFF_TIP}</p></div>`;
 }
 function buffShow(b,on){const g=b.closest('[data-group]');if(!g)return;const by=b.dataset.by.split(',');
   g.querySelector('.dg-buffs p').innerHTML=on?b.dataset.tip:BUFF_TIP;
@@ -2041,30 +2058,30 @@ document.addEventListener('pointerout',e=>buffHover(e,false));
 const groupKey=o=>o.g.map(x=>x.filter(i=>i!==null).sort((a,b)=>a-b).join(',')).sort().join('|');
 function dgHint(r){
   const {by,n,want}=dgPlan(r);
-  if(!n)return{bad:true,t:!by.T.length&&!by.H.length?'Det behövs minst en aktiv tank och en aktiv healer.':!by.T.length?'Ingen tank är aktiv.':'Ingen healer är aktiv.'};
-  if(n<want)return{warn:true,t:`Tanks och healers räcker till ${n} av ${want} grupper.`};
+  if(!n)return{bad:true,t:!by.T.length&&!by.H.length?tr('Det behövs minst en aktiv tank och en aktiv healer.','At least one active tank and one active healer are needed.'):!by.T.length?tr('Ingen tank är aktiv.','No tank is active.'):tr('Ingen healer är aktiv.','No healer is active.')};
+  if(n<want)return{warn:true,t:tr(`Tanks och healers räcker till ${n} av ${want} grupper.`,`There are tanks and healers for ${n} of ${want} groups.`)};
   const miss=n*DPS-by.D.length;
-  if(miss>0)return{warn:true,t:`Det blir ${miss===1?'en ledig dps-plats':miss+' lediga dps-platser'}. ${DG.mode==='fill'?'Grupp 1 fylls först.':'Spelarna fördelas jämnt.'}`};
-  return{t:DG.pick==='best'?'Spelarna hamnar där de får ut mest av varandras buffs.':'Varje grupp får en tank, en healer och tre dps.'};
+  if(miss>0)return{warn:true,t:tr(`Det blir ${miss===1?'en ledig dps-plats':miss+' lediga dps-platser'}. ${DG.mode==='fill'?'Grupp 1 fylls först.':'Spelarna fördelas jämnt.'}`,`There will be ${miss===1?'one open dps spot':miss+' open dps spots'}. ${DG.mode==='fill'?'Group 1 is filled first.':'Players are spread evenly.'}`)};
+  return{t:DG.pick==='best'?tr('Spelarna hamnar där de får ut mest av varandras buffs.','Players are placed where they get the most out of each other\'s buffs.'):tr('Varje grupp får en tank, en healer och tre dps.','Each group gets one tank, one healer and three dps.')};
 }
 const PLACE=['T','H','D','D','D'],PNAME={T:'Tank',H:'Healer',D:'DPS'};
 function slotHtml(r,i,k,ed){
   const tag=ed?'button type="button" data-act="dg-tap"':'div',end=ed?'button':'div',rl=`<small>${PNAME[k]}</small>`;
-  if(i===null)return`<${tag} class="dg-s free"><span class="q"></span><span class="dg-nm">Ledig plats</span>${rl}</${end}>`;
+  if(i===null)return`<${tag} class="dg-s free"><span class="q"></span><span class="dg-nm">${tr('Ledig plats','Open spot')}</span>${rl}</${end}>`;
   const x=r.players[i],gone=r.out.includes(i),bad=dgRole(x)!==k,mv=ed&&!gone;
-  return`<${tag} data-pi="${i}"${mv?` data-mv="${i}"`:''} class="dg-s${gone?' gone':bad?' bad':''}${mv?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${sEmb(x.c,x.s,44)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}${gone?' <span class="dg-nt">Inaktiv</span>':bad?` <span class="dg-nt">Är ${PNAME[dgRole(x)].replace(/^[TH]/,c=>c.toLowerCase())}</span>`:''}</span></span>${rl}</${end}>`;
+  return`<${tag} data-pi="${i}"${mv?` data-mv="${i}"`:''} class="dg-s${gone?' gone':bad?' bad':''}${mv?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${sEmb(x.c,x.s,44)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}${gone?' <span class="dg-nt">'+tr('Inaktiv','Inactive')+'</span>':bad?` <span class="dg-nt">${tr('Är ','Is a ')}${PNAME[dgRole(x)].replace(/^[TH]/,c=>c.toLowerCase())}</span>`:''}</span></span>${rl}</${end}>`;
 }
 const hideSlot=k=>`<div class="dg-s free"><span class="q"></span><span class="dg-nm"></span><small>${PNAME[k]}</small></div>`;
 function benchHtml(r,ed){
   const b=benchOf(r);if(!b.length&&!ed)return'';
   const inGroup=DG.sel!==null&&!b.includes(DG.sel),t=ed?'button type="button"':'div',e=ed?'button':'div';
-  return`<div class="dg-b" data-bench><h2>Utan grupp</h2>${b.length||inGroup?`<div class="dg-bs">${b.map(i=>{const x=r.players[i];return`<${t}${ed?` data-act="dg-tap" data-mv="${i}"`:''} class="dg-bp${ed?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${sEmb(x.c,x.s,28)}<span>${esc(x.n)} <b>${specName(x)}</b></span></${e}>`}).join('')}${inGroup?'<button type="button" class="ghostbtn" data-act="dg-tap" data-out>Ta ut ur gruppen</button>':''}</div>`:'<p>Dra hit en spelare för att ta ut den ur sin grupp.</p>'}</div>`;
+  return`<div class="dg-b" data-bench><h2>${tr('Utan grupp','No group')}</h2>${b.length||inGroup?`<div class="dg-bs">${b.map(i=>{const x=r.players[i];return`<${t}${ed?` data-act="dg-tap" data-mv="${i}"`:''} class="dg-bp${ed?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${sEmb(x.c,x.s,28)}<span>${esc(x.n)} <b>${specName(x)}</b></span></${e}>`}).join('')}${inGroup?'<button type="button" class="ghostbtn" data-act="dg-tap" data-out>'+tr('Ta ut ur gruppen','Take out of the group')+'</button>':''}</div>`:'<p>'+tr('Dra hit en spelare för att ta ut den ur sin grupp.','Drag a player here to take them out of their group.')+'</p>'}</div>`;
 }
 function groupsHtml(r,masked){
   const gs=groupsOf(r),ed=canDg()&&!masked;
   return`<div class="dg-gs${gs.length===1?' one':''}">${gs.map((x,g)=>{const miss=masked?'':groupMiss(r,x);
-    return`<div class="dg-g" data-group="${g}"><h2>Grupp ${g+1}${miss?`<span class="dg-miss">${miss}</span>`:''}${ed&&gs.length>1?`<button type="button" class="ghostbtn dg-x" data-act="dg-rm" data-g="${g}" aria-label="Ta bort grupp ${g+1}">Ta bort</button>`:''}</h2>${PLACE.map((k,j)=>`<div data-slot="${g}-${j}">${masked?hideSlot(k):slotHtml(r,x[j],k,ed)}</div>`).join('')}${showBuffs&&!masked?buffsHtml(r,x):''}</div>`}).join('')}</div>
-    ${ed?`<div class="dg-ft"><p class="hint2">Dra en spelare för att flytta den, eller tryck på spelaren och sedan på platsen.</p>${gs.length<MAX_GROUPS?'<button type="button" class="ghostbtn" data-act="dg-add">Lägg till grupp</button>':''}</div>`:''}
+    return`<div class="dg-g" data-group="${g}"><h2>${tr(`Grupp ${g+1}`,`Group ${g+1}`)}${miss?`<span class="dg-miss">${miss}</span>`:''}${ed&&gs.length>1?`<button type="button" class="ghostbtn dg-x" data-act="dg-rm" data-g="${g}" aria-label="${tr(`Ta bort grupp ${g+1}`,`Remove group ${g+1}`)}">${tr('Ta bort','Remove')}</button>`:''}</h2>${PLACE.map((k,j)=>`<div data-slot="${g}-${j}">${masked?hideSlot(k):slotHtml(r,x[j],k,ed)}</div>`).join('')}${showBuffs&&!masked?buffsHtml(r,x):''}</div>`}).join('')}</div>
+    ${ed?`<div class="dg-ft"><p class="hint2">${tr('Dra en spelare för att flytta den, eller tryck på spelaren och sedan på platsen.','Drag a player to move them, or tap the player and then the spot.')}</p>${gs.length<MAX_GROUPS?'<button type="button" class="ghostbtn" data-act="dg-add">'+tr('Lägg till grupp','Add group')+'</button>':''}</div>`:''}
     ${masked?'':benchHtml(r,ed)}`;
 }
 /* the whole row turns a player on or off. On a phone the list is folded under the groups. */
@@ -2072,15 +2089,15 @@ const NARROW=matchMedia('(max-width:900px)');let plOpen=false;
 NARROW.addEventListener('change',()=>{if(TAB==='dungeon')renderDungeon()});
 function playersHtml(r,can){
   return['T','H','D'].flatMap(k=>r.players.map((x,i)=>[x,i]).filter(([x])=>dgRole(x)===k)).map(([x,i])=>{const out=r.out.includes(i);
-    return`<button type="button" class="dg-p${out?' out':''}" role="switch" aria-checked="${!out}" data-act="dg-avail" data-i="${i}"${can&&!out?` data-mv="${i}"`:''} title="${specName(x)}"${can?'':' disabled'}>${sEmb(x.c,x.s,32)}<span class="dg-nm">${esc(x.n)}</span><span class="dg-sw">${out?'Inaktiv':PNAME[dgRole(x)]}${can||out?'<i></i>':''}</span></button>`}).join('');
+    return`<button type="button" class="dg-p${out?' out':''}" role="switch" aria-checked="${!out}" data-act="dg-avail" data-i="${i}"${can&&!out?` data-mv="${i}"`:''} title="${specName(x)}"${can?'':' disabled'}>${sEmb(x.c,x.s,32)}<span class="dg-nm">${esc(x.n)}</span><span class="dg-sw">${out?tr('Inaktiv','Inactive'):PNAME[dgRole(x)]}${can||out?'<i></i>':''}</span></button>`}).join('');
 }
 function renderDungeon(){
   if(DG.play||DG.drag)return;
   const e=$('#s-dungeon'),r=curRoster(),can=canDg();
-  if(!DG.loaded){e.innerHTML=`<div class="dg-empty"><h1>Dungeon-rosters</h1><p>${DG.err?'Kunde inte hämta sparade rosters ('+esc(DG.err)+').':'Hämtar sparade rosters…'}</p></div>`;return}
+  if(!DG.loaded){e.innerHTML=`<div class="dg-empty"><h1>${tr('Dungeon-rosters','Dungeon rosters')}</h1><p>${DG.err?tr('Kunde inte hämta sparade rosters (','Could not load saved rosters (')+esc(DG.err)+').':tr('Hämtar sparade rosters…','Loading saved rosters…')}</p></div>`;return}
   if(!r){
     const now=S.phase==='final'&&can;
-    e.innerHTML=`<div class="dg-empty"><h1>Ingen sparad roster än</h1><p>${now?'Raiden är färdigdraftad. Spara rostern så kan du generera dungeon-grupper från den.':'När en raid-draft är klar kan moderatorn spara rostern. Sedan genereras dungeon-grupperna här.'}</p>${now?'<button class="big" data-act="dg-save">Spara roster</button>':'<a class="ghostbtn" href="#raid">Till raid-draften</a>'}</div>`;return}
+    e.innerHTML=`<div class="dg-empty"><h1>${tr('Ingen sparad roster än','No saved roster yet')}</h1><p>${now?tr('Raiden är färdigdraftad. Spara rostern så kan du generera dungeon-grupper från den.','The raid is drafted. Save the roster and you can generate dungeon groups from it.'):tr('När en raid-draft är klar kan moderatorn spara rostern. Sedan genereras dungeon-grupperna här.','When a raid draft is done the moderator can save the roster. The dungeon groups are then generated here.')}</p>${now?'<button class="big" data-act="dg-save">'+tr('Spara roster','Save roster')+'</button>':'<a class="ghostbtn" href="#raid">'+tr('Till raid-draften','To the raid draft')+'</a>'}</div>`;return}
   const id=r.roll?r.roll.n:'';
   if(DG.shown[r.id]!==id){
     const known=r.id in DG.shown;DG.shown[r.id]=id;
@@ -2094,13 +2111,13 @@ function paintDungeon(r,masked){
   const stale=!masked&&r.roll&&r.roll.g.flat().some(i=>i!==null&&r.out.includes(i));
   const free=can&&!masked,one=DG.list.length<2;
   e.innerHTML=`<div class="dgp">
-  <div class="dg-head">${free&&!one?`<div class="dg-ttl"><select id="dg-r" aria-label="Byt roster">${DG.list.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>`:`<h1>${esc(r.name)}</h1>`}
-    <div class="dg-end"><button class="ghostbtn" data-act="dg-buffs" aria-pressed="${showBuffs}">${showBuffs?'Dölj':'Visa'} buffs</button><button class="ghostbtn" data-act="dg-copy"${used&&!masked?'':' disabled'}>Kopiera till Discord</button>${can?`<button class="ghostbtn dim" data-act="dg-del"${masked?' disabled':''}>Ta bort roster</button>`:''}</div></div>
+  <div class="dg-head">${free&&!one?`<div class="dg-ttl"><select id="dg-r" aria-label="${tr('Byt roster','Change roster')}">${DG.list.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>`:`<h1>${esc(r.name)}</h1>`}
+    <div class="dg-end"><button class="ghostbtn" data-act="dg-buffs" aria-pressed="${showBuffs}">${tr(`${showBuffs?'Dölj':'Visa'} buffs`,`${showBuffs?'Hide':'Show'} buffs`)}</button><button class="ghostbtn" data-act="dg-copy"${used&&!masked?'':' disabled'}>${tr('Kopiera till Discord','Copy to Discord')}</button>${can?`<button class="ghostbtn dim" data-act="dg-del"${masked?' disabled':''}>${tr('Ta bort roster','Delete roster')}</button>`:''}</div></div>
   <div class="dg">
-    <section class="dg-pl">${NARROW.matches?`<button type="button" class="dg-plh" data-act="dg-pl" aria-expanded="${plOpen}">Vilka är med?<span>${pl.avail} av ${r.players.length} ${plOpen?'▴':'▾'}</span></button>`:`<h2 class="dg-plh">Vilka är med?<span>${pl.avail} av ${r.players.length}</span></h2>`}${NARROW.matches&&!plOpen?'':playersHtml(r,free)}</section>
+    <section class="dg-pl">${NARROW.matches?`<button type="button" class="dg-plh" data-act="dg-pl" aria-expanded="${plOpen}">${tr('Vilka är med?','Who is in?')}<span>${tr(`${pl.avail} av ${r.players.length}`,`${pl.avail} of ${r.players.length}`)} ${plOpen?'▴':'▾'}</span></button>`:`<h2 class="dg-plh">${tr('Vilka är med?','Who is in?')}<span>${tr(`${pl.avail} av ${r.players.length}`,`${pl.avail} of ${r.players.length}`)}</span></h2>`}${NARROW.matches&&!plOpen?'':playersHtml(r,free)}</section>
     <section class="dg-res${mv?' moving':''}">
-      ${can?`<div class="dg-go"><button class="big" data-act="dg-roll"${h.bad||masked?' disabled':''}>Generera grupper</button><button class="ghostbtn dg-gear" data-act="dg-set"${masked?' disabled':''} aria-label="Så genereras grupperna: ${DG.pick==='best'?'bästa comp':'slump'}, ${DG.mode==='fill'?'en grupp i taget':'jämna grupper'}">${IC.gear}<span>${DG.pick==='best'?'Bästa comp':'Slump'}, ${DG.mode==='fill'?'en grupp i taget':'jämna grupper'}</span></button></div>`:''}
-      <p role="status" class="dg-st ${masked?'':mv||stale||h.warn?'warn':h.bad?'bad':''}">${masked?'Genererar…':mv?`Tryck på platsen dit ${esc(mv.n)} ska.`:stale?'Någon i grupperna är inaktiv. '+(can?'Dra in en ersättare'+(h.bad?'.':' eller generera nya grupper.'):''):can?h.t:'Moderatorn sätter ihop grupperna. Du ser resultatet direkt.'}</p>
+      ${can?`<div class="dg-go"><button class="big" data-act="dg-roll"${h.bad||masked?' disabled':''}>${tr('Generera grupper','Generate groups')}</button><button class="ghostbtn dg-gear" data-act="dg-set"${masked?' disabled':''} aria-label="${tr('Så genereras grupperna:','How the groups are generated:')} ${DG.pick==='best'?tr('bästa comp','best comp'):tr('slump','random')}, ${DG.mode==='fill'?tr('en grupp i taget','one group at a time'):tr('jämna grupper','even groups')}">${IC.gear}<span>${DG.pick==='best'?tr('Bästa comp','Best comp'):tr('Slump','Random')}, ${DG.mode==='fill'?tr('en grupp i taget','one group at a time'):tr('jämna grupper','even groups')}</span></button></div>`:''}
+      <p role="status" class="dg-st ${masked?'':mv||stale||h.warn?'warn':h.bad?'bad':''}">${masked?tr('Genererar…','Generating…'):mv?tr(`Tryck på platsen dit ${esc(mv.n)} ska.`,`Tap the spot where ${esc(mv.n)} should go.`):stale?tr('Någon i grupperna är inaktiv. ','Someone in the groups is inactive. ')+(can?tr('Dra in en ersättare','Drag in a replacement')+(h.bad?'.':tr(' eller generera nya grupper.',' or generate new groups.')):''):can?h.t:tr('Moderatorn sätter ihop grupperna. Du ser resultatet direkt.','The moderator puts the groups together. You see the result right away.')}</p>
       ${groupsHtml(r,masked)}
     </section>
   </div></div>`;
@@ -2130,12 +2147,12 @@ const dgSave=(r,v)=>dgWrite('rosters/'+r.id,{...r,...v});
 function groupsText(r){
   const nm=i=>{const x=r.players[i];return x.n+(x.nick?' ('+x.nick+')':'')+' – '+specName(x)};
   const b=benchOf(r);
-  return groupsOf(r).map((g,n)=>[g,n]).filter(([g])=>g.some(i=>i!==null)).map(([g,n])=>`**Dungeon-grupp ${n+1}**\n`+g.map((i,j)=>`${PNAME[PLACE[j]]}: ${i===null?'ledig':nm(i)}`).join('\n')).join('\n\n')+(b.length?'\n\nUtan grupp: '+b.map(i=>r.players[i].n).join(', '):'');
+  return groupsOf(r).map((g,n)=>[g,n]).filter(([g])=>g.some(i=>i!==null)).map(([g,n])=>`${tr(`**Dungeon-grupp ${n+1}**`,`**Dungeon group ${n+1}**`)}\n`+g.map((i,j)=>`${PNAME[PLACE[j]]}: ${i===null?tr('ledig','open'):nm(i)}`).join('\n')).join('\n\n')+(b.length?'\n\n'+tr('Utan grupp: ','No group: ')+b.map(i=>r.players[i].n).join(', '):'');
 }
-async function copyText(txt,msg,title){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){ask(title,`<textarea class="cp" readonly>${esc(txt)}</textarea>`,[{label:'Stäng',value:1,cls:'pri'}])}}
+async function copyText(txt,msg,title){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){ask(title,`<textarea class="cp" readonly>${esc(txt)}</textarea>`,[{label:tr('Stäng','Close'),value:1,cls:'pri'}])}}
 async function dgAct(a,t){
   const r=curRoster();
-  if(a==='dg-copy'){if(r)copyText(groupsText(r),'Grupperna är kopierade. Klistra in dem i Discord!','Kopiera grupperna');return}
+  if(a==='dg-copy'){if(r)copyText(groupsText(r),tr('Grupperna är kopierade. Klistra in dem i Discord!','The groups are copied. Paste them into Discord!'),tr('Kopiera grupperna','Copy the groups'));return}
   if(a==='dg-open'){if(canDg())await saveState({rid:t.dataset.id});setTab('dungeon');return}
   if(a==='dg-buffs'){showBuffs=!showBuffs;try{localStorage.setItem('lank-buffs',showBuffs?'1':'0')}catch(e){}sfx.blip();renderDungeon();return}
   if(a==='dg-buff'){const g=t.closest('[data-group]'),was=t.getAttribute('aria-pressed')==='true';g.querySelectorAll('.dg-bi button').forEach(x=>x.setAttribute('aria-pressed','false'));t.setAttribute('aria-pressed',String(!was));buffShow(t,!was);return}
@@ -2149,7 +2166,7 @@ async function dgAct(a,t){
   else if(a==='dg-roll'){
     let o=makeGroups(r);if(!o)return;
     /* a new random draw should differ whenever another split exists; the best set-up is what it is */
-    if(DG.pick==='best'){if(r.roll&&groupKey(o)===groupKey(r.roll)){sfx.blip();toast('Det här är redan bästa comp för de aktiva spelarna.');return}}
+    if(DG.pick==='best'){if(r.roll&&groupKey(o)===groupKey(r.roll)){sfx.blip();toast(tr('Det här är redan bästa comp för de aktiva spelarna.','This is already the best comp for the active players.'));return}}
     else if(r.roll&&r.roll.n){const was=groupKey(r.roll);for(let i=0;i<30&&groupKey(o)===was;i++)o=makeGroups(r)}
     await dgSave(r,{roll:{n:rid(),...o}});
   }
@@ -2157,7 +2174,7 @@ async function dgAct(a,t){
   else if(a==='dg-rm'){const g=groupsOf(r);if(g.length>1){sfx.blip();await saveGroups(r,g.filter((_,i)=>i!==+t.dataset.g))}}
   else if(a==='dg-tap')tapPlace(r,t);
   else if(a==='dg-del'){
-    if(await ask('Ta bort rostern?',`<b>${esc(r.name)}</b> och dess grupper tas bort för alla. Det går inte att ångra.`,[{label:'Avbryt',value:false},{label:'Ta bort',value:true,cls:'pri'}]))await dgWrite('rosters/'+r.id,null);
+    if(await ask(tr('Ta bort rostern?','Delete the roster?'),tr(`<b>${esc(r.name)}</b> och dess grupper tas bort för alla. Det går inte att ångra.`,`<b>${esc(r.name)}</b> and its groups are deleted for everyone. This cannot be undone.`),[{label:tr('Avbryt','Cancel'),value:false},{label:tr('Ta bort','Delete'),value:true,cls:'pri'}]))await dgWrite('rosters/'+r.id,null);
   }
 }
 
@@ -2204,7 +2221,7 @@ async function dragDrop(){
   if(!t||!r||r.id!==p.rid||r.out.includes(i)||!canDg()){renderDungeon();return}
   if(t.dataset.slot){const [g,j]=t.dataset.slot.split('-').map(Number);if(groupsOf(r)[g])return dropPlayer(r,i,{g,j})}
   else if(t.dataset.group){const g=+t.dataset.group,j=groupsOf(r)[g]?freePlace(r,i,g):-1;
-    if(j>=0)return dropPlayer(r,i,{g,j});toast('Gruppen är full. Släpp på en spelare för att byta plats.')}
+    if(j>=0)return dropPlayer(r,i,{g,j});toast(tr('Gruppen är full. Släpp på en spelare för att byta plats.','The group is full. Drop on a player to swap places.'))}
   else return dropPlayer(r,i,null);
   renderDungeon();
 }
@@ -2228,16 +2245,16 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||TAB!=='dungeon'||md
 function dgSettings(){
   const m=$('#md'),cnt=()=>{const r=curRoster();return r?groupsOf(r).length:0};
   const opt=(k,v,n,t)=>`<label class="dg-opt"><input type="radio" name="${k}" value="${v}"${DG[k]===v?' checked':''}><b>${n}</b><span>${t}</span></label>`;
-  m.innerHTML=`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="Så genereras grupperna"><h2>Så genereras grupperna</h2>
-    <h3>Vad ska styra?</h3>
-    ${opt('pick','random','Slump','Vem som helst kan hamna med vem som helst.')}
-    ${opt('pick','best','Bästa comp','Spelarna placeras där de får ut mest av varandra: buffs, debuffs, battle res och crowd control. Fysisk dps och casters hålls ihop när det går.')}
-    <h3 style="margin-top:20px">Hur ska grupperna fyllas?</h3>
-    ${opt('mode','even','Jämna grupper','Lika många spelare i varje grupp. Med bästa comp blir grupperna också så jämnstarka som möjligt.')}
-    ${opt('mode','fill','En grupp i taget','Grupp 1 blir komplett först, sedan grupp 2. Med bästa comp får grupp 1 den starkaste uppställningen.')}
-    <p class="hint2">Varje grupp får alltid en tank och en healer. Räcker de inte till alla grupper lämnas de sista tomma.</p>
-    ${cnt()?`<h3 style="margin-top:20px">Grupper</h3><div class="cr2" style="grid-template-columns:minmax(0,1fr) auto"><b>Antal grupper</b><span class="stp"><button type="button" data-n="-1" aria-label="Färre grupper">−</button><span class="v" id="dg-cnt">${cnt()}</span><button type="button" data-n="1" aria-label="Fler grupper">+</button></span></div>`:''}
-    <div class="md-btns" style="margin-top:20px"><button type="button" class="pri" data-close>Klar</button></div></div>`;
+  m.innerHTML=`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="${tr('Så genereras grupperna','How the groups are generated')}"><h2>${tr('Så genereras grupperna','How the groups are generated')}</h2>
+    <h3>${tr('Vad ska styra?','What decides?')}</h3>
+    ${opt('pick','random',tr('Slump','Random'),tr('Vem som helst kan hamna med vem som helst.','Anyone can end up with anyone.'))}
+    ${opt('pick','best',tr('Bästa comp','Best comp'),tr('Spelarna placeras där de får ut mest av varandra: buffs, debuffs, battle res och crowd control. Fysisk dps och casters hålls ihop när det går.','Players are placed where they get the most out of each other: buffs, debuffs, battle res and crowd control. Physical dps and casters are kept together when possible.'))}
+    <h3 style="margin-top:20px">${tr('Hur ska grupperna fyllas?','How should the groups be filled?')}</h3>
+    ${opt('mode','even',tr('Jämna grupper','Even groups'),tr('Lika många spelare i varje grupp. Med bästa comp blir grupperna också så jämnstarka som möjligt.','The same number of players in each group. With best comp the groups are also as equally strong as possible.'))}
+    ${opt('mode','fill',tr('En grupp i taget','One group at a time'),tr('Grupp 1 blir komplett först, sedan grupp 2. Med bästa comp får grupp 1 den starkaste uppställningen.','Group 1 is completed first, then group 2. With best comp, group 1 gets the strongest set-up.'))}
+    <p class="hint2">${tr('Varje grupp får alltid en tank och en healer. Räcker de inte till alla grupper lämnas de sista tomma.','Each group always gets a tank and a healer. If there are not enough for every group, the last ones are left empty.')}</p>
+    ${cnt()?`<h3 style="margin-top:20px">${tr('Grupper','Groups')}</h3><div class="cr2" style="grid-template-columns:minmax(0,1fr) auto"><b>${tr('Antal grupper','Number of groups')}</b><span class="stp"><button type="button" data-n="-1" aria-label="${tr('Färre grupper','Fewer groups')}">−</button><span class="v" id="dg-cnt">${cnt()}</span><button type="button" data-n="1" aria-label="${tr('Fler grupper','More groups')}">+</button></span></div>`:''}
+    <div class="md-btns" style="margin-top:20px"><button type="button" class="pri" data-close>${tr('Klar','Done')}</button></div></div>`;
   m.classList.add('on');const done=()=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;m.onchange=null};mdClose=done;
   m.onchange=e=>{if(e.target.name==='pick'||e.target.name==='mode'){sfx.blip();saveState({[e.target.name]:e.target.value})}};
   m.onclick=async e=>{
@@ -2248,13 +2265,38 @@ function dgSettings(){
   setTimeout(()=>{const b=m.querySelector('input:checked');b&&b.focus()},60);
 }
 
+/* ---------- language: the flags in the header ---------- */
+/* the texts that no page draws */
+function staticText(){
+  $('.top .lk').setAttribute('aria-label',tr('LANK, till startsidan','LANK, to the start page'));
+  ['#tabs','#bn'].forEach(x=>$(x).setAttribute('aria-label',tr('Funktioner','Pages')));
+  $('.fx-hint').textContent=tr('Klicka eller tryck Space för att fortsätta','Click or press Space to continue');
+  $('#nomod').textContent=tr('Ingen moderator är aktiv just nu. Draften fortsätter när någon loggar in som moderator i menyn uppe till höger.','No moderator is active right now. The draft continues when someone logs in as moderator in the menu at the top right.');
+  $$('#lang [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LankLang.now)));
+}
+let relangT=null;
+function relang(){
+  staticText();updateTabs();updateWho();clearTimeout(relangT);
+  /* a reveal that this moderator device is running owns the page until it is done */
+  if(!isPlayer()&&(busy||fxOpen)){relangT=setTimeout(relang,300);return}
+  ytKey='-';render();updateClock();
+  /* an overlay already on screen changes its texts where it stands */
+  const o=vOv;if(!isPlayer()||!o)return;const v=inLang(o);
+  if(o.k==='bn')$('#tr').innerHTML=bannerOf(o);
+  else if(o.k==='fx'){$('#fx-stamp').textContent=v.stamp||'The pick is in';$('#fx-intro').innerHTML=v.intro||'';if(v.o)$('#fx-sub').innerHTML=v.o.sub}
+  else if(o.k==='lu'){const h=$('#lu .lu-hint');if(h)h.textContent=tr('Klicka eller tryck Space för att fortsätta','Click or press Space to continue')}
+  else if(o.k==='roll')vRoll(o,null);
+}
+$('#lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)LankLang.set(b.dataset.lang)});
+addEventListener('lank-lang',relang);
+
 /* ---------- boot ---------- */
 function start(data){
   if(data&&(data.role==='host'||data.role==='player'))NET.role=data.role;
   let d=data&&data.S;
   if(!valid(d)){try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){d=null}}
   S=valid(d)?d:fresh();if(!S.gid)S.gid=rid();if(!Array.isArray(S.nicks))S.nicks=[];
-  render();netInit();
+  staticText();render();netInit();
 }
 start({});
 }
