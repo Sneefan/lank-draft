@@ -10,4 +10,4 @@ Class & role draft för LANK inför Wrath of the Lich King.
 ## Flikar
 
 - **Raid-draft**: draften. När den är klar kan moderatorn trycka **Spara roster**.
-- **Dungeon-rosters** (`#dungeons`): välj en sparad roster, markera vilka som är med och slumpa två grupper med en tank, en healer och tre dps. Alla ser samma grupper, men bara moderatorer kan ändra.
+- **Dungeon-rosters** (`#dungeons`): välj en sparad roster, markera aktiva spelare och slumpa grupper med en tank, en healer och tre dps. Dra spelare mellan grupperna för att ändra själv. Kugghjulet styr hur slumpen fördelar. Alla ser samma grupper, men bara moderatorer kan ändra.
