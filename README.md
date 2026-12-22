@@ -14,6 +14,7 @@ Hemsidan för guilden LANK, med raid-draft och dungeon-grupper inför Wrath of t
 - **Dungeon-rosters** (`#dungeons`): välj en sparad roster, markera vilka som är med och generera grupper med en tank, en healer och tre dps. Dra spelare mellan grupperna för att ändra själv. Knappen bredvid **Generera grupper** styr om grupperna slumpas eller sätts efter bästa comp, och hur de fylls. Alla ser samma grupper, men bara moderatorer kan ändra.
 
 - **Guides** (`#guides`): guider till dungeons och raider. Läsaren väljer roll (tank, healer, melee eller ranged), klass och normal eller heroic, och ser då bara det som gäller. Valet sparas på enheten.
+- **Class Guides** (`#guides/classes`): en guide per spec, med samma fem delar: Introduction, Quick Start, Rotation, Talents & Glyphs och Gear.
 
 ## Svenska och engelska
 
@@ -43,6 +44,19 @@ Loot skrivs bara som item-id, `loot:{n:[...],h:[...]}`. Namn, värden, vem ett i
     python3 tools/guide-items.py /tmp/wowsims --icons
 
 Kör skriptet när en guide har fått nya item. Data och BiS-listor för phase 1 kommer från WowSims (MIT).
+
+## Class Guides
+
+Adresserna är `#guides/<class>` och `#guides/<class>/<spec>`. Varje klass har två filer:
+
+- `guides/classes/<class>.js`: texterna, på båda språken. Formatet beskrivs överst i `guides/classes.js`.
+- `guides/classes/data/<class>.js`: talanger, glyphs, items och tooltips. Skrivs av ett skript och ändras aldrig för hand.
+
+Nämner en text en ny spell eller en ny flask, kör skriptet igen. Det stannar om namnet inte finns:
+
+    python3 tools/class-data.py /tmp/wowsims --icons
+
+Vilka builds och listor som används står i `SPECS` i skriptet. För en ny phase byter man `p1` mot WowSims nästa lista.
 
 ## Lägga till en funktion
 

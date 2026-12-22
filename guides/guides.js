@@ -247,8 +247,10 @@ function load(slug){
 const VER=(document.currentScript&&new URL(document.currentScript.src).searchParams.get('v'))||'1';
 function current(){const w=where(),d=DATA[w.slug],g=d&&LankLang.view(d);return g?{g,s:g.stops.find(x=>x.id===w.stop||parts(x).some(p=>p.id===w.stop))||g.stops[0]}:null}
 function draw(force){
-  if(!el||!X)return;const w=where(),known=ALL.find(g=>g.slug===w.slug&&g.ready);
-  const key=[LankLang.now,w.slug,w.stop,st.role,st.cls,st.mode,!!DATA[w.slug],failed].join('|');if(key===shown&&!force)return;shown=key;
+  if(!el||!X)return;const w=where();
+  const known=ALL.find(g=>g.slug===w.slug&&g.ready);
+  const key=[LankLang.now,w.slug,w.stop,st.role,st.cls,st.mode,!!DATA[w.slug],failed,JSON.stringify(X.mine())].join('|');if(key===shown&&!force)return;shown=key;
+  if(LankClasses.has(w.slug)){el.innerHTML=LankClasses.page(w.slug,w.stop,X,BASE);spy();return}
   if(!known){el.innerHTML=LankCatalog.find(w.slug)?LankCatalog.page(w.slug,X):LankCatalog.list(X,BASE,w.slug);return}
   LankLoot.load(BASE,()=>draw(true));
   if(!DATA[w.slug]){el.innerHTML=failed===w.slug?`<div class="gp"><header class="g-head"><h1>${X.esc(known.n)}</h1><p>${tr('Guiden gick inte att hämta. Kontrollera anslutningen och försök igen.','The guide could not be loaded. Check your connection and try again.')}</p></header><p><button type="button" class="big" data-g="retry">${tr('Försök igen','Try again')}</button></p></div>`:`<div class="gp"><p class="g-mut">${tr('Hämtar guiden…','Loading the guide…')}</p></div>`;if(failed!==w.slug)load(w.slug);return}
@@ -270,7 +272,7 @@ function spy(){
   const bar=el&&el.querySelector('.g-bar'),nav=bar&&bar.querySelector('.g-secs');if(!nav)return'';
   const y=bar.getBoundingClientRect().bottom+60;let k='';
   for(const s of el.querySelectorAll('.g-part'))if(s.getBoundingClientRect().top<=y)k=s.id.slice(2);
-  if(k&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)k='loot';
+  if(k&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=nav.lastElementChild.dataset.v;
   nav.querySelectorAll('button').forEach(b=>b.dataset.v===(k||'intro')?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));return k;
 }
 let due=0;addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;spy()})},{passive:true});
@@ -296,6 +298,7 @@ document.addEventListener('click',e=>{
     case'ans':st.quiz[b.dataset.q]=+v;redraw(b);break;
     case'requiz':st.quiz={};draw(true);scrollTo(0,0);break;
     case'retry':failed='';LankLoot.retry();draw(true);break;
+    default:{const w=where();if(LankClasses.has(w.slug)&&LankClasses.act(b.dataset.g,v,w.slug,w.stop))redraw(b);break}
     case'copy':{const t=pickMode(parts(c.s).find(p=>p.id===v).copy).replace(/\*\*/g,'');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>X.toast(tr('Kopierat','Copied')),()=>X.toast(tr('Gick inte att kopiera. Markera texten i stället.','Could not copy. Select the text instead.')));break}
   }
 });
@@ -312,6 +315,7 @@ addEventListener('hashchange',()=>{
 });
 addEventListener('lank-lang',()=>draw());
 window.LankGuides={
+  draw:()=>draw(true),
   add(g){g.n=g.n||ALL.find(x=>x.slug===g.slug).n;DATA[g.slug]=g;draw()},
   /* called by the site every time it redraws; does nothing when nothing here has changed */
   render(node,ctx){el=node;X=ctx;if(!st.role){const m=ctx.mine();if(m){st.role=m.role;st.cls=m.cls}}if(st.cls&&!cls(st.cls))st.cls='';draw()},

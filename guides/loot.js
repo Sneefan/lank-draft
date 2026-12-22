@@ -8,7 +8,9 @@
 const VER=(document.currentScript&&new URL(document.currentScript.src).searchParams.get('v'))||'1';
 let state='',C=null;
 const DB=()=>window.LankItems;
-const get=id=>DB().items[id];
+/* the class guides bring their own items, so that they do not need all of items.js */
+const get=id=>DB()&&DB().items[id]||LankClasses.item(id);
+const setOf=id=>DB()&&DB().sets[id]||LankClasses.set(id);
 const Q=['q0','q1','q2','ra','ep','q5'];
 const SOCK={r:'Red Socket',y:'Yellow Socket',b:'Blue Socket',m:'Meta Socket'};
 const cl=id=>C.X.classes.find(k=>k.id===id);
@@ -41,6 +43,8 @@ const wait=()=>`<p class="g-mut">${state==='fail'?tr('Looten gick inte att hämt
 const source=()=>`<p class="g-foot">${tr('BiS kommer från <a href="https://github.com/wowsims/wotlk" target="_blank" rel="noopener">WowSims</a> listor för phase 1. Beast Mastery saknas där, och Pre-raid saknas för Blood, Bear, Frost Mage och Subtlety. Andra listor kan skilja sig på enstaka platser.','BiS comes from the phase 1 lists by <a href="https://github.com/wowsims/wotlk" target="_blank" rel="noopener">WowSims</a>. They have no list for Beast Mastery, and no pre-raid list for Blood, Bear, Frost Mage and Subtlety. Other lists may differ on some slots.')}</p>`;
 
 window.LankLoot={
+  /* the class guides draw their own lists: they only say who is reading, for the tooltip */
+  use(c){C=c},
   /* loads items.js once, then calls done */
   load(base,done){
     if(DB()||state==='load')return;state='load';const t=document.createElement('script');t.src=base+'items.js?v='+VER;
@@ -82,7 +86,7 @@ function bisHtml(id){
   return `<div class="tt-b">${tk}${p.length?`<h5 class="p">${tr('BiS i phase 1','BiS in phase 1')}</h5><ul>${group(p)}</ul>`:''}${r.length?`<h5>Pre-raid BiS</h5><ul>${group(r)}</ul>`:''}${p.length||r.length?'':`<p>${tr('Inte BiS i phase 1 för någon spec.','Not BiS in phase 1 for any spec.')}</p>`}</div>`;
 }
 function tipHtml(id){
-  const it=get(id),s=it.set&&DB().sets[it.set],w=['One-Hand','Two-Hand','Main Hand','Off Hand','Ranged','Thrown'].includes(it.sl)&&it.dm;
+  const it=get(id),s=it.set&&setOf(it.set),w=['One-Hand','Two-Hand','Main Hand','Off Hand','Ranged','Thrown'].includes(it.sl)&&it.dm;
   return `<div class="tt-h"><img class="g-ic ${Q[it.q]}" src="${C.base}icons/${it.ic}.jpg" alt=""><b class="${Q[it.q]}">${esc(it.n)}</b></div>
     ${it.il?`<p class="il">Item Level ${it.il}</p>`:''}${it.b?`<p>${{p:'Binds when picked up',e:'Binds when equipped',u:'Binds when used'}[it.b]}</p>`:''}${it.u?`<p>${esc(it.u)}</p>`:''}
     ${two(it.sl,it.ty)}${w?two(esc(it.dm),'Speed '+it.sp)+`<p>(${it.dps} damage per second)</p>`:''}
@@ -104,10 +108,10 @@ function place(x,y){
 }
 function show(b,x,y){
   if(!tip){tip=document.createElement('div');tip.id='g-tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip)}
-  if(on!==b){hide();on=b;const id=b.dataset.item;tip.className=id?'it':'';if(id)tip.innerHTML=tipHtml(id);else tip.textContent=b.dataset.tip;tip.hidden=false;tip.scrollTop=0;b.setAttribute('aria-describedby','g-tip')}
+  if(on!==b){hide();on=b;const id=b.dataset.item,sp=b.dataset.spell;tip.className=id||sp?'it':'';if(id)tip.innerHTML=tipHtml(id);else if(sp)tip.innerHTML=LankClasses.tip(sp);else tip.textContent=b.dataset.tip;tip.hidden=false;tip.scrollTop=0;b.setAttribute('aria-describedby','g-tip')}
   place(x,y);
 }
-const at=e=>e.target.closest&&e.target.closest('#s-guides :is([data-item],[data-tip])');
+const at=e=>e.target.closest&&e.target.closest('#s-guides :is([data-item],[data-spell],[data-tip])');
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||pinned)return;const b=at(e);if(b)show(b,e.clientX,e.clientY);else hide()});
 document.documentElement.addEventListener('pointerleave',()=>{if(!pinned)hide()});
 document.addEventListener('focusin',e=>{const b=at(e);if(b&&b.matches(':focus-visible'))show(b);else if(on&&!pinned&&!b)hide()});
@@ -116,7 +120,7 @@ let touch=false;
 document.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'},true);
 document.addEventListener('click',e=>{
   if(tip&&tip.contains(e.target)){hide();return}const b=at(e);
-  if(b&&b.dataset.item&&(touch||e.detail===0)){if(on===b&&pinned)hide();else{hide();show(b);pinned=true;tip.classList.add('pin')}}
+  if(b&&(b.dataset.item||b.dataset.spell)&&(touch||e.detail===0)){if(on===b&&pinned)hide();else{hide();show(b);pinned=true;tip.classList.add('pin')}}
   else if(pinned||touch)hide();
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
