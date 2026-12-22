@@ -593,6 +593,7 @@ if(cfg){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fullRows=()=>lockedPs().map(p=>{const q=pickOf(p);return`<li class="in lkd" style="--c:${C[q.id].c}"><b>🔒</b><span>${esc(S.names[p])} <small style="font:500 13px Inter;color:var(--mute)">${C[q.id].s[q.s][0]} ${C[q.id].n}</small></span></li>`}).join('');
 const ordSv=n=>{const m=n%100,l=n%10;return n+':'+((l===1||l===2)&&m!==11&&m!==12?'a':'e')};
 const N=10, KEY='lank-wotlk-draft-v1';
 
@@ -977,7 +978,7 @@ function renderSetup(){
     <div class="panel"><h2>Spelarna</h2>
       <div class="names">${S.names.map((n,i)=>`<label class="nm"><span>${i+1}</span><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="Spelare ${i+1}" autocomplete="off" aria-label="Spelare ${i+1}"${isPlayer()?' readonly':''}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockBtn(i)}</label>`).join('')}</div>
       <ul class="rules">
-        <li><b>Lotteriet:</b> ordningen slumpas och avslöjas en i taget, från första till sista valet.</li>
+        <li><b>Lotteriet:</b> ordningen slumpas och avslöjas en i taget, från första till sista valet. Spelare med låst klass hamnar alltid först i klassdraften, och därmed sist i specdraften.</li>
         <li><b>Round 1, klass:</b> man väljer klass i lottad ordning.</li>
         <li><b>Round 2, spec:</b> omvänd ordning. Den som valde klass sist väljer spec först.</li>
         <li><b>Lås:</b> klicka på hänglåset. Lås bara klassen så hoppar spelaren över klassdraften, eller begränsa vilka specar hen får välja. En enda spec låser spelaren helt. Låsta spelare är inte med i tradefönstret.</li>
@@ -1012,7 +1013,7 @@ function renderLottery(){
       <div class="pool">${S.names.map((n,p)=>lockOf(p)?'':`<span class="chip ${inOrd(p)?'gone':''}" id="ch${p}">${esc(n)}</span>`).join('')}</div>
     </div>
     <div class="panel order"><h3>Draftordning · Round 1</h3>
-      <ol>${Array.from({length:L},(_,i)=>{const p=S.order[i];return`<li class="${i<S.rev?'in':''}" id="lo${i}"><b>${i+1}</b><span>${i<S.rev?esc(S.names[p])+nickTag(p):'? ? ?'}</span></li>`}).join('')}</ol>
+      <ol>${fullRows()}${Array.from({length:L},(_,i)=>{const p=S.order[i];return`<li class="${i<S.rev?'in':''}" id="lo${i}"><b>${i+1}</b><span>${i<S.rev?esc(S.names[p])+nickTag(p):'? ? ?'}</span></li>`}).join('')}</ol>
       <p class="hint2">Round 2 (spec) går i omvänd ordning: nummer ${L} börjar.</p>
     </div>
   </div>`;
@@ -1020,7 +1021,7 @@ function renderLottery(){
 function revealRow(k){const p=S.order[k];if(nk(p)){S.nicks=S.nicks||[];S.nicks[p]=nk(p)}const li=$('#lo'+k);if(li){li.className='in new';li.querySelector('span').innerHTML=esc(S.names[p])+nickTag(p)}const ch=$('#ch'+S.order[k]);ch&&ch.classList.add('gone')}
 async function revealNext(){
   if(busy||S.rev>=S.order.length)return;busy=true;
-  const k=S.rev,target=S.order[k],pool=S.order.slice(k),st=$('#stage'),nm=$('#st-nm'),lbl=$('#st-lbl'),sub=$('#st-sub'),btn=$('#st-btn');
+  const k=S.rev,target=S.order[k],pool=S.order.slice(k).filter(p=>!!clsLockOf(p)===!!clsLockOf(target)),st=$('#stage'),nm=$('#st-nm'),lbl=$('#st-lbl'),sub=$('#st-sub'),btn=$('#st-btn');
   btn.disabled=true;$('#st-gh').textContent='#'+(k+1);const n=ovNew({k:'roll',i:k,ph:'roll'});
   lbl.textContent=k===0?'Första valet går till':k===S.order.length-1?'Och sist ut…':`Pick #${k+1}`;lbl.classList.remove('slam');void lbl.offsetWidth;lbl.classList.add('slam');
   sub.textContent='';sfx.whoosh();st.classList.remove('hit');st.classList.add('rolling');
@@ -1045,6 +1046,7 @@ function boardItems(r2,ord,k){
     else{c=C[id].c;if(i<k){const x=S.p2[i];e=sEmb(id,x.s,34);sub=`${C[id].s[x.s][0]} ${C[id].n} · ${SL[x.slot].n}`;cl='done'}else{e=cEmb(id,34);sub=i===k?`${C[id].n} · väljer nu…`:C[id].n;cl=i===k?'now':'wait'}}
     return`<li class="${cl}" data-p="${p}" style="--c:${c}"><b>${i+1}</b>${e}<span><span class="bn">${esc(S.names[p])} <span class="pico" data-p="${p}">${pIcons(p)}</span></span><small>${sub}</small></span></li>`}).join('');
 }
+function boardLocked(){return lockedPs().map(p=>{const q=pickOf(p);return`<li class="done" style="--c:${C[q.id].c}"><b>🔒</b>${sEmb(q.id,q.s,34)}<span><span class="bn">${esc(S.names[p])}</span><small>Låst · ${C[q.id].s[q.s][0]} ${C[q.id].n}</small></span></li>`}).join('')}
 function compBoard(){
   const ro=roster(),o2=order2();
   const grp=[['Tanks',['T']],['Healers',['H']],['Melee DPS',['M']],['Ranged DPS',['R']]];
@@ -1090,7 +1092,7 @@ function draftHtml(r2,cls,col,p,k,nx,ord,cards){
       ${isPlayer()?'':'<div class="lock" id="lock"></div>'}
     </div>
     <aside class="dr">
-      <div class="panel"><h3>${r2?'Ordning · Round 2':'Ordning · Round 1'}</h3><ol class="board">${boardItems(r2,ord,k)}</ol></div>
+      <div class="panel"><h3>${r2?'Ordning · Round 2':'Ordning · Round 1'}</h3><ol class="board">${r2?'':boardLocked()}${boardItems(r2,ord,k)}${r2?boardLocked():''}</ol></div>
     </aside>
   </div>`;
 }
@@ -1310,7 +1312,7 @@ async function act(a,t){
   else if(a==='settings')openSettings();
   else if(a==='go'){validate();if(t.disabled)return;S.names=S.names.map(x=>x.trim());
     const o=[...Array(N).keys()],r=new Uint32Array(N);crypto.getRandomValues(r);for(let i=N-1;i>0;i--){const j=r[i]%(i+1);[o[i],o[j]]=[o[j],o[i]]}
-    S.order=o.filter(p=>!lockOf(p));S.rev=0;S.p1=[];S.p2=[];S.phase='lottery';save();
+    S.order=o.filter(p=>clsLockOf(p)).concat(o.filter(p=>!rawLock(p)));S.rev=0;S.p1=[];S.p2=[];S.phase='lottery';save();
     await presentLocked();
     await banner('Lotteriet','Vem väljer först?','Ordningen är dragen. Den avslöjas nu, en i taget, från första till sista valet.');render()}
   else if(a==='reveal')revealNext();
@@ -1535,7 +1537,7 @@ function vRoll(o,p){
   const head=(e,slam)=>{e.gh.textContent='#'+(k+1);e.lbl.textContent=k===0?'Första valet går till':k===L-1?'Och sist ut…':`Pick #${k+1}`;if(slam){e.lbl.classList.remove('slam');void e.lbl.offsetWidth;e.lbl.classList.add('slam')}};
   if(!p&&o.ph==='roll'){
     vRollStop();const e=el();if(!e.st)return;head(e,true);e.sub.textContent='';sfx.whoosh();e.st.classList.remove('hit');e.st.classList.add('rolling');
-    const pool=S.names.map((_,i)=>i).filter(i=>!lockOf(i)&&!S.order.slice(0,S.rev).includes(i));
+    const nCls=S.names.filter((_,i)=>clsLockOf(i)).length;const pool=S.names.map((_,i)=>i).filter(i=>!lockOf(i)&&!S.order.slice(0,S.rev).includes(i)&&!!clsLockOf(i)===(k<nCls));
     vrSnd=sfx.roll(pool.length>1?2700:1800);let d=45,last=-1;
     const tick=()=>{const e=el();if(!e.st)return;e.st.classList.add('rolling');
       if(pool.length>1){let q;do{q=pool[Math.floor(Math.random()*pool.length)]}while(q===last);last=q;e.nm.textContent=S.names[q]}else e.nm.textContent='…';
