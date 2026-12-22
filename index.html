@@ -435,6 +435,7 @@ body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
 @media(max-width:760px){.lu.tr{grid-template-columns:auto minmax(0,1fr)}.lu.tr .tr-act{grid-column:1/-1;justify-content:flex-start}}
 .md-box{max-height:calc(100vh - 32px);overflow:auto}
 .md-btns .lkc{display:inline-flex;align-items:center;gap:10px;flex:1 1 200px;justify-content:flex-start;text-transform:none;letter-spacing:.02em;font:600 16px Inter,system-ui,sans-serif;padding:6px 12px}
+.md-btns .spc.on{border-color:var(--ice);background:rgba(143,220,255,.16);box-shadow:0 0 0 2px var(--ice)}
 .md-btns .lkc:hover{border-color:var(--ice);background:rgba(143,220,255,.08)}
 .lockb{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:8px;padding:0;border-radius:10px;border:1px dashed rgba(143,220,255,.25);background:transparent;color:var(--mute)}
 .lockb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lockb svg .s{fill:currentColor;fill-opacity:.2}
@@ -674,7 +675,14 @@ const canHeal=id=>!!id&&C[id].s.some(s=>s[1]==='H');
 const roleSlots=(r,id)=>[r];
 const minOf=k=>Math.min((S.min&&S.min[k])||0,S.comp[k]||0);
 const capsFor=picked=>Object.fromEntries(CLASSES.map(c=>[c.id,cap()-picked.filter(x=>x===c.id).length]));
-const lockOf=p=>{const l=S.locks&&S.locks[p];return l&&C[l.c]&&C[l.c].s[l.s]?l:null};
+const rawLock=p=>{const l=S.locks&&S.locks[p];if(!l||!C[l.c])return null;const ss=Array.isArray(l.ss)?l.ss.filter(i=>Number.isInteger(i)&&C[l.c].s[i]):Number.isInteger(l.s)&&C[l.c].s[l.s]?[l.s]:[];return{c:l.c,ss}};
+/* full lock: class and one spec, the player skips the whole draft */
+const lockOf=p=>{const l=rawLock(p);return l&&l.ss.length===1?{c:l.c,s:l.ss[0]}:null};
+/* class lock: class fixed (skips the class draft), spec drafted among the allowed specs (all when none chosen) */
+const clsLockOf=p=>{const l=rawLock(p);return l&&l.ss.length!==1?l:null};
+const allowedSpecs=(p,id)=>{const l=clsLockOf(p);return l&&l.c===id&&l.ss.length?l.ss:C[id].s.map((_,i)=>i)};
+const rolesFor=(p,id)=>[...new Set(allowedSpecs(p,id).map(i=>C[id].s[i][1]))];
+const ent=(p,id)=>id?{id,r:rolesFor(p,id)}:null;
 const lockedPs=()=>S.names.map((_,p)=>p).filter(p=>lockOf(p));
 const lockedCls=()=>lockedPs().map(p=>lockOf(p).c);
 const M_=()=>N-lockedPs().length;
@@ -694,9 +702,10 @@ function feasible(rem0,list0,caps0){
     if(memo.has(key))return memo.get(key);
     let ok=false;
     const cands=list[i]?[list[i]]:CLASSES.map(c=>c.id).filter(id=>caps[id]>0);
-    outer:for(const id of cands){
+    outer:for(const id0 of cands){
+      const id=typeof id0==='object'?id0.id:id0,rs=typeof id0==='object'?id0.r:classRoles(id);
       if(!list[i])caps[id]--;
-      for(const r of classRoles(id))for(const sl of roleSlots(r,id)){
+      for(const r of rs)for(const sl of roleSlots(r,id)){
         if(rem[sl]>0){rem[sl]--;ok=go(i+1);rem[sl]++;if(ok){if(!list[i])caps[id]++;break outer}}
       }
       if(!list[i])caps[id]++;
@@ -705,22 +714,24 @@ function feasible(rem0,list0,caps0){
   };
   return go(0);
 }
+/* class of each draft position: picked so far, the candidate now, class locks later, else open */
+function draftList(id){const cur=S.p1.length;return S.order.map((p,k)=>k<cur?ent(p,S.p1[k]):k===cur?ent(p,id):clsLockOf(p)?ent(p,clsLockOf(p).c):null)}
 function classStatus(id){
-  const takers=[...lockedPs().filter(p=>lockOf(p).c===id),...S.order.filter((p,k)=>S.p1[k]===id)];
+  const cur=S.p1.length;
+  const takers=[...lockedPs().filter(p=>lockOf(p).c===id),...S.order.filter((p,k)=>k!==cur&&(k<cur?S.p1[k]:clsLockOf(p)&&clsLockOf(p).c)===id)];
   if(takers.length>=cap())return{ok:false,why:'taken',by:takers.map(p=>S.names[p]).join(', ')};
-  const picked=[...S.p1,id];
-  const list=[...picked,...Array(Math.max(0,S.order.length-picked.length)).fill(null)];
-  return feasible(baseRem(),list,capsFor([...lockedCls(),...picked]))?{ok:true,n:takers.length}:{ok:false,why:'full'};
+  const list=draftList(id);
+  return feasible(baseRem(),list,capsFor([...lockedCls(),...list.filter(Boolean).map(e=>e.id)]))?{ok:true,n:takers.length}:{ok:false,why:'full'};
 }
 function slotOptions(r,id){
   const rem0=baseRem();S.p2.forEach(x=>rem0[x.slot]--);
-  const rest=order2().slice(S.p2.length+1).map(clsOf);
+  const rest=order2().slice(S.p2.length+1).map(p=>ent(p,clsOf(p)));
   const opts=roleSlots(r,id).filter(sl=>{if(rem0[sl]<=0)return false;const rem={...rem0};rem[sl]--;return feasible(rem,rest,{})});
   return opts;
 }
 function roleFree(r,id){const rem=baseRem();S.p2.forEach(x=>rem[x.slot]--);return roleSlots(r,id).some(sl=>rem[sl]>0)}
 function rolesBar(r2,cls){
-  const ro=roster(),o2=order2(),can=cls?classRoles(cls.id):[];
+  const ro=roster(),o2=order2(),can=cls?rolesFor(order2()[S.p2.length],cls.id):[];
   return '<div class="rbar">'+SLOTS.filter(s=>S.comp[s[0]]).map(([k,n,r])=>{
     const tot=S.comp[k],mn=minOf(k),got=ro[k],left=tot-got.length;
     const fits=r2&&left>0&&can.some(x=>slotOptions(x,cls.id).includes(k));
@@ -838,7 +849,7 @@ function autoPick(){
   if(mdClose)mdClose(null);
   let opts;
   if(S.phase==='draft1')opts=CLASSES.map(c=>c.id).filter(id=>classStatus(id).ok);
-  else{const p=order2()[S.p2.length],id=clsOf(p);if(!id)return;opts=C[id].s.map((_,i)=>i).filter(i=>slotOptions(C[id].s[i][1],id).length>0)}
+  else{const p=order2()[S.p2.length],id=clsOf(p);if(!id)return;opts=allowedSpecs(p,id).filter(i=>slotOptions(C[id].s[i][1],id).length>0)}
   if(!opts.length)return;
   sel=opts[Math.floor(Math.random()*opts.length)];toast('Tiden gick ut! Valet slumpades.');lockIn();
 }
@@ -864,6 +875,7 @@ function migrate(){
     if(Array.isArray(S.p2)&&S.p2.some(x=>!SK.includes(x.slot))){S.p2=[];if(S.phase==='final')S.phase='draft2'}}
   if(!S.min)S.min={...DEF_MIN};
   if(!Array.isArray(S.locks))S.locks=Array(N).fill(null);
+  S.locks=S.locks.map(l=>l&&C[l.c]?(Array.isArray(l.ss)?l:{c:l.c,ss:Number.isInteger(l.s)?[l.s]:[]}):null);
   if(!S.v2){S.v2=1;if(S.clock===60)S.clock=600}
   if(typeof S.trade!=='boolean')S.trade=true;
   if(!Array.isArray(S.offers))S.offers=[];
@@ -901,6 +913,8 @@ function compErr(){const mn=SK.reduce((a,k)=>a+minOf(k),0),mx=SK.reduce((a,k)=>a
   if(M_()<2)return'Minst två spelare måste vara med i draften.';
   if(Object.values(capsFor(lockedCls())).some(v=>v<0))return'För många låsta spelare har samma klass (max per klass).';
   {const br=baseRem();if(SK.some(k=>br[k]<0))return'De låsta spelarna tar fler platser än raiden har i någon roll.'}
+  if(Object.values(capsFor([...lockedCls(),...S.names.map((_,p)=>clsLockOf(p)&&clsLockOf(p).c).filter(Boolean)])).some(v=>v<0))return'För många låsta spelare har samma klass (max per klass).';
+  {const L=S.names.map((_,p)=>p).filter(p=>!lockOf(p)).map(p=>clsLockOf(p)?ent(p,clsLockOf(p).c):null);if(!feasible(baseRem(),L,capsFor([...lockedCls(),...L.filter(Boolean).map(e=>e.id)])))return'De låsta klasserna och specarna gör att raiden inte går att fylla.'}
   if(!feasible(baseRem(),Array(M_()).fill(null),capsFor(lockedCls())))return'De platserna går inte att fylla med WotLK:s klasser och nuvarande max per klass.';return''}
 function settingsHtml(){const mn=SK.reduce((a,k)=>a+minOf(k),0),mx=SK.reduce((a,k)=>a+S.comp[k],0),okT=mn<=N&&mx>=N;
   const stp=(k,n,f,v)=>`<span class="stp"><small>${f==='min'?'Min':'Max'}</small><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="-1" aria-label="${f==='min'?'Lägre minimum':'Lägre max'} ${n}">−</button><span class="v">${v}</span><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="1" aria-label="${f==='min'?'Högre minimum':'Högre max'} ${n}">+</button></span>`;
@@ -924,7 +938,8 @@ function openSettings(){
   setTimeout(()=>{const b=m.querySelector('[data-close]');b&&b.focus()},60);
 }
 function refreshCfg(){const e=$('#set-err');if(e)e.textContent=compErr();validate()}
-function lockBtn(i){const l=lockOf(i);
+function lockBtn(i){const l=lockOf(i),cl=clsLockOf(i);
+  if(cl){const t=C[cl.c].n+(cl.ss.length?' ('+cl.ss.map(j=>C[cl.c].s[j][0]).join(' eller ')+')':', valfri spec');return`<button type="button" class="lockb on" data-act="plock" data-i="${i}" style="--c:${C[cl.c].c}" title="Låst klass: ${t}. Klicka för att ändra." aria-label="Låst klass: ${t}">${cEmb(cl.c,38)}</button>`}
   if(l){const t=C[l.c].s[l.s][0]+' '+C[l.c].n;return`<button type="button" class="lockb on" data-act="plock" data-i="${i}" style="--c:${C[l.c].c}" title="Låst: ${t}. Klicka för att ändra." aria-label="Låst: ${t}">${sEmb(l.c,l.s,38)}</button>`}
   return`<button type="button" class="lockb" data-act="plock" data-i="${i}" title="Lås klass och spec i förväg" aria-label="Lås klass och spec för spelare ${i+1}">${IC.lock}</button>`}
 async function lockPlayer(i){
@@ -933,15 +948,27 @@ async function lockPlayer(i){
   const cur=lockOf(i),nm=esc(S.names[i].trim()||'Spelare '+(i+1));
   const btns=CLASSES.map(c=>({label:cEmb(c.id,34)+'<span>'+c.n+'</span>',value:c.id,cls:'lkc'}));
   if(cur)btns.push({label:'Ta bort låset',value:'__x'});btns.push({label:'Avbryt',value:null});
-  const c=await ask('Lås klass och spec',`Välj klass för <b>${nm}</b>. Spelaren är då inte med i draften men presenteras i början och slutet.`,btns);
+  const c=await ask('Lås klass och spec',`Välj klass för <b>${nm}</b>. Spelaren hoppar över klassdraften. Sedan väljer du spec.`,btns);
   if(c===null||c===undefined)return;
   if(c==='__x'){S.locks[i]=null;save();sfx.blip();renderSetup();return}
-  const s=await ask('Välj spec',`<b style="color:${C[c].c}">${C[c].n}</b> för ${nm}`,C[c].s.map((x,j)=>({label:sEmb(c,j,34)+'<span>'+x[0]+' · '+ROLES[x[1]].n+'</span>',value:j,cls:'lkc'})).concat([{label:'Avbryt',value:null}]));
-  if(s===null||s===undefined)return;
-  S.locks[i]={c,s};save();sfx.chime();renderSetup();
+  const pre=rawLock(i)&&rawLock(i).c===c?rawLock(i).ss:[];
+  const ss=await new Promise(res=>{const m=$('#md');
+    m.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="Välj spec"><h2>Välj spec</h2><div class="md-body"><p style="margin:0 0 10px"><b style="color:${C[c].c}">${C[c].n}</b> för ${nm}. Välj <b>en</b> spec för att låsa helt, <b>flera</b> för att spelaren bara får välja bland dem i specdraften, eller <b>ingen</b> för att bara låsa klassen.</p>
+      <div class="md-btns" style="justify-content:stretch">${C[c].s.map((x,j)=>`<button type="button" class="lkc spc${pre.includes(j)?' on':''}" data-j="${j}" aria-pressed="${pre.includes(j)}">${sEmb(c,j,34)}<span>${x[0]} · ${ROLES[x[1]].n}</span></button>`).join('')}</div><p class="hint2" id="spc-h"></p></div>
+      <div class="md-btns"><button type="button" data-x>Avbryt</button><button type="button" class="pri" data-ok>Spara</button></div></div>`;
+    m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
+    const hint=()=>{const n=m.querySelectorAll('.spc.on').length;$('#spc-h').textContent=n===0?'Bara klassen låses. Spelaren väljer fritt i specdraften.':n===1?'Helt låst. Spelaren är inte med i draften.':`Spelaren är med i specdraften men kan bara välja bland ${n} specar.`};hint();
+    m.onclick=e=>{const b=e.target.closest('.spc');if(b){b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));sfx.blip();hint();return}
+      if(e.target===m||e.target.closest('[data-x]'))done(null);
+      else if(e.target.closest('[data-ok]'))done([...m.querySelectorAll('.spc.on')].map(b=>+b.dataset.j))}});
+  if(!ss)return;
+  if(ss.length===C[c].s.length)ss.length=0;
+  S.locks[i]={c,ss};save();sfx.chime();renderSetup();
 }
-async function presentLocked(){const ls=lockedPs();if(!ls.length)return;
-  await banner('Förvalda',ls.length>1?'Redan klara för raiden':'Redan klar för raiden','Låsta i förväg. De är inte med i draften.',ls.map((p,i)=>{const q=pickOf(p);return`<span style="--c:${C[q.id].c};animation-delay:${.7+i*.12}s">${sEmb(q.id,q.s,30)}${esc(S.names[p])} <b>${C[q.id].s[q.s][0]} ${C[q.id].n}</b></span>`}).join(''))}
+async function presentLocked(){const ls=lockedPs(),cs=S.names.map((_,p)=>p).filter(p=>clsLockOf(p));if(!ls.length&&!cs.length)return;
+  const items=ls.map(p=>{const q=pickOf(p);return[C[q.id].c,sEmb(q.id,q.s,30),esc(S.names[p]),`${C[q.id].s[q.s][0]} ${C[q.id].n}`]})
+    .concat(cs.map(p=>{const l=clsLockOf(p);return[C[l.c].c,cEmb(l.c,30),esc(S.names[p]),C[l.c].n+(l.ss.length?' · '+l.ss.map(j=>C[l.c].s[j][0]).join(' / '):'')]}));
+  await banner('Förvalda',items.length>1?'Låsta i förväg':'Låst i förväg',(ls.length?'Helt låsta är inte med i draften. ':'')+(cs.length?'Med låst klass hoppar man över klassdraften men är med i specdraften.':''),items.map(([c,e,n,t],i)=>`<span style="--c:${c};animation-delay:${.7+i*.12}s">${e}${n} <b>${t}</b></span>`).join(''))}
 function renderSetup(){
   $('#s-setup').innerHTML=`
   <div class="hero"><h1 class="lank">LANK</h1><p class="sub">Pick of the Lich</p><p class="sub2">Class &amp; Role Draft inför Wrath of the Lich King. Tio spelare, två rundor, en raid.</p></div>
@@ -952,7 +979,7 @@ function renderSetup(){
         <li><b>Lotteriet:</b> ordningen slumpas och avslöjas en i taget, från första till sista valet.</li>
         <li><b>Round 1, klass:</b> man väljer klass i lottad ordning.</li>
         <li><b>Round 2, spec:</b> omvänd ordning. Den som valde klass sist väljer spec först.</li>
-        <li><b>Låsta spelare:</b> klicka på hänglåset för att ge en spelare klass och spec i förväg. De är inte med i draften men presenteras i början och slutet.</li>
+        <li><b>Lås:</b> klicka på hänglåset. Lås bara klassen så hoppar spelaren över klassdraften, eller begränsa vilka specar hen får välja. En enda spec låser spelaren helt. Låsta spelare är inte med i tradefönstret.</li>
         <li>Val som skulle göra raiden omöjlig att fylla låses automatiskt.</li>
       </ul>
     </div>
@@ -1031,6 +1058,7 @@ function renderDraft(){
   const cards=r2?specCards(cls):classCards();
   $('#s-draft').innerHTML=draftHtml(r2,cls,col,p,k,nx,ord,cards);
   updateLock();startClock(S.phase+':'+k);updateClock();updateNetUI();setTimeout(checkRemote,60);
+  if(!r2&&!isPlayer()&&clsLockOf(p))setTimeout(()=>{if(!busy&&!fxOpen&&!closer&&S.phase==='draft1'&&S.order[S.p1.length]===p&&clsLockOf(p)){sel=clsLockOf(p).c;lockIn()}},900);
 }
 function classCards(){
   return CLASSES.map(c=>{const st=classStatus(c.id);
@@ -1039,10 +1067,11 @@ function classCards(){
       ${st.ok?'':`<span class="tag ${st.why}">${st.why==='taken'?'Tagen: '+esc(st.by):'Ingen plats i raiden'}</span>`}</button>`}).join('');
 }
 function specCards(cls){
-  return cls.s.map(([n,r,ic,t],i)=>{const ok=slotOptions(r,cls.id).length>0;
+  const cp=order2()[S.p2.length],al=cp===undefined?null:allowedSpecs(cp,cls.id);
+  return cls.s.map(([n,r,ic,t],i)=>{const ban=al&&!al.includes(i),ok=!ban&&slotOptions(r,cls.id).length>0;
     return`<button type="button" class="card ${ok?'':'off'}" data-act="pick" data-v="${i}" style="--c:${cls.c};--rc:${ROLES[r].c}" ${ok?'':'aria-disabled="true"'} aria-label="${n} ${ROLES[r].n}">
       ${sEmb(cls.id,i,64)}<span class="cn">${n}</span><span class="rl">${ROLES[r].n}</span><span class="ct">${t}</span>
-      ${ok?'':`<span class="tag full">${roleFree(r,cls.id)?'Då går raiden inte att fylla':ROLES[r].n+'-platserna är fulla'}</span>`}</button>`}).join('');
+      ${ok?'':`<span class="tag full">${ban?'Bortvald i förväg':roleFree(r,cls.id)?'Då går raiden inte att fylla':ROLES[r].n+'-platserna är fulla'}</span>`}</button>`}).join('');
 }
 function draftHtml(r2,cls,col,p,k,nx,ord,cards){
   return`
@@ -1084,14 +1113,14 @@ async function lockIn(remote){
     if(!C[sel]||!classStatus(sel).ok){sel=null;return}
     busy=true;const k=S.p1.length,p=S.order[k],c=C[sel];
     pendHide=true;fxOpen=true;S.p1.push(sel);sel=null;save();stopClock();
-    await pickFx({...fxOpt1(k,p,c.id),hold:!!remote});
+    await pickFx({...fxOpt1(k,p,c.id),hold:!!remote,...(clsLockOf(p)?{stamp:'Förvald',intro:`Låst i förväg · pick <b>${k+1}</b> går automatiskt till`}:{})});
     busy=false;
     if(S.p1.length===S.order.length){S.phase='draft2';save();
       const o2=order2();
       await banner('Round 2','Specdraften','Omvänd ordning! Den som valde klass sist väljer spec först.',o2.map((x,i)=>{const id=clsOf(x);return`<span style="--c:${C[id].c};animation-delay:${.7+i*.08}s"><b>${i+1}</b>${cEmb(id,30)}${esc(S.names[x])}</span>`}).join(''))}
     render();
   }else if(S.phase==='draft2'){
-    const k=S.p2.length,p=order2()[k],id=clsOf(p),s=C[id].s[sel];if(!s){sel=null;return}const opts=slotOptions(s[1],id);
+    const k=S.p2.length,p=order2()[k],id=clsOf(p),s=C[id].s[sel];if(!s||!allowedSpecs(p,id).includes(sel)){sel=null;return}const opts=slotOptions(s[1],id);
     if(!opts.length){sel=null;return}
     let slot=remote&&opts.includes(remote.slot)?remote.slot:opts[0];
     if(!remote&&opts.includes('MT')&&opts.includes('OT')){
@@ -1112,7 +1141,7 @@ function lineupRows(extra){
   const ro=roster(),o2=order2(),rows=[];
   SLOTS.forEach(([k])=>(ro[k]||[]).forEach(p=>{const q=pickOf(p);if(q)rows.push({k,p,id:q.id,x:q})}));
   return rows.map(({k,p,id,x})=>{const s=C[id].s[x.s],r=SL[k].r;
-    return`<div class="lu${extra?' tr':''}${extra&&S.offers&&S.offers.includes(p)?' offer':''}" style="--c:${C[id].c};--rc:${ROLES[r].c}"><span class="lu-role">${pip(r)}<b>${SL[k].n}</b></span>${combo(id,x.s,50,24)}<span class="lu-who"><b>${esc(S.names[p])}</b>${nk(p)?`<i>“${esc(nk(p))}”</i>`:''}</span><span class="lu-spec"><b>${s[0]}</b> ${C[id].n}</span>${extra?extra(p):''}</div>`}).join('');
+    return`<div class="lu${extra?' tr':''}${extra&&isPlayer()&&p===mySeat()&&S.offers&&S.offers.includes(p)?' offer':''}" style="--c:${C[id].c};--rc:${ROLES[r].c}"><span class="lu-role">${pip(r)}<b>${SL[k].n}</b></span>${combo(id,x.s,50,24)}<span class="lu-who"><b>${esc(S.names[p])}</b>${nk(p)?`<i>“${esc(nk(p))}”</i>`:''}</span><span class="lu-spec"><b>${s[0]}</b> ${C[id].n}</span>${extra?extra(p):''}</div>`}).join('');
 }
 let luCtl=null;
 function lineupShow(v){return new Promise(async res=>{
@@ -1144,7 +1173,7 @@ function lineupShow(v){return new Promise(async res=>{
 })}
 /* trade lottery: everyone open for trade gets the class and spec of another open player, at random (nobody keeps their own) */
 function tradeLottery(){
-  const op=(S.offers||[]).filter(p=>S.order.includes(p)&&pickOf(p));if(op.length<2)return null;
+  const op=(S.offers||[]).filter(p=>canTrade(p)&&pickOf(p));if(op.length<2)return null;
   const rnd=n=>{const r=new Uint32Array(1);crypto.getRandomValues(r);return r[0]%n};
   let perm;do{perm=[...op];for(let i=perm.length-1;i>0;i--){const j=rnd(i+1);[perm[i],perm[j]]=[perm[j],perm[i]]}}while(perm.some((x,i)=>x===op[i]));
   const o2=order2(),p1=[...S.p1],p2=[...S.p2];
@@ -1153,7 +1182,7 @@ function tradeLottery(){
 }
 async function sealLineup(){
   if(busy)return;busy=true;if(mdClose)mdClose(null);
-  const open=S.phase==='trade'?(S.offers||[]).filter(p=>S.order.includes(p)):[];
+  const open=S.phase==='trade'?(S.offers||[]).filter(canTrade):[];
   if(open.length===1){S.tradeEnd=0;save();await banner('Ingen lottning',`Bara ${esc(S.names[open[0]])} vågade`,'Det behövs minst två som är öppna för byte. Alla behåller sina val.')}
   else if(open.length>=2){S.tradeEnd=0;save();
     await banner('Byteslotteriet',`${open.length} spelare chansade`,'Klass och spec lottas nu om mellan alla som var öppna för byte. Ingen får behålla sin egen!');
@@ -1187,20 +1216,22 @@ function swapFx(a,b){const qa=pickOf(a),qb=pickOf(b);if(!qa||!qb)return;
 }
 const pickTxt=q=>`<b style="color:${C[q.id].c}">${C[q.id].s[q.s][0]} ${C[q.id].n}</b> (${SL[q.slot].n})`;
 const tradeLeft=()=>S.tradeEnd?Math.ceil((S.tradeEnd-hostNow())/1000):null;
+const canTrade=p=>S.order.includes(p)&&!rawLock(p);
+const openN=()=>(S.offers||[]).filter(canTrade).length;
 const trTxt=l=>l===null?(S.tradeTime?fmt(S.tradeTime):'∞'):fmt(Math.max(0,l));
 function renderTrade(){
-  const me=isPlayer()?mySeat():null,inD=me!==null&&S.order.includes(me),meOpen=inD&&S.offers.includes(me),l=tradeLeft();
+  const me=isPlayer()?mySeat():null,inD=me!==null&&canTrade(me),meOpen=inD&&S.offers.includes(me),l=tradeLeft();
   const extra=p=>{
-    if(!S.order.includes(p))return'<span class="tr-act"><span class="tr-lk">Låst</span></span>';
+    if(!canTrade(p))return'<span class="tr-act"><span class="tr-lk">Låst</span></span>';
     const off=S.offers.includes(p);let b='';
     if(isPlayer()&&me===p)b=off?`<button type="button" class="tbtn open" data-act="unoffer" data-p="${p}" title="Tryck för att stänga">Du är öppen för byte ✓</button>`:`<button type="button" class="tbtn" data-act="offer" data-p="${p}">Öppna mig för byte</button>`;
-    else if(off)b='<span class="tr-off">Öppen för byte</span>';
     return`<span class="tr-act">${b}</span>`};
   $('#s-trade').innerHTML=`
   <div class="fin-hero trade-hero"><h1 class="lank">TRADE</h1><h2>Tradefönstret är öppet</h2>
     <div class="trclock${l!==null&&l<=10?' warn':''}" id="trc"><span>${S.tradeTime||S.tradeEnd?'Tid kvar':'Ingen tidsgräns'}</span><b>${trTxt(l)}</b></div>
     ${inD?`<div class="tr-me${meOpen?' on':''}">${meOpen?'Du är öppen för byte. När tiden är slut lottas du om!':'Du är inte öppen för byte.'}<button type="button" class="tbtn${meOpen?' open':''}" data-act="${meOpen?'unoffer':'offer'}" data-p="${me}">${meOpen?'Stäng':'Öppna mig för byte'}</button></div>`:''}
-    <p class="hint2">När tiden är slut lottas klass och spec om mellan alla som är <b class="tr-gamble">öppna för byte</b>. Var och en får någon annans val. Ingen kan välja vem, inte ens moderatorn.</p>
+    <div class="trclock"><span>Öppna för byte</span><b>${openN()}</b></div>
+    <p class="hint2">Ingen vet vilka som har öppnat, bara hur många. När tiden är slut lottas klass och spec om mellan alla som är <b class="tr-gamble">öppna för byte</b>. Var och en får någon annans val. Ingen kan välja vem, inte ens moderatorn.</p>
     ${isPlayer()||S.tradeEnd?'':'<div class="fin-act"><button class="big" data-act="seal">Avsluta tradefönstret</button></div>'}</div>
   <div class="panel lu-static"><h3>Line-up · inte spikad än</h3><div class="lu-list">${lineupRows(extra)}</div></div>
   ${S.swaps.length?`<div class="panel grp"><h3>Byten</h3><ul class="swaps">${S.swaps.map(x=>`<li><b>${esc(S.names[x.a])}</b><i>⇄</i><b>${esc(S.names[x.b])}</b></li>`).join('')}</ul></div>`:''}`;
@@ -1254,7 +1285,7 @@ async function act(a,t){
   }
   if(a==='join-open'){NET.joinOpen=true;ytKey='-';return viewerUI()}
   if(a==='join-close'){NET.joinOpen=false;ytKey='-';return viewerUI()}
-  if(a==='offer'||a==='unoffer'){const p=+t.dataset.p;if(S.phase!=='trade'||!S.order.includes(p))return;
+  if(a==='offer'||a==='unoffer'){const p=+t.dataset.p;if(S.phase!=='trade'||!canTrade(p))return;
     if(isPlayer())return sendTrade(a,p);
     return;
     S.offers=a==='offer'?[...new Set([...S.offers,p])]:S.offers.filter(x=>x!==p);sfx.blip();save();render();return}
@@ -1411,7 +1442,7 @@ function checkRemote(){
   const sig=tk+'|'+pk.t;if(NET.used.has(sig))return;NET.used.add(sig);
   let ok=false;
   if(S.phase==='draft1')ok=typeof pk.v==='string'&&own(C,pk.v)&&classStatus(pk.v).ok;
-  else{const id=clsOf(p),s=Number.isInteger(pk.v)?C[id].s[pk.v]:null;ok=!!s&&slotOptions(s[1],id).length>0}
+  else{const id=clsOf(p),s=Number.isInteger(pk.v)?C[id].s[pk.v]:null;ok=!!s&&allowedSpecs(p,id).includes(pk.v)&&slotOptions(s[1],id).length>0}
   if(!ok){NET.rej={turn:tk,t:pk.t};publish();sfx.deny();toast(S.names[p]+':s val gick inte. Hen får välja igen.');return}
   sel=null;lockIn({v:pk.v,slot:pk.slot});
 }
@@ -1421,7 +1452,7 @@ function checkTrade(){
     if(!pk||pk.gid!==S.gid||pk.turn!=='trade'||!((+pk.t||0)>(S.tradeT||0)))continue;
     const sig='tr|'+uid+'|'+pk.t;if(NET.used.has(sig))continue;NET.used.add(sig);
     const seat=Object.keys(NET.claims).map(Number).find(i=>NET.claims[i]===uid);
-    if(seat===undefined||!S.order.includes(seat))continue;
+    if(seat===undefined||!canTrade(seat))continue;
     if(pk.kind==='offer'&&pk.p===seat){if(!S.offers.includes(seat)){S.offers.push(seat);ch=true}}
     else if(pk.kind==='unoffer'&&pk.p===seat){S.offers=S.offers.filter(x=>x!==seat);ch=true}
     else if(false&&Number.isInteger(pk.p)&&pk.p!==seat&&S.offers.includes(pk.p)){tradeDone(pk.p,seat);ch=false}
@@ -1582,7 +1613,7 @@ function viewerUI(){
   else if(!S.gid||!S.names.some(x=>x.trim())){key='wait';h=ytMsg('Snart dags','Moderatorn har inte skrivit in namnen än. Sidan uppdateras av sig själv.')}
   else if(NET.joinOpen===true||(!joined&&NET.joinOpen!==false)){key='join:'+JSON.stringify(NET.claims)+NET.ro+joined;h=joinHtml(joined)}
   else if(joined&&!mine){key='wait-seat'+!!NET.claims[seat];h=NET.claims[seat]?ytMsg('Upptagen','Någon annan hann före till den platsen.','#ff6b6b','<div class="md-btns"><button type="button" data-act="join-open">Välj igen</button></div>'):''}
-  else if(mine&&S.phase.startsWith('draft')&&curP()===seat&&!S.pin){
+  else if(mine&&S.phase.startsWith('draft')&&curP()===seat&&!S.pin&&!(S.phase==='draft1'&&clsLockOf(seat))){
     const r2=S.phase==='draft2',tk=turnKey(),rej=!!NET.rej&&NET.rej.turn===tk&&NET.rej.t===NET.sentT;
     if(NET.sent===tk&&!rej){key='sent:'+tk;h=ytMsg('Inskickat!','Ditt val är låst. Håll masken tills det avslöjas på storskärmen.','#6dfba0')}
     else{key='turn:'+tk+(rej?':rej':'');
