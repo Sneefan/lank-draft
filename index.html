@@ -436,6 +436,7 @@ body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
 .md-box{max-height:calc(100vh - 32px);overflow:auto}
 .md-btns .lkc{display:inline-flex;align-items:center;gap:10px;flex:1 1 200px;justify-content:flex-start;text-transform:none;letter-spacing:.02em;font:600 16px Inter,system-ui,sans-serif;padding:6px 12px}
 .md-btns .spc.on{border-color:var(--ice);background:rgba(143,220,255,.16);box-shadow:0 0 0 2px var(--ice)}
+.lkinfo{display:block;margin-top:12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.1);color:#fff3c4;font-size:15px}.lkinfo b{color:#ffd166}
 .md-btns .lkc:hover{border-color:var(--ice);background:rgba(143,220,255,.08)}
 .lockb{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:8px;padding:0;border-radius:10px;border:1px dashed rgba(143,220,255,.25);background:transparent;color:var(--mute)}
 .lockb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lockb svg .s{fill:currentColor;fill-opacity:.2}
@@ -948,7 +949,7 @@ async function lockPlayer(i){
   const cur=lockOf(i),nm=esc(S.names[i].trim()||'Spelare '+(i+1));
   const btns=CLASSES.map(c=>({label:cEmb(c.id,34)+'<span>'+c.n+'</span>',value:c.id,cls:'lkc'}));
   if(cur)btns.push({label:'Ta bort låset',value:'__x'});btns.push({label:'Avbryt',value:null});
-  const c=await ask('Lås klass och spec',`Välj klass för <b>${nm}</b>. Spelaren hoppar över klassdraften. Sedan väljer du spec.`,btns);
+  const c=await ask('Lås klass och spec',`Välj klass för <b>${nm}</b>. Spelaren hoppar över klassdraften. Sedan väljer du spec.<span class="lkinfo"><b>Regel:</b> Det är bara tillåtet att låsa en klass om spelaren redan har en karaktär i den klassen på max level (70) sedan The Burning Crusade.</span>`,btns);
   if(c===null||c===undefined)return;
   if(c==='__x'){S.locks[i]=null;save();sfx.blip();renderSetup();return}
   const pre=rawLock(i)&&rawLock(i).c===c?rawLock(i).ss:[];
