@@ -1277,7 +1277,7 @@ async function act(a,t){
   if(a==='raid-show')return showRaid();
   if(a.startsWith('dg-'))return dgAct(a,t);
   if(isPlayer()){
-    if(!['modlogin','join','leave','join-open','join-close','mute','role','copy','party','pick','lock','offer','unoffer'].includes(a))return;
+    if(!['modlogin','join','leave','join-open','join-close','mute','copy','party','pick','lock','offer','unoffer'].includes(a))return;
     if((a==='pick'||a==='lock')&&!t.closest('#yt'))return;
   }
   if(a==='join-open'){NET.joinOpen=true;ytKey='-';setTab('raid');return viewerUI()}
@@ -1291,7 +1291,7 @@ async function act(a,t){
   if(a==='join')return join(+t.dataset.i);
   if(a==='leave')return leave();
   if(a==='netreset')return netReset();
-  if(a==='role')return switchRole();
+  if(a==='role')return leaveMod();
   if(a==='comp'){const k=t.dataset.k,d=t.dataset.d,f=t.dataset.f||'max';S.min=S.min||{...DEF_MIN};const cl=v=>Math.max(0,Math.min(N,v));
     if(f==='min'){S.min[k]=cl(minOf(k)+ +d);if(S.min[k]>S.comp[k])S.comp[k]=S.min[k]}else{S.comp[k]=cl(S.comp[k]+ +d);if(S.min[k]>S.comp[k])S.min[k]=S.comp[k]}
     save();sfx.blip();
@@ -1476,7 +1476,7 @@ function updateWho(){
   const it=[];
   if(isPlayer()&&NET.loaded&&NET.uid&&S.gid)it.push(['join-open',s!==null?'Byt namn eller nick':'Välj ditt namn']);
   it.push(['mute',sfx.muted?'Sätt på ljudet':'Stäng av ljudet']);
-  if(NET.on)it.push(NET.admin?['role',isPlayer()?'Bli moderator':'Lämna moderatorläget']:['modlogin','Logga in som moderator']);
+  if(NET.on)it.push(isPlayer()?['modlogin','Logga in som moderator']:['role','Lämna moderatorläget']);
   paint($('#who-m'),it.map(([a,t])=>`<button type="button" data-act="${a}">${t}</button>`).join(''));
 }
 /* the menus in the header and at the bottom: one open at a time, closed by a click anywhere or Escape */
@@ -1642,7 +1642,8 @@ function takeState(d){
     for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}s.order=s.order.concat(rest)}
   if(!Array.isArray(s.nicks))s.nicks=[];s.tradeT=Date.now();return s;
 }
-/* moderator login: the password is checked against its SHA-256 hash, then this device is remembered as a moderator device */
+/* moderator login: the password is checked against its SHA-256 hash and is asked for every time a device wants to become moderator.
+   A moderator device stays logged in over a reload; leaving moderator mode logs it out. */
 const MOD_HASH='6655b203411082bd06b4dc35ffcd33bc3edccc2473a32d8519e564bc47945952';
 async function modLogin(){
   const v=await new Promise(res=>{const m=$('#md');
@@ -1653,25 +1654,26 @@ async function modLogin(){
       const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lank:'+pw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
       if(h===MOD_HASH)done(true);else{$('#mpw-e').textContent='Fel lösenord.';sfx.deny();$('#mpw').select()}};
     setTimeout(()=>{const i=$('#mpw');i&&i.focus()},60)});
-  if(!v)return;
-  try{localStorage.setItem('lank-admin','1');localStorage.setItem('lank-role','host')}catch(e){}
-  toast('Du är inloggad som moderator');setTimeout(()=>location.reload(),600);
+  if(!v||!isPlayer())return;
+  const was=NET.admin;NET.admin=true;
+  if(!await becomeMod()){NET.admin=was;return}
+  try{localStorage.setItem('lank-admin','1')}catch(e){}
+  toast('Du är inloggad som moderator');
 }
-async function switchRole(){
-  if(isPlayer()){
-    const d=NET.lastD,other=!!d&&!!d.hid&&d.hid!==DEV;
-    if(other){const ok=await ask('Bli moderator?','Den här enheten tar över och styr draften. Den som är moderator nu ser sedan samma sak som alla andra.',[{label:'Avbryt',value:false},{label:'Bli moderator',value:true,cls:'pri'}]);if(!ok||!isPlayer())return}
-    viewerOv(null);const y=$('#yt');y.className='';y.innerHTML='';ytKey='';
-    NET.role='host';try{localStorage.setItem('lank-role','host')}catch(e){}
-    sel=null;busy=false;closer=null;S=takeState(d);if(!S.gid)S.gid=rid();clockKey='';NET.last='';NET.takeT=Date.now();
-    hostSubs();stateSub();save();render();
-  }else{
-    const ok=await ask('Lämna moderatorläget?','Den här skärmen visar då samma sak som alla andra. Draften står still tills någon blir moderator igen.',[{label:'Avbryt',value:false},{label:'Lämna',value:true,cls:'pri'}]);if(!ok||isPlayer())return;
-    if(mdClose)mdClose(null);$('#fx').className='';$('#tr').classList.remove('on','swap');$('#lu').className='';$('#lu').innerHTML='';busy=false;fxOpen=false;pendHide=false;closer=null;
-    NET.role='player';try{localStorage.setItem('lank-role','player')}catch(e){}
-    sel=null;OV=null;stopClock();clockKey='';NET.core='';vOv=null;playerSubs();
-    if(NET.lastD!==undefined){NET.loaded=true;applyState(NET.lastD,true)}else{NET.loaded=false;render()}
-  }
+async function becomeMod(){
+  const d=NET.lastD,other=!!d&&!!d.hid&&d.hid!==DEV;
+  if(other){const ok=await ask('Ta över som moderator?','Den här enheten tar över och styr draften. Den som är moderator nu ser sedan samma sak som alla andra.',[{label:'Avbryt',value:false},{label:'Ta över',value:true,cls:'pri'}]);if(!ok||!isPlayer())return false}
+  viewerOv(null);const y=$('#yt');y.className='';y.innerHTML='';ytKey='';
+  NET.role='host';try{localStorage.setItem('lank-role','host')}catch(e){}
+  sel=null;busy=false;closer=null;S=takeState(d);if(!S.gid)S.gid=rid();clockKey='';NET.last='';NET.takeT=Date.now();
+  hostSubs();stateSub();save();render();return true;
+}
+async function leaveMod(){
+  const ok=await ask('Lämna moderatorläget?','Den här skärmen visar då samma sak som alla andra. Draften står still tills någon loggar in som moderator. Du behöver lösenordet för att komma tillbaka.',[{label:'Avbryt',value:false},{label:'Lämna',value:true,cls:'pri'}]);if(!ok||isPlayer())return;
+  if(mdClose)mdClose(null);$('#fx').className='';$('#tr').classList.remove('on','swap');$('#lu').className='';$('#lu').innerHTML='';busy=false;fxOpen=false;pendHide=false;closer=null;
+  NET.role='player';NET.admin=false;try{localStorage.setItem('lank-role','player');localStorage.removeItem('lank-admin')}catch(e){}
+  sel=null;OV=null;stopClock();clockKey='';NET.core='';vOv=null;playerSubs();
+  if(NET.lastD!==undefined){NET.loaded=true;applyState(NET.lastD,true)}else{NET.loaded=false;render()}
 }
 async function netInit(){
   if(!window.lankNet||typeof window.lankNet.use!=='function'){NET.off=true;NET.role='host';dgLocal();render();return}
@@ -1684,6 +1686,8 @@ async function netInit(){
   let adm=false,owner=false;
   try{owner=!!(user&&await user.isOwner())}catch(e){}
   try{adm=owner||!!(user&&await user.canEdit())}catch(e){adm=owner}
+  /* a device that has left moderator mode is logged out */
+  try{if(adm&&localStorage.getItem('lank-role')==='player'){adm=owner=false;localStorage.removeItem('lank-admin')}}catch(e){}
   NET.admin=adm;NET.owner=owner;
   if(user&&!adm){try{if((await user.can('data.write'))===false)NET.ro=true}catch(e){}}
   let pref=null;try{pref=localStorage.getItem('lank-role')}catch(e){}

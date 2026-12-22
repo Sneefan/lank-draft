@@ -3,7 +3,7 @@
 Hemsidan för guilden LANK, med raid-draft och dungeon-grupper inför Wrath of the Lich King.
 
 - Sidan: https://sneefan.github.io/lank-draft/
-- Moderator: öppna menyn uppe till höger, välj **Logga in som moderator** och ange lösenordet. Enheten kommer ihåg det. `?mod=0` i adressen loggar ut.
+- Moderator: öppna menyn uppe till höger, välj **Logga in som moderator** och ange lösenordet. Lösenordet behövs varje gång en enhet ska bli moderator, men inte när sidan laddas om. **Lämna moderatorläget** loggar ut, liksom `?mod=0` i adressen.
 - Spelarna scannar QR-koden i draftens förberedelser med mobilen och väljer sitt namn. Koden leder direkt till draften (`#raid`).
 - Synken går via Firebase Realtime Database (projekt `lank-draft`) med anonym inloggning. Firebase-configen ligger i `index.html` och är inte hemlig.
 
