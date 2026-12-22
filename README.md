@@ -13,6 +13,12 @@ Hemsidan för guilden LANK, med raid-draft och dungeon-grupper inför Wrath of t
 - **Raid-draft** (`#raid`): draften i sex steg. När den är klar kan moderatorn trycka **Spara roster**.
 - **Dungeon-rosters** (`#dungeons`): välj en sparad roster, markera vilka som är med och generera grupper med en tank, en healer och tre dps. Dra spelare mellan grupperna för att ändra själv. Knappen bredvid **Generera grupper** styr om grupperna slumpas eller sätts efter bästa comp, och hur de fylls. Alla ser samma grupper, men bara moderatorer kan ändra.
 
+- **Guides** (`#guides`): guider till dungeons och raider. Läsaren väljer roll (tank, healer, melee eller ranged), klass och normal eller heroic, och ser då bara det som gäller. Valet sparas på enheten.
+
+## Lägga till en guide
+
+En guide är en fil, `guides/<slug>.js`, och bilder i `guides/img/`. Utgå från `guides/utgarde-keep.js`, formatet beskrivs överst i `guides/guides.js`. Sätt sedan `slug`, `ready:1`, `hero` och `t` på guidens rad i `CATALOG` i `guides/guides.js`. Öka `?v=` på guides-filerna i `index.html` när något i `guides/` ändras, så att ingen får en gammal version.
+
 ## Lägga till en funktion
 
-Lägg till en rad i `TABS` och en `<section class="screen" id="s-<id>">` i `index.html`. Flikarna, menyn på mobilen, adressen och raden på startsidan följer med automatiskt. När det blir fler än fem funktioner på datorn, eller två på mobilen, hamnar resten under **Mer**.
+Lägg till en rad i `TABS` och en `<section class="screen" id="s-<id>">` i `index.html`. Flikarna, menyn på mobilen, adressen och raden på startsidan följer med automatiskt. När det blir fler än fem funktioner på datorn, eller tre på mobilen, hamnar resten under **Mer**.
