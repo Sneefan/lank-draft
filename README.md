@@ -15,6 +15,13 @@ Hemsidan för guilden LANK, med raid-draft och dungeon-grupper inför Wrath of t
 
 - **Guides** (`#guides`): guider till dungeons och raider. Läsaren väljer roll (tank, healer, melee eller ranged), klass och normal eller heroic, och ser då bara det som gäller. Valet sparas på enheten.
 
+## Svenska och engelska
+
+Flaggorna i sidhuvudet byter språk. Valet sparas på enheten, svenska är standard, och skärmarna i en draft kan ha olika språk. Båda texterna står bredvid varandra i koden (`lang.js` förklarar mer):
+
+- `tr('svenska','english')` i kod som ritar sidan, aldrig i en konstant.
+- `L('svenska','english')` i data, till exempel guiderna. En vanlig sträng är samma text på båda språken.
+
 ## Lägga till en guide
 
 En guide är en fil, `guides/<slug>.js`, och bilder i `guides/img/`. Utgå från `guides/utgarde-keep.js`, formatet beskrivs överst i `guides/guides.js`. Sätt sedan `slug`, `ready:1`, `hero` och `t` på guidens rad i `CATALOG` i `guides/guides.js`. Öka `?v=` på guides-filerna i `index.html` när något i `guides/` ändras, så att ingen får en gammal version.

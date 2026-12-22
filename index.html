@@ -44,7 +44,7 @@ body.viewer .top{z-index:62}
 .bdg.turn{background:var(--ice);color:var(--on-ice)}
 .pop{position:relative}
 .lang{display:flex;margin-left:auto}
-.lang button{display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;background:none;opacity:.45}
+.lang button{display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;background:none;opacity:.55}
 .lang button:hover{opacity:.85}.lang button[aria-pressed=true]{opacity:1}
 .lang svg{width:26px;height:18.6px;border-radius:3px;overflow:hidden}
 .lang [aria-pressed=true] svg{outline:2px solid var(--ice);outline-offset:2px}
@@ -476,7 +476,7 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
 @media(max-width:900px){.dg-pl{order:2;flex-basis:100%}.side{max-width:none;flex-basis:100%}}
 @media(max-width:720px){
  body{--nav:calc(66px + env(safe-area-inset-bottom))}
- .top{padding:8px 20px}.top .tabs{display:none}
+ .top{padding:8px 20px;gap:4px 12px}.top .tabs{display:none}.top .lk{flex:none}.who{margin-left:0}.who>button{max-width:100%}.lang button{width:36px}
  #bn{position:fixed;inset:auto 0 0;z-index:21;display:flex;height:var(--nav);padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
  body.viewer #bn{z-index:62}
  body.turn #bn{display:none}body.turn{--nav:0px}
@@ -969,14 +969,14 @@ function pIcons(p){
 /* in the order list: a dot for those who choose on their own phone */
 const pDot=p=>NET.claims[p]?'<i class="dot" title="'+tr('Ansluten, väljer själv','Connected, picks for themselves')+'"></i>':'';
 function compErr(){const mn=SK.reduce((a,k)=>a+minOf(k),0),mx=SK.reduce((a,k)=>a+S.comp[k],0);
-  if(mn>N)returntr(`Minimum blir ${mn} platser, men raiden har bara ${N}.`,`The minimum adds up to ${mn} spots, but the raid only has ${N}.`);
-  if(mx<N)returntr(`Max blir ${mx} platser, men raiden behöver ${N}.`,`The maximum adds up to ${mx} spots, but the raid needs ${N}.`);
-  if(M_()<2)returntr('Minst två spelare måste vara med i draften.','At least two players must be in the draft.');
-  if(Object.values(capsFor(lockedCls())).some(v=>v<0))returntr('För många låsta spelare har samma klass (max per klass).','Too many locked players have the same class (max per class).');
-  {const br=baseRem();if(SK.some(k=>br[k]<0))returntr('De låsta spelarna tar fler platser än raiden har i någon roll.','The locked players take more spots than the raid has in some role.')}
-  if(Object.values(capsFor([...lockedCls(),...S.names.map((_,p)=>clsLockOf(p)&&clsLockOf(p).c).filter(Boolean)])).some(v=>v<0))returntr('För många låsta spelare har samma klass (max per klass).','Too many locked players have the same class (max per class).');
-  {const L=S.names.map((_,p)=>p).filter(p=>!lockOf(p)).map(p=>clsLockOf(p)?ent(p,clsLockOf(p).c):null);if(!feasible(baseRem(),L,capsFor([...lockedCls(),...L.filter(Boolean).map(e=>e.id)])))returntr('De låsta klasserna och specarna gör att raiden inte går att fylla.','The locked classes and specs make the raid impossible to fill.')}
-  if(!feasible(baseRem(),Array(M_()).fill(null),capsFor(lockedCls())))returntr('De platserna går inte att fylla med WotLK:s klasser och nuvarande max per klass.','Those spots cannot be filled with the WotLK classes and the current max per class.');return''}
+  if(mn>N)return tr(`Minimum blir ${mn} platser, men raiden har bara ${N}.`,`The minimum adds up to ${mn} spots, but the raid only has ${N}.`);
+  if(mx<N)return tr(`Max blir ${mx} platser, men raiden behöver ${N}.`,`The maximum adds up to ${mx} spots, but the raid needs ${N}.`);
+  if(M_()<2)return tr('Minst två spelare måste vara med i draften.','At least two players must be in the draft.');
+  if(Object.values(capsFor(lockedCls())).some(v=>v<0))return tr('För många låsta spelare har samma klass (max per klass).','Too many locked players have the same class (max per class).');
+  {const br=baseRem();if(SK.some(k=>br[k]<0))return tr('De låsta spelarna tar fler platser än raiden har i någon roll.','The locked players take more spots than the raid has in some role.')}
+  if(Object.values(capsFor([...lockedCls(),...S.names.map((_,p)=>clsLockOf(p)&&clsLockOf(p).c).filter(Boolean)])).some(v=>v<0))return tr('För många låsta spelare har samma klass (max per klass).','Too many locked players have the same class (max per class).');
+  {const L=S.names.map((_,p)=>p).filter(p=>!lockOf(p)).map(p=>clsLockOf(p)?ent(p,clsLockOf(p).c):null);if(!feasible(baseRem(),L,capsFor([...lockedCls(),...L.filter(Boolean).map(e=>e.id)])))return tr('De låsta klasserna och specarna gör att raiden inte går att fylla.','The locked classes and specs make the raid impossible to fill.')}
+  if(!feasible(baseRem(),Array(M_()).fill(null),capsFor(lockedCls())))return tr('De platserna går inte att fylla med WotLK:s klasser och nuvarande max per klass.','Those spots cannot be filled with the WotLK classes and the current max per class.');return''}
 function settingsHtml(){const mn=SK.reduce((a,k)=>a+minOf(k),0),mx=SK.reduce((a,k)=>a+S.comp[k],0),okT=mn<=N&&mx>=N;
   const stp=(k,n,f,v)=>`<span class="stp"><small>${f==='min'?'Min':'Max'}</small><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="-1" aria-label="${f==='min'?tr('Lägre minimum','Lower minimum'):tr('Lägre max','Lower max')} ${n}">−</button><span class="v">${v}</span><button type="button" data-act="comp" data-k="${k}" data-f="${f}" data-d="1" aria-label="${f==='min'?tr('Högre minimum','Higher minimum'):tr('Högre max','Higher max')} ${n}">+</button></span>`;
   return`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="${tr('Regler för draften','Draft rules')}"><h2>${tr('Regler för draften','Draft rules')}</h2>
@@ -1784,7 +1784,7 @@ function renderGuides(){
 /* ---------- start: the guild's home page ---------- */
 const hasNames=()=>S.names.some(x=>x.trim());
 const raidStatus=()=>!known()?'':myTurn()?tr('<b class="turn">Din tur</b>','<b class="turn">Your turn</b>'):S.phase==='setup'?(hasNames()?tr('Förbereds','Being set up'):tr('Inte startad','Not started')):S.phase==='final'?tr('Klar','Done'):tr('Pågår','In progress');
-function dungeonStatus(){const r=curRoster();if(!DG.loaded)return'';if(!r)returntr('Ingen roster än','No roster yet');const n=groupsOf(r).filter(g=>g.some(i=>i!==null)).length;return n?n+(n===1?tr(' grupp',' group'):tr(' grupper',' groups')):tr('Inga grupper än','No groups yet')}
+function dungeonStatus(){const r=curRoster();if(!DG.loaded)return'';if(!r)return tr('Ingen roster än','No roster yet');const n=groupsOf(r).filter(g=>g.some(i=>i!==null)).length;return n?n+(n===1?tr(' grupp',' group'):tr(' grupper',' groups')):tr('Inga grupper än','No groups yet')}
 /* what is going on right now: [line, button], or nothing at all */
 function nowLine(){
   if(!known())return null;const p=curP(),nm=p===undefined?'':esc(S.names[p]);
