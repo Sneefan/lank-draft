@@ -25,9 +25,9 @@ const CATALOG=[
     {slug:'pit-of-saron',n:'Pit of Saron',p:4,at:'Icecrown',b:['Forgemaster Garfrost','Ick & Krick','Scourgelord Tyrannus']},
     {slug:'halls-of-reflection',n:'Halls of Reflection',p:4,at:'Icecrown',b:['Falric','Marwyn','The Lich King']}]},
   {id:'r',n:'Raids',l:[
-    {slug:'naxxramas',n:'Naxxramas',p:1,at:'Dragonblight',b:['Anub\'Rekhan','Grand Widow Faerlina','Maexxna','Noth the Plaguebringer','Heigan the Unclean','Loatheb','Instructor Razuvious','Gothik the Harvester','The Four Horsemen','Patchwerk','Grobbulus','Gluth','Thaddius','Sapphiron','Kel\'Thuzad']},
-    {slug:'the-obsidian-sanctum',n:'The Obsidian Sanctum',p:1,at:'Dragonblight',b:['Tenebron','Shadron','Vesperon','Sartharion']},
-    {slug:'the-eye-of-eternity',n:'The Eye of Eternity',p:1,at:'Borean Tundra',b:['Malygos']},
+    {slug:'naxxramas',n:'Naxxramas',p:1,at:'Dragonblight',ready:1,hero:'nx-hero.webp',t:L('Femton bossar, fyra flyglar och Kel\'Thuzad','Fifteen bosses, four wings and Kel\'Thuzad'),b:['Anub\'Rekhan','Grand Widow Faerlina','Maexxna','Noth the Plaguebringer','Heigan the Unclean','Loatheb','Instructor Razuvious','Gothik the Harvester','The Four Horsemen','Patchwerk','Grobbulus','Gluth','Thaddius','Sapphiron','Kel\'Thuzad']},
+    {slug:'the-obsidian-sanctum',n:'The Obsidian Sanctum',p:1,at:'Dragonblight',ready:1,hero:'os-hero.webp',t:L('Sartharion, med noll till tre drakar','Sartharion, with zero to three drakes'),b:['Tenebron','Shadron','Vesperon','Sartharion']},
+    {slug:'the-eye-of-eternity',n:'The Eye of Eternity',p:1,at:'Borean Tundra',ready:1,hero:'eoe-hero.webp',t:L('Malygos i tre faser, den sista på drake','Malygos in three phases, the last one on a drake'),b:['Malygos']},
     {slug:'vault-of-archavon',n:'Vault of Archavon',p:1,at:'Wintergrasp',about:L('En ny boss kommer i varje phase till och med phase 4.','A new boss is added in each phase up to phase 4.'),b:['Archavon the Stone Watcher',['Emalon the Storm Watcher',2],['Koralon the Flame Watcher',3],['Toravon the Ice Watcher',4]]},
     {slug:'ulduar',n:'Ulduar',p:2,at:'The Storm Peaks',b:['Flame Leviathan','Ignis the Furnace Master','Razorscale','XT-002 Deconstructor','The Assembly of Iron','Kologarn','Auriaya','Hodir','Thorim','Freya','Mimiron','General Vezax','Yogg-Saron','Algalon the Observer']},
     {slug:'trial-of-the-crusader',n:'Trial of the Crusader',p:3,at:'Icecrown',b:['The Northrend Beasts','Lord Jaraxxus','Faction Champions','Twin Val\'kyr','Anub\'arak']},
