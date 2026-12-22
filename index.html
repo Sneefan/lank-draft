@@ -90,9 +90,11 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 /* start: the guild's home page */
 .home{display:flex;flex-direction:column;gap:64px;max-width:1136px;margin:0 auto;padding:32px 0 24px}
 .hm{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
-.hm img{width:clamp(132px,15vw,196px);height:auto}
-.hm h1{padding-left:.06em;font:700 clamp(84px,13vw,176px)/.95 Cinzel,Georgia,serif;letter-spacing:.06em}
-.hm>p{margin:0;color:var(--soft);font-size:21px;line-height:1.45}
+/* the emblem with the name beside it; everything scales with the size of the name */
+.mark{display:flex;align-items:center;justify-content:center;gap:.22em;font-size:clamp(56px,12vw,156px);line-height:1;text-align:left}
+.mark img{flex:none;width:1.42em;height:auto}
+.mark h1{font:700 1em/1 Cinzel,Georgia,serif;letter-spacing:.06em}
+.mark p{margin:.35em 0 0;color:var(--soft);font-size:max(14px,.2em);line-height:1.3;white-space:nowrap}
 .nowb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px;margin-top:16px;padding:12px 12px 12px 24px;border:1px solid var(--line);border-radius:16px;background:var(--sf);font-size:17px;text-wrap:balance}
 .nowb .big{min-height:48px;padding:0 24px;border-radius:10px;font-size:16px}
 .hd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:44px;margin-bottom:12px}
@@ -473,7 +475,7 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
  #bn .pop{flex:1;display:flex}#bn .menu{top:auto;bottom:62px;right:4px}
  main{padding:0 20px calc(var(--nav) + 28px)}
  h1{font-size:28px}
- .home{gap:36px;padding:12px 0 0}.hm{gap:12px}.hm img{width:124px}.hm h1{font-size:clamp(72px,23vw,120px)}.hm>p{font-size:17px}
+ .home{gap:36px;padding:12px 0 0}.hm{gap:12px}.mark{font-size:clamp(56px,19vw,120px)}
  .nowb{width:100%;flex-direction:column;align-items:stretch;gap:14px;margin-top:10px;padding:18px;font-weight:600}.nowb .big{min-height:52px}
  .team{gap:18px 6px}.team li{font-size:13px;gap:8px}.team .emb{--s:52px!important}
  .two{flex-direction:column;gap:36px}.two>section{order:2;flex:none}.two>nav{flex:none}.fr{min-height:64px}
@@ -1763,7 +1765,7 @@ function renderStart(){
   const now=nowLine(),r=DG.list[0],ed=canDg();
   const news=NEWS.text||ed?`<section><div class="hd"><h2>Senaste nytt</h2>${ed?`<button type="button" class="lnk" data-act="news">${NEWS.text?'Ändra':'Skriv något'}</button>`:''}</div>${NEWS.text?`<div class="news">${newsHtml()}</div>${NEWS.t?`<p class="news-t">${new Date(NEWS.t).toLocaleDateString('sv-SE',{day:'numeric',month:'long'})}</p>`:''}`:'<p class="empty">Ett kort meddelande till guilden, som när nästa raid är. Bara moderatorer ser den här raden.</p>'}</section>`:'';
   paint($('#s-start'),`<div class="home">
-    <section class="hm"><img src="icons/emblem.png" alt="LANK:s emblem" width="480" height="480"><h1>LANK</h1><p>Guilden som är på väg till Northrend.</p>${now?`<div class="nowb"><span>${now[0]}</span><a class="big" href="#raid">${now[1]}</a></div>`:''}</section>
+    <section class="hm"><div class="mark"><img src="icons/emblem.png" alt="LANK:s emblem" width="480" height="480"><div><h1>LANK</h1><p>Thunderstrike EU Alliance</p></div></div>${now?`<div class="nowb"><span>${now[0]}</span><a class="big" href="#raid">${now[1]}</a></div>`:''}</section>
     <section><div class="hd"><h2>Vår raid</h2>${r?'<button type="button" class="lnk" data-act="raid-show">Se hela rostern</button>':''}</div>${r?`<ul class="team">${SK.flatMap(k=>r.players.filter(x=>roleOf(x)===k)).map(x=>`<li style="--c:${C[x.c].c}" title="${specName(x)}">${sEmb(x.c,x.s,72)}${esc(x.n)}</li>`).join('')}</ul>`:`<p class="empty">${DG.loaded?'Raiden visas här efter första draften.':DG.err?'Raiden går inte att hämta just nu.':'Hämtar raiden…'}</p>`}</section>
     <div class="two">${news}<nav aria-label="Verktyg"><div class="hd"><h2>Verktyg</h2></div>${TABS.map(t=>`<a class="fr" href="#${t.hash}"><b>${t.n}</b><span>${t.status()}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</nav></div>
   </div>`);
