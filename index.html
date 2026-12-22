@@ -512,8 +512,13 @@ button.dg-p:hover{border-color:var(--c)}
 .dg-p.out{border-color:var(--line);background:transparent}
 .dg-p.out .dg-nm{color:var(--mute);text-decoration:line-through}.dg-p.out .emb{filter:grayscale(1) brightness(.6)}.dg-p.out .dg-sp{color:var(--mute)}
 .dg-p.out .dg-sw{color:var(--mute)}.dg-p.out .dg-sw i{background:#33445a}.dg-p.out .dg-sw i::after{left:3px}
-.dg-go{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-bottom:18px}
-.dg-go p{flex:1 1 240px;margin:0;color:#c3d6ea;font-size:15px}.dg-go p.bad{color:#ff8f9a}.dg-go p.warn{color:#ffd166}
+.dg-go{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px}
+.dg-go .ghostbtn{min-height:56px}
+.dg-gear{display:inline-flex;align-items:center;gap:10px;color:var(--ink)}
+.dg-gear svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--ice);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dg-gear svg .s{fill:none}
+.dg-end{display:flex;gap:10px;margin-left:auto}
+.dg-st{min-height:24px;margin:12px 0 14px;color:#c3d6ea;font-size:15px}
+.dg-st.bad{color:#ff8f9a}.dg-st.warn{color:#ffd166}
 .dg-gs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .dg-gs.one{grid-template-columns:minmax(0,1fr)}
 .dg-g h3{font-size:22px;color:var(--ink);text-transform:none;margin-bottom:14px}
@@ -536,16 +541,17 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s.dg-mv:hover{border-color:
 .dg-bp{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px 6px 8px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 11%,transparent);color:inherit;font:500 15px Inter,system-ui,sans-serif;text-align:left}
 .dg-bp b{font-weight:500;color:#b8cbe0}
 .dg-b p{margin:0;color:var(--mute);font-size:15px}
-.dg-buffs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
-.dg-buffs h4{margin:0 0 8px;font:500 15px Oswald,Impact,'Arial Narrow',sans-serif;letter-spacing:.04em;color:var(--ice)}
-.dg-buffs dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}
-.dg-buffs dt{color:var(--ink)}.dg-buffs dd{margin:0;color:#b8cbe0;overflow-wrap:anywhere}
-.dg-buffs p{margin:10px 0 0;color:var(--mute)}
+.dg-buffs{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.dg-bi{display:flex;flex-wrap:wrap;gap:6px}
+.dg-bi button{width:32px;height:32px;padding:0;border:1px solid rgba(200,240,255,.28);border-radius:6px;overflow:hidden;background:#0b1d36}
+.dg-bi img{display:block;width:100%;height:100%}
+.dg-bi button:hover,.dg-bi button[aria-pressed=true]{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice)}
+.dg-buffs p{min-height:42px;margin:10px 0 0;font-size:14px;line-height:21px;color:#b8cbe0}.dg-buffs p b{color:var(--ink)}
+.dg-s.gives{outline:2px solid var(--ice);outline-offset:1px}
 .ghostbtn[aria-pressed=true]{border-color:var(--ice);color:var(--ink);background:rgba(143,220,255,.14)}
 .dg-opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
 .dg-opt:has(input:checked){border-color:var(--ice);background:rgba(143,220,255,.12)}
 .dg-opt input{width:20px;height:20px;margin:0;accent-color:#8fdcff}.dg-opt b{color:var(--ink)}.dg-opt span{grid-column:2;font-size:14px;color:#b8cbe0}
-body:not(.tab-dungeon) .dungeon-only{display:none!important}
 body.tab-dungeon .tools{margin-left:auto}
 .dg-s .dg-nm{font-size:19px}
 .dg-s.free{border:1px dashed rgba(143,220,255,.25);background:none}.dg-s.free .dg-nm{font-size:16px;font-weight:500;color:var(--mute)}
@@ -557,13 +563,13 @@ body.tab-dungeon .tools{margin-left:auto}
 .dg-b{margin-top:16px;padding:14px 18px}
 .dg-b h3{margin-bottom:8px}
 .dg-b ul{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;font-size:15px}.dg-b li{display:flex;align-items:center;gap:8px}.dg-b li b{color:var(--c)}
-.dg-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.dg-add{width:100%;margin-top:16px;border-style:dashed}
 .dg-empty{max-width:620px;margin:24px auto;text-align:center;padding:34px 24px}
 .dg-empty p{color:#c3d6ea;margin:0 0 20px}
 @media(max-width:1180px){.top .bt{display:none}}
 @media(max-width:980px){.dg{grid-template-columns:minmax(0,1fr)}.dg-res{order:-1}}
 @media(max-width:760px){.tabs{order:9;flex:1 1 100%}.tab{flex:1;padding:0 8px}.phase{font-size:12px;padding:5px 10px}}
-@media(max-width:600px){.top{padding:10px 12px;gap:10px}.dg-gs{grid-template-columns:minmax(0,1fr)}.dg-go .big{width:100%}.dg-pick,.dg-pick label{width:100%}.dg-pick select{max-width:none;width:100%}#yt .yt-box{max-height:calc(100vh - var(--hh,60px) - 8px);max-height:calc(100dvh - var(--hh,60px) - 8px)}}
+@media(max-width:600px){.top{padding:10px 12px;gap:10px}.dg-gs{grid-template-columns:minmax(0,1fr)}.dg-go .big,.dg-gear,.dg-end{width:100%}.dg-gear{justify-content:center}.dg-end{margin:0}.dg-end .ghostbtn{flex:1;min-height:48px}.dg-pick,.dg-pick label{width:100%}.dg-pick select{max-width:none;width:100%}#yt .yt-box{max-height:calc(100vh - var(--hh,60px) - 8px);max-height:calc(100dvh - var(--hh,60px) - 8px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -581,7 +587,6 @@ body.tab-dungeon .tools{margin-left:auto}
     <div class="tools">
       <button class="tb draft-only" data-act="undo" id="b-undo" title="Ångra senaste valet (Ctrl+Z)" hidden>Ångra</button>
       <button class="tb tbi ico draft-only" data-act="settings" id="b-set" title="Inställningar: raidens platser, max per klass och pick-klocka" aria-label="Inställningar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
-      <button class="tb tbi ico dungeon-only" data-act="dg-set" id="b-dgset" title="Inställningar: hur slumpen fördelar och antal grupper" aria-label="Inställningar för dungeon-rosters" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="tb draft-only" data-act="join-open" id="b-me" hidden>Välj ditt namn</button>
       <button class="tb draft-only" data-act="role" id="b-role" hidden>Moderatorläge</button>
       <button class="tb tbi" data-act="modlogin" id="b-login" title="Logga in som moderator" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="s" x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Moderator</button>
@@ -1563,7 +1568,7 @@ async function netReset(){
   try{for(const id of Object.keys(NET.seats))await NET.db.doc('seats/'+id).delete();for(const id of Object.keys(NET.picks))await NET.db.doc('picks/'+id).delete();toast('Alla är bortkopplade')}catch(e){toast('Kunde inte koppla bort: '+((e&&e.code)||'fel'))}
 }
 function updateNetUI(){
-  const bl=$('#b-login');if(bl)bl.hidden=NET.admin||!NET.on||MOD_HASH.startsWith('__');const ds=$('#b-dgset');if(ds)ds.hidden=!canDg();const bs=$('#b-set');if(bs)bs.hidden=isPlayer()||S.phase!=='setup';const b=$('#b-role');if(b){b.hidden=!NET.admin||!NET.on;b.textContent=isPlayer()?'Moderatorläge':'Moderator ✓';b.classList.toggle('on',!isPlayer());b.title=isPlayer()?'Bli moderator och styr draften':'Du är moderator. Klicka för att lämna moderatorläget.'}
+  const bl=$('#b-login');if(bl)bl.hidden=NET.admin||!NET.on||MOD_HASH.startsWith('__');const bs=$('#b-set');if(bs)bs.hidden=isPlayer()||S.phase!=='setup';const b=$('#b-role');if(b){b.hidden=!NET.admin||!NET.on;b.textContent=isPlayer()?'Moderatorläge':'Moderator ✓';b.classList.toggle('on',!isPlayer());b.title=isPlayer()?'Bli moderator och styr draften':'Du är moderator. Klicka för att lämna moderatorläget.'}
   const n=$('#net');
   if(n){
     const cnt=Object.keys(NET.claims).length,nn=Object.keys(NET.nick).length;
@@ -1813,8 +1818,8 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('.top
 /* ---------- saved rosters and dungeon groups ----------
    rosters/{id} = {id,name,t,sig,players:[{n,nick,c,s}],out:[player index],roll:{n,g:[[tank,healer,dps,dps,dps]]}}
    roll.n changes only when the groups are randomized (every screen then plays the reveal); moving players by hand keeps it.
-   dungeon/state = {rid,mode}: the roster every screen shows, and how the randomizer shares out players. A moderator device changes them, everyone else sees the same thing live. */
-const DG={list:[],rid:'',mode:'even',sel:null,drag:null,loaded:false,err:'',shown:{},play:0,seq:0};
+   dungeon/state = {rid,mode,pick}: the roster every screen shows, and how groups are generated. A moderator device changes them, everyone else sees the same thing live. */
+const DG={list:[],rid:'',mode:'even',pick:'random',sel:null,drag:null,loaded:false,err:'',shown:{},play:0,seq:0};
 const DG_KEY='lank-dungeon-v1',GROUPS=2,MAX_GROUPS=8,DPS=3;
 const canDg=()=>NET.off||(NET.on&&NET.admin);
 const roleOf=x=>C[x.c].s[x.s][1];
@@ -1839,8 +1844,8 @@ function dgChanged(){
   if(S.phase==='final'&&TAB==='raid'&&!busy)renderFinal();
   if(TAB==='dungeon')renderDungeon();
 }
-const dgState=d=>{DG.rid=d&&typeof d.rid==='string'?d.rid:'';DG.mode=d&&d.mode==='fill'?'fill':'even'};
-const saveState=v=>dgWrite('dungeon/state',{rid:DG.rid,mode:DG.mode,...v});
+const dgState=d=>{DG.rid=d&&typeof d.rid==='string'?d.rid:'';DG.mode=d&&d.mode==='fill'?'fill':'even';DG.pick=d&&d.pick==='best'?'best':'random'};
+const saveState=v=>dgWrite('dungeon/state',{rid:DG.rid,mode:DG.mode,pick:DG.pick,...v});
 function dgSubs(){
   const fail=e=>{DG.err=(e&&e.code)||'fel';dgChanged()};
   NET.db.collection('rosters').onSnapshot(s=>{DG.err='';dgSetList(s.docs.map(d=>cleanRoster(d.id,d.data())))},fail);
@@ -1853,7 +1858,7 @@ async function dgWrite(path,v){
   if(NET.off){
     const [k,id]=path.split('/');
     if(k==='dungeon')dgState(v);else{const l=DG.list.filter(x=>x.id!==id);if(v)l.push(cleanRoster(id,v));DG.list=l}
-    try{localStorage.setItem(DG_KEY,JSON.stringify({rid:DG.rid,mode:DG.mode,list:DG.list}))}catch(e){toast('Kunde inte spara i webbläsaren.');return false}
+    try{localStorage.setItem(DG_KEY,JSON.stringify({rid:DG.rid,mode:DG.mode,pick:DG.pick,list:DG.list}))}catch(e){toast('Kunde inte spara i webbläsaren.');return false}
     dgSetList(DG.list);return true;
   }
   try{const r=NET.db.doc(path);await(v?r.set(v):r.delete());return true}catch(e){toast('Kunde inte spara ('+((e&&e.code)||'fel')+'). Försök igen.');return false}
@@ -1866,7 +1871,7 @@ const savedRoster=()=>{const g=finalSig();return DG.list.find(x=>x.sig===g)||nul
 function saveBtn(){
   if(S.phase!=='final')return'';
   const r=savedRoster();
-  if(r)return`<button class="big" data-act="dg-open" data-id="${esc(r.id)}">${canDg()?'Slumpa':'Visa'} dungeon-grupper</button>`;
+  if(r)return`<button class="big" data-act="dg-open" data-id="${esc(r.id)}">${canDg()?'Generera':'Visa'} dungeon-grupper</button>`;
   return canDg()&&DG.loaded?'<button class="big" data-act="dg-save">Spara roster</button>':'';
 }
 function askName(def){return new Promise(res=>{const m=$('#md');
@@ -1895,14 +1900,29 @@ function dgPlan(r){
   const want=groupsOf(r).length;
   return{by,want,n:Math.min(want,by.T.length,by.H.length),avail:by.T.length+by.H.length+by.D.length};
 }
-/* mode 'fill' completes one group before the next, 'even' gives every group a dps before anyone gets another */
+/* dps places per group: 'fill' completes one group before the next, 'even' gives every group a dps before anyone gets another */
+function dpsPlaces(n,d){const c=Array(n).fill(0);
+  if(DG.mode==='fill')for(let i=0;i<n&&d>0;i++){c[i]=Math.min(DPS,d);d-=c[i]}
+  else for(let k=0;k<DPS;k++)for(let i=0;i<n&&d>0;i++){c[i]++;d--}
+  return c}
 function makeGroups(r){
   const {by,n,want}=dgPlan(r);if(!n)return null;
-  const T=shuffle(by.T),H=shuffle(by.H),D=shuffle(by.D),g=Array.from({length:want},emptyGroup),seats=[];
-  for(let i=0;i<n;i++){g[i][0]=T[i];g[i][1]=H[i]}
-  for(let a=0;a<(DG.mode==='fill'?n:DPS);a++)for(let b=0;b<(DG.mode==='fill'?DPS:n);b++)seats.push(DG.mode==='fill'?[a,b]:[b,a]);
-  seats.forEach(([i,k])=>{const d=D.shift();if(d!==undefined)g[i][2+k]=d});
-  return{g};
+  const T=shuffle(by.T),H=shuffle(by.H),D=shuffle(by.D),c=dpsPlaces(n,D.length);
+  const used=DG.pick==='best'?bestGroups(r,T,H,D,c):c.map((k,i)=>[T[i],H[i],...D.splice(0,k)]);
+  return{g:Array.from({length:want},(_,i)=>emptyGroup().map((_,j)=>used[i]&&used[i][j]!==undefined?used[i][j]:null))};
+}
+/* every possible split is scored. 'even' looks for groups that are all strong, 'fill' gives group 1 the strongest set-up, then group 2.
+   The input is shuffled, so equally good answers vary. */
+function bestGroups(r,T,H,D,c){
+  const memo={},score=g=>{const k=[...g].sort((a,b)=>a-b).join();return k in memo?memo[k]:memo[k]=groupScore(g.map(i=>r.players[i]))};
+  const combos=(l,k)=>k===0?[[]]:l.flatMap((x,i)=>combos(l.slice(i+1),k-1).map(y=>[x,...y]));
+  let best=null,top=null;
+  const better=(a,b)=>{for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>1e-6)return a[i]>b[i];return false};
+  const go=(i,t,h,d,gs,sc)=>{
+    if(i===c.length){const v=DG.mode==='fill'?sc:[sc.reduce((a,b)=>a+b,0)+2*Math.min(...sc)];if(!top||better(v,top)){top=v;best=gs}return}
+    for(const a of t)for(const b of h)for(const x of combos(d,c[i])){const g=[a,b,...x];go(i+1,t.filter(q=>q!==a),h.filter(q=>q!==b),d.filter(q=>!x.includes(q)),[...gs,g],[...sc,score(g)])}
+  };
+  go(0,T,H,D,[],[]);return best;
 }
 /* what a used group still lacks, counting only active players on a place that fits their role */
 function groupMiss(r,g){
@@ -1925,45 +1945,88 @@ function freePlace(r,i,g){
   let j=PLACE.findIndex((q,n)=>q===k&&free(n));if(j<0)j=PLACE.findIndex((_,n)=>free(n));return j;
 }
 
-/* ---------- buffs per group (WotLK 3.3.5): [effect, [spell, class, specs or none for every spec]...] ---------- */
+/* ---------- buffs per group (WotLK 3.3.5, checked against icy-veins.com/wotlk-classic/raid-buffs-and-debuffs) ----------
+   [effect, worth to [tank, healer, physical dps, caster dps], [spell, icon, class, specs or 0 for all, what it competes with]...]
+   A paladin gives each player one blessing, a warrior keeps one shout up and a shaman one air totem: those compete.
+   The worth numbers are a judgement, not from a source. */
 const BUFFS=[
-  ['Bloodlust / Heroism',['Bloodlust','shaman']],
-  ['Alla stats +10 %',['Blessing of Kings','paladin']],
-  ['Alla stats',['Mark of the Wild','druid']],
-  ['Stamina',['Power Word: Fortitude','priest']],
-  ['Intellect',['Arcane Intellect','mage']],
-  ['Spirit',['Divine Spirit','priest']],
-  ['Strength och Agility',['Horn of Winter','deathknight'],['Strength of Earth Totem','shaman']],
-  ['Attack power',['Battle Shout','warrior'],['Blessing of Might','paladin']],
-  ['Attack power +10 %',['Trueshot Aura','hunter',[1]],['Abomination\'s Might','deathknight',[0]],['Unleashed Rage','shaman',[1]]],
-  ['Spell power',['Totem of Wrath','shaman',[0]],['Flametongue Totem','shaman',[1,2]],['Demonic Pact','warlock',[1]]],
-  ['Melee haste',['Windfury Totem','shaman'],['Improved Icy Talons','deathknight',[1]]],
-  ['Spell haste',['Wrath of Air Totem','shaman']],
-  ['Haste +3 %',['Improved Moonkin Form','druid',[0]],['Swift Retribution','paladin',[2]]],
-  ['Melee och ranged crit',['Leader of the Pack','druid',[1,2]],['Rampage','warrior',[1]]],
-  ['Spell crit',['Moonkin Aura','druid',[0]],['Elemental Oath','shaman',[0]]],
-  ['Skada +3 %',['Ferocious Inspiration','hunter',[0]],['Sanctified Retribution','paladin',[2]],['Arcane Empowerment','mage',[0]]],
-  ['Replenishment',['Vampiric Touch','priest',[2]],['Judgements of the Wise','paladin',[2]],['Hunting Party','hunter',[2]],['Enduring Winter','mage',[2]],['Improved Soul Leech','warlock',[2]]],
-  ['Mana regen',['Blessing of Wisdom','paladin'],['Mana Spring Totem','shaman']],
-  ['Hälsa',['Commanding Shout','warrior'],['Blood Pact','warlock']],
-  ['Mindre skada −3 %',['Blessing of Sanctuary','paladin',[1]],['Renewed Hope','priest',[0]]],
-  ['Mer healing +6 %',['Tree of Life','druid',[3]],['Improved Devotion Aura','paladin',[1]]]
+  ['40 sekunder med 30 % haste',[1,2,6,6],['Bloodlust / Heroism','spell_nature_bloodlust','shaman',0]],
+  ['Alla stats +10 %',[4,3,4,3],['Blessing of Kings','spell_magic_magearmor','paladin',0,'bless']],
+  ['Alla stats och armor',[2.5,1,1.5,1],['Mark of the Wild','spell_nature_regeneration','druid',0]],
+  ['Mana tillbaka till alla',[0,3,.5,2],['Replenishment (Vampiric Touch)','spell_holy_stoicism','priest',[2]],['Replenishment (Judgements of the Wise)','ability_paladin_judgementofthewise','paladin',[2]],['Replenishment (Hunting Party)','ability_hunter_huntingparty','hunter',[2]],['Replenishment (Enduring Winter)','spell_frost_summonwaterelemental_2','mage',[2]],['Replenishment (Improved Soul Leech)','ability_warlock_improvedsoulleech','warlock',[2]]],
+  ['All skada +3 %',[1,0,3,3],['Ferocious Inspiration','ability_hunter_ferociousinspiration','hunter',[0]],['Sanctified Retribution','spell_holy_mindvision','paladin',[2]],['Arcane Empowerment','spell_nature_starfall','mage',[0]]],
+  ['Haste +3 %',[.5,1,2.5,2.5],['Improved Moonkin Form','ability_druid_improvedmoonkinform','druid',[0]],['Swift Retribution','ability_paladin_swiftretribution','paladin',[2]]],
+  ['Melee haste',[1,0,5,0],['Windfury Totem','spell_nature_windfury','shaman',0,'air'],['Improved Icy Talons','spell_deathknight_icytalons','deathknight',[1]]],
+  ['Strength och Agility',[1.5,0,3,0],['Horn of Winter','inv_misc_horn_02','deathknight',0],['Strength of Earth Totem','spell_nature_earthbindtotem','shaman',0]],
+  ['Attack power',[1,0,3,0],['Battle Shout','ability_warrior_battleshout','warrior',0,'shout'],['Blessing of Might','spell_holy_fistofjustice','paladin',0,'bless']],
+  ['Attack power +10 %',[1,0,4,0],['Trueshot Aura','ability_trueshot','hunter',[1]],['Abomination\'s Might','ability_warrior_intensifyrage','deathknight',[0]],['Unleashed Rage','spell_nature_unleashedrage','shaman',[1]]],
+  ['Fysisk crit +5 %',[1,0,4,0],['Leader of the Pack','spell_nature_unyeildingstamina','druid',[1,2]],['Rampage','ability_warrior_rampage','warrior',[1]]],
+  ['Spell haste +5 %',[0,2,0,4],['Wrath of Air Totem','spell_nature_slowingtotem','shaman',0,'air']],
+  ['Spell power',[0,2.5,0,5],['Totem of Wrath','spell_fire_totemofwrath','shaman',[0]],['Demonic Pact','spell_shadow_demonicpact','warlock',[1]],['Flametongue Totem','spell_nature_guardianward','shaman',[1,2]]],
+  ['Spell crit +5 %',[0,1.5,0,4],['Moonkin Aura','spell_nature_moonglow','druid',[0]],['Elemental Oath','spell_shaman_elementaloath','shaman',[0]]],
+  ['Stamina',[2,1,.5,.5],['Power Word: Fortitude','spell_holy_wordfortitude','priest',0]],
+  ['Intellect',[0,1,0,1],['Arcane Intellect','spell_holy_magicalsentry','mage',0],['Fel Intelligence','spell_shadow_brainwash','warlock',[0]]],
+  ['Spirit',[0,1,0,.5],['Divine Spirit','spell_holy_divinespirit','priest',0],['Fel Intelligence','spell_shadow_brainwash','warlock',[0]]],
+  ['Mana regen',[0,2,0,1],['Blessing of Wisdom','spell_holy_sealofwisdom','paladin',0,'bless'],['Mana Spring Totem','spell_nature_manaregentotem','shaman',0]],
+  ['Hälsa',[1.5,.5,.25,.25],['Commanding Shout','ability_warrior_rallyingcry','warrior',0,'shout'],['Blood Pact','spell_shadow_bloodboil','warlock',[2]]],
+  ['Tar 3 % mindre skada',[3,.5,.5,.5],['Blessing of Sanctuary','spell_nature_lightningshield','paladin',[1],'bless'],['Renewed Hope','spell_holy_holyprotection','priest',[0]]],
+  ['Får mer healing',[3,2,0,0],['Tree of Life','ability_druid_treeoflife','druid',[3]],['Improved Devotion Aura','spell_holy_devotionaura','paladin',[0,1]]]
 ];
-let showBuffs=false;try{showBuffs=localStorage.getItem('lank-buffs')==='1'}catch(e){}
-function buffsHtml(r,g){
-  const ps=g.filter(i=>i!==null&&!r.out.includes(i)).map(i=>r.players[i]);if(!ps.length)return'';
-  const has=[],no=[];
-  BUFFS.forEach(([n,...src])=>{const l=src.flatMap(([b,c,sp])=>ps.filter(x=>x.c===c&&(!sp||sp.includes(x.s))).map(x=>`${b} (${esc(x.n)})`));l.length?has.push([n,l]):no.push(n)});
-  return`<div class="dg-buffs"><h4>Buffs · ${has.length} av ${BUFFS.length}</h4>${has.length?`<dl>${has.map(([n,l])=>`<dt>${n}</dt><dd>${l.join(', ')}</dd>`).join('')}</dl>`:''}${no.length?`<p>Saknas: ${no.join(', ')}</p>`:''}</div>`;
+/* debuffs on the enemies count for the best set-up too, but are not listed */
+const DEBUFFS=[
+  [[1,0,4,0],['warrior',0],['rogue',0],['hunter',[0]]],
+  [[1,0,4,0],['warrior',[0]],['rogue',[1]]],
+  [[0,0,0,9],['warlock',0],['druid',[0]],['deathknight',[2]]],
+  [[.5,0,2.5,2.5],['paladin',[2]],['rogue',[0]],['shaman',[0]]],
+  [[0,0,0,4],['mage',[1,2]],['warlock',[0,1]]],
+  [[0,0,0,2],['druid',[0]],['priest',[2]]]
+];
+/* helpers a five-man group wants: a battle resurrection and a couple of kinds of crowd control */
+const BRES=['druid','warlock'],CROWD=['mage','rogue','hunter','warlock','shaman','druid','priest'];
+const CASTER={mage:[0,1,2],warlock:[0,1,2],priest:[2],druid:[0],shaman:[0]};
+const typeOf=x=>{const k=dgRole(x);return k==='T'?0:k==='H'?1:CASTER[x.c]&&CASTER[x.c].includes(x.s)?3:2};
+const isFrom=(x,c,sp)=>x.c===c&&(!sp||sp.includes(x.s));
+/* how much five players get out of each other. A buff counts once for each player it helps, so physical dps and casters end up with their own kind. */
+function groupScore(ps){
+  const ty=ps.map(typeOf),sum=w=>ty.reduce((a,t)=>a+w[t],0),open=[];let v=0;
+  BUFFS.forEach(([,w,...src])=>{
+    if(src.some(([,,c,sp,x])=>!x&&ps.some(p=>isFrom(p,c,sp))))v+=sum(w);
+    else src.forEach(([,,c,sp,x])=>{const n=ps.filter(p=>isFrom(p,c,sp)).length;if(x&&n)open.push({w,x})})});
+  const cnt=c=>ps.filter(p=>p.c===c).length,top=(l,n)=>l.sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0);
+  v+=top(open.filter(o=>o.x==='air').map(o=>sum(o.w)),cnt('shaman'));
+  const shouts=open.filter(o=>o.x==='shout'),bless=open.filter(o=>o.x==='bless'),np=cnt('paladin');
+  /* with both a warrior and a paladin, attack power is worth counting once */
+  v+=Math.max(...[null,...shouts].map(sh=>(sh?sum(sh.w):0)+ty.reduce((a,t)=>a+top(bless.filter(b=>!sh||b.w!==sh.w).map(b=>b.w[t]),np),0)));
+  DEBUFFS.forEach(([w,...src])=>{if(src.some(([c,sp])=>ps.some(p=>isFrom(p,c,sp))))v+=sum(w)});
+  if(ps.some(p=>BRES.includes(p.c)))v+=4;
+  return v+2*Math.min(2,new Set(ps.map(p=>p.c).filter(c=>CROWD.includes(c))).size);
 }
+let showBuffs=false;try{showBuffs=localStorage.getItem('lank-buffs')==='1'}catch(e){}
+const BUFF_TIP='Peka eller tryck på en ikon för att se vad den gör och vem som har den.';
+/* one icon per effect the group has; the rest is told on the line below when an icon is chosen */
+function buffsHtml(r,g){
+  const l=[];
+  BUFFS.forEach(([n,,...src])=>{const by=src.flatMap(([b,ic,c,sp,x])=>g.filter(i=>i!==null&&!r.out.includes(i)&&isFrom(r.players[i],c,sp)).map(i=>({b,ic,i,x})));if(by.length)l.push([n,by])});
+  if(!l.length)return'';
+  const NOTE={bless:'En blessing per paladin och spelare.',shout:'En shout åt gången per warrior.',air:'En air-totem åt gången per shaman.'};
+  return`<div class="dg-buffs"><div class="dg-bi">${l.map(([n,by])=>{const nt=by.every(x=>x.x)?' '+NOTE[by[0].x]:'',t=n+': '+by.map(x=>x.b+' från '+r.players[x.i].n).join(', ')+'.'+nt;
+    return`<button type="button" data-act="dg-buff" data-by="${by.map(x=>x.i).join()}" data-tip="${esc(`<b>${n}</b><br>${by.map(x=>x.b+' från '+esc(r.players[x.i].n)).join(', ')}.${nt}`)}" aria-pressed="false" aria-label="${esc(t)}"><img src="icons/b_${by[0].ic}.jpg" alt="" loading="lazy"></button>`}).join('')}</div><p role="status">${BUFF_TIP}</p></div>`;
+}
+function buffShow(b,on){const g=b.closest('[data-group]');if(!g)return;const by=b.dataset.by.split(',');
+  g.querySelector('.dg-buffs p').innerHTML=on?b.dataset.tip:BUFF_TIP;
+  g.querySelectorAll('.dg-s[data-pi]').forEach(x=>x.classList.toggle('gives',on&&by.includes(x.dataset.pi)))}
+const buffPinned=g=>g.querySelector('.dg-bi [aria-pressed=true]');
+function buffHover(e,on){const b=e.target.closest&&e.target.closest('.dg-bi button');if(!b||e.pointerType!=='mouse')return;const p=buffPinned(b.closest('[data-group]'));if(on)buffShow(b,true);else p?buffShow(p,true):buffShow(b,false)}
+document.addEventListener('pointerover',e=>buffHover(e,true));
+document.addEventListener('pointerout',e=>buffHover(e,false));
 const groupKey=o=>o.g.map(x=>x.filter(i=>i!==null).sort((a,b)=>a-b).join(',')).sort().join('|');
 function dgHint(r){
   const {by,n,want}=dgPlan(r);
   if(!n)return{bad:true,t:!by.T.length&&!by.H.length?'Det behövs minst en aktiv tank och en aktiv healer.':!by.T.length?'Ingen tank är aktiv.':'Ingen healer är aktiv.'};
   if(n<want)return{warn:true,t:`Tanks och healers räcker till ${n} av ${want} grupper.`};
   const miss=n*DPS-by.D.length;
-  if(miss>0)return{warn:true,t:`Det blir ${miss===1?'en ledig dps-plats':miss+' lediga dps-platser'}. ${DG.mode==='fill'?'En grupp i taget fylls.':'Spelarna fördelas jämnt.'}`};
-  return{t:'Varje grupp får en tank, en healer och tre dps.'};
+  if(miss>0)return{warn:true,t:`Det blir ${miss===1?'en ledig dps-plats':miss+' lediga dps-platser'}. ${DG.mode==='fill'?'Grupp 1 fylls först.':'Spelarna fördelas jämnt.'}`};
+  return{t:DG.pick==='best'?'Spelarna hamnar där de får ut mest av varandras buffs.':'Varje grupp får en tank, en healer och tre dps.'};
 }
 const PLACE=['T','H','D','D','D'],PNAME={T:'Tank',H:'Healer',D:'DPS'};
 const dgPip=k=>pip(k==='D'?'M':k).replace(ROLES.M.n,k==='D'?'DPS':ROLES.M.n);
@@ -1971,7 +2034,7 @@ function slotHtml(r,i,k,ed){
   const tag=ed?'button type="button" data-act="dg-tap"':'div',end=ed?'button':'div';
   if(i===null)return`<${tag} class="dg-s free">${dgPip(k)}<span class="q"></span><span class="dg-nm">Ledig ${PNAME[k]}-plats</span></${end}>`;
   const x=r.players[i],gone=r.out.includes(i),bad=dgRole(x)!==k,mv=ed&&!gone;
-  return`<${tag}${mv?` data-mv="${i}"`:''} class="dg-s${gone?' gone':bad?' bad':''}${mv?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${dgPip(k)}${sEmb(x.c,x.s,44)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}${gone?' · inaktiv':bad?' · är '+PNAME[dgRole(x)].replace(/^[TH]/,c=>c.toLowerCase()):''}</span></span></${end}>`;
+  return`<${tag} data-pi="${i}"${mv?` data-mv="${i}"`:''} class="dg-s${gone?' gone':bad?' bad':''}${mv?' dg-mv':''}${DG.sel===i?' sel':''}" style="--c:${C[x.c].c}">${dgPip(k)}${sEmb(x.c,x.s,44)}<span><span class="dg-nm">${esc(x.n)}</span><span class="dg-sp">${specName(x)}${gone?' · inaktiv':bad?' · är '+PNAME[dgRole(x)].replace(/^[TH]/,c=>c.toLowerCase()):''}</span></span></${end}>`;
 }
 const hideSlot=k=>`<div class="dg-s free">${dgPip(k)}<span class="q"></span><span class="dg-nm">${PNAME[k]}</span></div>`;
 function benchHtml(r,ed){
@@ -1983,7 +2046,7 @@ function groupsHtml(r,masked){
   const gs=groupsOf(r),ed=canDg()&&!masked;
   return`<div class="dg-gs${gs.length===1?' one':''}">${gs.map((x,g)=>{const miss=masked?'':groupMiss(r,x);
     return`<div class="panel dg-g" data-group="${g}"><h3>Grupp ${g+1}${miss?`<span class="dg-miss">${miss}</span>`:''}${ed&&gs.length>1?`<button type="button" class="ghostbtn dg-x" data-act="dg-rm" data-g="${g}" aria-label="Ta bort grupp ${g+1}">Ta bort</button>`:''}</h3>${PLACE.map((k,j)=>`<div data-slot="${g}-${j}">${masked?hideSlot(k):slotHtml(r,x[j],k,ed)}</div>`).join('')}${showBuffs&&!masked?buffsHtml(r,x):''}</div>`}).join('')}</div>
-    ${showBuffs&&!masked&&gs.flat().some(i=>i!==null)?'<p class="hint2">Buffs som gruppen kan ha med vanliga talents. En paladin ger bara en blessing per spelare, en warrior en shout i taget och en shaman en totem per element.</p>':''}
+    ${ed&&gs.length<MAX_GROUPS?'<button type="button" class="ghostbtn dg-add" data-act="dg-add">Lägg till grupp</button>':''}
     ${masked?'':benchHtml(r,ed)}`;
 }
 function playersHtml(r,can){
@@ -1998,7 +2061,7 @@ function renderDungeon(){
   if(!DG.loaded){e.innerHTML=`<div class="panel dg-empty"><h2>Dungeon-rosters</h2><p>${DG.err?'Kunde inte hämta sparade rosters ('+esc(DG.err)+').':'Hämtar sparade rosters…'}</p></div>`;return}
   if(!r){
     const now=S.phase==='final'&&can;
-    e.innerHTML=`<div class="panel dg-empty"><h2>Ingen sparad roster än</h2><p>${now?'Raiden är färdigdraftad. Spara rostern så kan du slumpa dungeon-grupper från den.':'När en raid-draft är klar kan moderatorn spara rostern. Sedan slumpas dungeon-grupperna här.'}</p>${now?'<button class="big" data-act="dg-save">Spara roster</button>':'<button class="ghostbtn" data-act="tab" data-t="raid">Till raid-draften</button>'}</div>`;return}
+    e.innerHTML=`<div class="panel dg-empty"><h2>Ingen sparad roster än</h2><p>${now?'Raiden är färdigdraftad. Spara rostern så kan du generera dungeon-grupper från den.':'När en raid-draft är klar kan moderatorn spara rostern. Sedan genereras dungeon-grupperna här.'}</p>${now?'<button class="big" data-act="dg-save">Spara roster</button>':'<button class="ghostbtn" data-act="tab" data-t="raid">Till raid-draften</button>'}</div>`;return}
   const id=r.roll?r.roll.n:'';
   if(DG.shown[r.id]!==id){
     const known=r.id in DG.shown;DG.shown[r.id]=id;
@@ -2011,14 +2074,14 @@ function paintDungeon(r,masked){
   const can=canDg(),h=dgHint(r),pl=dgPlan(r),used=groupsOf(r).flat().some(i=>i!==null),mv=can&&!masked&&DG.sel!==null?r.players[DG.sel]:null,e=$('#s-dungeon'),f=document.activeElement,keep=f&&e.contains(f)&&f.dataset.act?`[data-act="${f.dataset.act}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'',slot=f&&f.closest('[data-slot]');
   const stale=!masked&&r.roll&&r.roll.g.flat().some(i=>i!==null&&r.out.includes(i));
   e.innerHTML=`
-  <div class="dg-head"><div><h1>Dungeon-rosters</h1><p>${can?'Välj aktiva spelare och slumpa grupperna, eller dra spelarna dit du vill ha dem.':'Moderatorn sätter ihop grupperna. Du ser resultatet direkt.'}</p></div>
+  <div class="dg-head"><div><h1>Dungeon-rosters</h1><p>${can?'Välj aktiva spelare och generera grupper, eller dra spelarna dit du vill ha dem.':'Moderatorn sätter ihop grupperna. Du ser resultatet direkt.'}</p></div>
     <div class="dg-pick"><label>Roster<select id="dg-r"${can&&!masked?'':' disabled'}>${DG.list.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${can?`<button class="ghostbtn" data-act="dg-del"${masked?' disabled':''}>Ta bort roster</button>`:''}</div></div>
   <div class="dg">
     <div class="panel"><div class="dg-top"><h2>Spelare</h2><span><b>${pl.avail}</b> av ${r.players.length} aktiva</span></div>${playersHtml(r,can&&!masked)}</div>
     <div class="dg-res${mv?' moving':''}">
-      <div class="dg-go">${can?`<button class="big" data-act="dg-roll"${h.bad||masked?' disabled':''}>${r.roll&&r.roll.n?'Slumpa om':'Slumpa grupper'}</button>`:''}<p role="status" class="${masked?'':mv?'warn':stale?'warn':h.bad?'bad':h.warn?'warn':''}">${masked?'Slumpar…':mv?`Tryck på platsen dit ${esc(mv.n)} ska.`:stale?'Någon i grupperna är inaktiv. '+(can?'Dra in en ersättare'+(h.bad?'.':' eller slumpa om.'):''):h.t}</p></div>
+      <div class="dg-go">${can?`<button class="big" data-act="dg-roll"${h.bad||masked?' disabled':''}>Generera grupper</button><button class="ghostbtn dg-gear" data-act="dg-set"${masked?' disabled':''} title="Inställningar för hur grupperna genereras">${IC.gear}<span>${DG.pick==='best'?'Bästa comp':'Slump'}, ${DG.mode==='fill'?'en grupp i taget':'jämna grupper'}</span></button>`:''}<div class="dg-end"><button class="ghostbtn" data-act="dg-buffs" aria-pressed="${showBuffs}">Buffs: ${showBuffs?'på':'av'}</button><button class="ghostbtn" data-act="dg-copy"${used&&!masked?'':' disabled'}>Kopiera</button></div></div>
+      <p role="status" class="dg-st ${masked?'':mv?'warn':stale?'warn':h.bad?'bad':h.warn?'warn':''}">${masked?'Genererar…':mv?`Tryck på platsen dit ${esc(mv.n)} ska.`:stale?'Någon i grupperna är inaktiv. '+(can?'Dra in en ersättare'+(h.bad?'.':' eller generera nya grupper.'):''):h.t}</p>
       ${groupsHtml(r,masked)}
-      ${masked?'':`<div class="dg-act">${can&&groupsOf(r).length<MAX_GROUPS?'<button class="ghostbtn" data-act="dg-add">Lägg till grupp</button>':''}<button class="ghostbtn" data-act="dg-buffs" aria-pressed="${showBuffs}">Buffs: ${showBuffs?'på':'av'}</button>${used?'<button class="ghostbtn" data-act="dg-copy">Kopiera grupper</button>':''}</div>`}
     </div>
   </div>`;
   if(keep){const b=(slot&&e.querySelector(`[data-slot="${slot.dataset.slot}"] button`))||e.querySelector(keep);b&&b.focus({preventScroll:true})}
@@ -2055,6 +2118,7 @@ async function dgAct(a,t){
   if(a==='dg-copy'){if(r)copyText(groupsText(r),'Grupperna är kopierade. Klistra in dem i Discord!','Kopiera grupperna');return}
   if(a==='dg-open'){if(canDg())await saveState({rid:t.dataset.id});setTab('dungeon');return}
   if(a==='dg-buffs'){showBuffs=!showBuffs;try{localStorage.setItem('lank-buffs',showBuffs?'1':'0')}catch(e){}sfx.blip();renderDungeon();return}
+  if(a==='dg-buff'){const g=t.closest('[data-group]'),was=t.getAttribute('aria-pressed')==='true';g.querySelectorAll('.dg-bi button').forEach(x=>x.setAttribute('aria-pressed','false'));t.setAttribute('aria-pressed',String(!was));buffShow(t,!was);return}
   if(!canDg())return;
   if(a==='dg-set')return dgSettings();
   if(a==='dg-save'){t.disabled=true;await saveRoster();if(t.isConnected)t.disabled=false;return}
@@ -2063,8 +2127,9 @@ async function dgAct(a,t){
   if(a==='dg-avail'){const i=+t.dataset.i;if(!r.players[i])return;sfx.blip();await dgSave(r,{out:r.out.includes(i)?r.out.filter(x=>x!==i):[...r.out,i]})}
   else if(a==='dg-roll'){
     let o=makeGroups(r);if(!o)return;
-    /* "slumpa om" should give something new whenever another split exists */
-    if(r.roll&&r.roll.n){const was=groupKey(r.roll);for(let i=0;i<30&&groupKey(o)===was;i++)o=makeGroups(r)}
+    /* a new random draw should differ whenever another split exists; the best set-up is what it is */
+    if(DG.pick==='best'){if(r.roll&&groupKey(o)===groupKey(r.roll)){sfx.blip();toast('Det här är redan bästa comp för de aktiva spelarna.');return}}
+    else if(r.roll&&r.roll.n){const was=groupKey(r.roll);for(let i=0;i<30&&groupKey(o)===was;i++)o=makeGroups(r)}
     await dgSave(r,{roll:{n:rid(),...o}});
   }
   else if(a==='dg-add'){const g=groupsOf(r);if(g.length<MAX_GROUPS){sfx.blip();await saveGroups(r,[...g,emptyGroup()])}}
@@ -2141,15 +2206,19 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||TAB!=='dungeon'||md
 
 function dgSettings(){
   const m=$('#md'),cnt=()=>{const r=curRoster();return r?groupsOf(r).length:0};
-  m.innerHTML=`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="Inställningar för dungeon-rosters"><h2>Inställningar</h2>
-    <h3>Så fördelar slumpen</h3>
-    <label class="dg-opt"><input type="radio" name="dgm" value="even"${DG.mode==='even'?' checked':''}><b>Fördela jämnt</b><span>Grupperna blir så lika stora som möjligt.</span></label>
-    <label class="dg-opt"><input type="radio" name="dgm" value="fill"${DG.mode==='fill'?' checked':''}><b>Fyll en grupp i taget</b><span>Grupp 1 blir komplett först, sedan grupp 2 och så vidare.</span></label>
-    <p class="hint2">Slumpen ger alltid varje grupp en tank och en healer. Räcker de inte till alla grupper lämnas de sista tomma.</p>
+  const opt=(k,v,n,t)=>`<label class="dg-opt"><input type="radio" name="${k}" value="${v}"${DG[k]===v?' checked':''}><b>${n}</b><span>${t}</span></label>`;
+  m.innerHTML=`<div class="md-box set-box" role="dialog" aria-modal="true" aria-label="Så genereras grupperna"><h2>Så genereras grupperna</h2>
+    <h3>Vad ska styra?</h3>
+    ${opt('pick','random','Slump','Vem som helst kan hamna med vem som helst.')}
+    ${opt('pick','best','Bästa comp','Spelarna placeras där de får ut mest av varandra: buffs, debuffs, battle res och crowd control. Fysisk dps och casters hålls ihop när det går.')}
+    <h3 style="margin-top:20px">Hur ska grupperna fyllas?</h3>
+    ${opt('mode','even','Jämna grupper','Lika många spelare i varje grupp. Med bästa comp blir grupperna också så jämnstarka som möjligt.')}
+    ${opt('mode','fill','En grupp i taget','Grupp 1 blir komplett först, sedan grupp 2. Med bästa comp får grupp 1 den starkaste uppställningen.')}
+    <p class="hint2">Varje grupp får alltid en tank och en healer. Räcker de inte till alla grupper lämnas de sista tomma.</p>
     ${cnt()?`<h3 style="margin-top:20px">Grupper</h3><div class="cr2" style="grid-template-columns:minmax(0,1fr) auto"><b>Antal grupper</b><span class="stp"><button type="button" data-n="-1" aria-label="Färre grupper">−</button><span class="v" id="dg-cnt">${cnt()}</span><button type="button" data-n="1" aria-label="Fler grupper">+</button></span></div>`:''}
     <div class="md-btns" style="margin-top:20px"><button type="button" class="pri" data-close>Klar</button></div></div>`;
   m.classList.add('on');const done=()=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;m.onchange=null};mdClose=done;
-  m.onchange=e=>{if(e.target.name==='dgm'){sfx.blip();saveState({mode:e.target.value})}};
+  m.onchange=e=>{if(e.target.name==='pick'||e.target.name==='mode'){sfx.blip();saveState({[e.target.name]:e.target.value})}};
   m.onclick=async e=>{
     if(e.target===m||e.target.closest('[data-close]'))return done();
     const b=e.target.closest('[data-n]'),r=curRoster();if(!b||!r||DG.play)return;
