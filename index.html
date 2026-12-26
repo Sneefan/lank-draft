@@ -771,7 +771,7 @@ const rid=()=>Math.random().toString(36).slice(2,10);
 const fresh=(keep)=>({gid:keep&&keep.gid||rid(),nicks:[],phase:'setup',names:keep?keep.names:Array(N).fill(''),comp:keep?keep.comp:{...DEF_MAX},min:keep&&keep.min?keep.min:{...DEF_MIN},max:keep?keep.max:1,clock:keep?keep.clock:600,locks:keep&&Array.isArray(keep.locks)?keep.locks:Array(N).fill(null),trade:keep&&keep.trade===false?false:true,tradeTime:keep&&Number.isFinite(keep.tradeTime)?keep.tradeTime:120,sv:keep&&keep.sv||0,su:keep&&keep.su||{},offers:[],swaps:[],v2:1,order:[],rev:0,p1:[],p2:[]});
 let S=fresh(), sel=null, busy=false, closer=null, mdClose=null;
 const valid=d=>d&&typeof d==='object'&&Array.isArray(d.names)&&d.names.length===N&&d.comp&&Array.isArray(d.p1)&&Array.isArray(d.p2)&&Array.isArray(d.order)&&typeof d.phase==='string';
-function save(){if(isPlayer())return;S.sv=(S.sv||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}publish()}
+function save(){if(isPlayer()||!tabOk())return;S.sv=(S.sv||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}publish()}
 const cap=()=>S.max||99;
 const order2=()=>[...S.order].reverse();
 const clsOf=p=>S.p1[S.order.indexOf(p)];
@@ -1487,6 +1487,17 @@ const qrSvg=(()=>{
 const NET={on:false,off:false,role:'player',admin:false,owner:false,db:null,user:null,uid:null,seats:{},picks:{},claims:{},nick:{},myDoc:null,loaded:false,sent:'',sentT:0,used:new Set(),rej:null,ro:false,err:'',writing:false,dirty:false,last:'',lastW:0,subH:false,subP:false,subS:false,alerted:'',skew:null,skewH:'',core:'',lastD:undefined};
 /* one device id per browser: only the device named in game/state (hid) drives the draft */
 const DEV=(()=>{let d='';try{d=localStorage.getItem('lank-dev')||'';if(!d){d=rid()+rid();localStorage.setItem('lank-dev',d)}}catch(e){d=d||rid()+rid()}return d})();
+/* tabs in one browser share DEV, so they also need to agree on which one drives: the tab that became moderator last.
+   Checked before every write, because a tab the browser has put to sleep misses the event. */
+const TAB_KEY='lank-tab',TID=rid()+rid();
+const claimTab=()=>{try{localStorage.setItem(TAB_KEY,TID)}catch(e){}};
+function tabOk(){
+  if(!NET.on)return true;
+  let t=null;try{t=localStorage.getItem(TAB_KEY)}catch(e){}
+  if(!t||t===TID)return true;
+  demote(tr('Draften styrs nu från en annan flik i den här webbläsaren. Ladda om sidan om du vill styra härifrån.','The draft is now run from another tab in this browser. Reload the page to run it from here.'));return false;
+}
+addEventListener('storage',e=>{if(e.key===TAB_KEY&&!isPlayer())tabOk()});
 let fxOpen=false,pendHide=false,pubT=null,OV=null,ovC=0;
 const isPlayer=()=>NET.role==='player';
 const hostNow=()=>isPlayer()&&NET.skew!==null?Date.now()-NET.skew:Date.now();
@@ -1511,7 +1522,7 @@ function pubState(){
 function publish(){if(!NET.on||isPlayer())return;clearTimeout(pubT);pubT=setTimeout(flush,S.phase==='setup'?300:0)}
 function pubNow(){if(!NET.on||isPlayer())return;clearTimeout(pubT);flush()}
 async function flush(){
-  if(!NET.on||isPlayer())return;if(NET.writing){NET.dirty=true;return}
+  if(!NET.on||isPlayer()||!tabOk())return;if(NET.writing){NET.dirty=true;return}
   const d=pubState(),j=JSON.stringify(d);if(j===NET.last)return;NET.writing=true;
   try{await NET.db.doc('game/state').set({...d,now:Date.now()});NET.last=j;NET.lastW=Date.now();NET.err=''}catch(e){NET.err=(e&&e.code)||tr('fel','error')}
   NET.writing=false;updateNetUI();if(NET.dirty){NET.dirty=false;flush()}
@@ -1607,11 +1618,11 @@ function playerSubs(){
   if(NET.subP)return;NET.subP=true;
   NET.db.doc('seats/'+NET.uid).onSnapshot(s=>{NET.myDoc=s.exists?s.data():null;isPlayer()&&render()},()=>{});
 }
-/* another device took over the big screen: this one becomes a mirror */
-function demote(){
+/* another device or tab took over the big screen: this one becomes a mirror */
+function demote(msg){
   NET.role='player';sel=null;busy=false;fxOpen=false;pendHide=false;closer=null;OV=null;luCtl=null;stopClock();clockKey='';
   if(mdClose)mdClose(null);$('#fx').className='';$('#tr').classList.remove('on');$('#lu').className='';$('#lu').innerHTML='';
-  vOv=null;NET.core='';toast(tr('Någon annan är moderator nu. Du ser samma sak som alla andra.','Someone else is moderator now. You see the same as everyone else.'));
+  vOv=null;NET.core='';toast(msg||tr('Någon annan är moderator nu. Du ser samma sak som alla andra.','Someone else is moderator now. You see the same as everyone else.'));
   playerSubs();applyState(NET.lastD,true);
 }
 function applyState(d,quiet){
@@ -1770,7 +1781,7 @@ async function becomeMod(){
   const d=NET.lastD,other=!!d&&!!d.hid&&d.hid!==DEV;
   if(other){const ok=await ask(tr('Ta över som moderator?','Take over as moderator?'),tr('Den här enheten tar över och styr draften. Den som är moderator nu ser sedan samma sak som alla andra.','This device takes over and runs the draft. The current moderator will then see the same as everyone else.'),[{label:tr('Avbryt','Cancel'),value:false},{label:tr('Ta över','Take over'),value:true,cls:'pri'}]);if(!ok||!isPlayer())return false}
   viewerOv(null);const y=$('#yt');y.className='';y.innerHTML='';ytKey='';
-  NET.role='host';try{localStorage.setItem('lank-role','host')}catch(e){}
+  NET.role='host';claimTab();try{localStorage.setItem('lank-role','host')}catch(e){}
   sel=null;busy=false;closer=null;S=takeState(d);if(!S.gid)S.gid=rid();clockKey='';NET.last='';NET.takeT=Date.now();
   hostSubs();stateSub();save();render();sgSync();return true;
 }
@@ -1806,6 +1817,10 @@ async function netInit(){
   NET.on=true;NET.err='';dgSubs();
   if(isPlayer())playerSubs();
   else{
+    claimTab();
+    /* another tab may have moved the draft on while this one was loading */
+    let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+    if(valid(loc)&&loc.gid===S.gid&&(+loc.sv||0)>(+S.sv||0)){S=loc;if(!Array.isArray(S.nicks))S.nicks=[]}
     if(valid(r)&&S.phase==='setup'&&!S.names.some(x=>x.trim())){S=takeState(r);if(!S.gid)S.gid=rid();save()}
     NET.takeT=Date.now();hostSubs();stateSub();publish();
   }
