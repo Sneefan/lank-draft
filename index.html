@@ -236,38 +236,72 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 .ol li.new{animation:flip .7s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes flip{from{transform:perspective(600px) rotateX(90deg);background:rgba(143,216,255,.6)}to{transform:none}}
 
-/* steps 3 and 4 */
-.draft{display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px 56px;padding-top:4px}
-.dl{flex:999 1 600px;display:grid;gap:24px}
-.otc{display:flex;align-items:flex-end;gap:16px 24px}
-.otc p{margin:0 0 6px;color:var(--mute)}
-.otc h1{font-size:clamp(36px,4.6vw,60px);line-height:1.05;letter-spacing:-.02em}
-.otc h1 .crest{margin-right:14px;vertical-align:-.12em}
+/* steps 3 and 4: every part in a box of its own (.bx): whose turn, places per role, the picks, lock in, the order */
+.bx{border:1px solid var(--line);border-radius:16px;background:var(--sf)}
+.bx-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;margin:0}
+.bx-h h2{margin:0}.bx-h span{color:var(--mute);font-size:15px}
+.draft{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px}
+.dl{flex:999 1 600px;display:grid;gap:14px}
+.otc{display:flex;align-items:stretch;border-color:color-mix(in srgb,var(--c) 55%,var(--line));overflow:hidden}
+.otc>div:first-child{flex:1;padding:14px 22px 16px}
+.otc p{margin:0 0 4px;color:var(--mute)}
+.otc h1{font-size:clamp(32px,3.2vw,46px);line-height:1.1;letter-spacing:-.02em}
+.otc h1 .crest{margin-right:14px;vertical-align:-.14em}
 #otc-net{color:var(--ok)}
-.clock{flex:none;margin-left:auto;text-align:right}
-.clock b{display:block;font-size:56px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.clock small{display:block;margin-top:6px;color:var(--mute);font-size:15px}
+.clock{flex:none;display:grid;align-content:center;min-width:172px;padding:12px 24px;border-left:1px solid var(--line);text-align:center}
+.clock b{display:block;font-size:48px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.clock small{display:block;margin-top:6px;color:var(--mute);font-size:14px}
 .warnt,.clock.warn b{color:var(--warn)}.clock.warn b{animation:blink 1s infinite}
 .clock.over b{color:var(--red)}
-.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pk{padding:14px 16px 16px}.pk .bx-h{margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .cards.specs{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:152px;padding:14px 8px;border:2px solid transparent;border-radius:14px;background:var(--sf);text-align:center;transition:border-color .15s}
-.card:hover{border-color:var(--line)}
-.card.sel{border-color:var(--c)}
-.card .cn{font-size:16px;font-weight:600;line-height:1.25}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:144px;padding:12px 8px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:center;overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:var(--c)}
+.card.sel{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.card .cn{color:var(--c);font-size:16px;font-weight:600;line-height:1.25}
 .card .ct{color:var(--mute);font-size:14px;line-height:1.4}
-.card .rl{color:var(--soft);font-size:14px;font-weight:600;line-height:1.4}
-.specs .card{min-height:196px;padding:18px 14px}
-.card.off{cursor:not-allowed}.card.off:hover{border-color:transparent}
-.card.off .crest,.card.off .emb{opacity:.35}.card.off .cn{color:var(--mute)}
-.lock{position:sticky;bottom:var(--nav);z-index:5;display:flex;align-items:center;gap:14px 20px;padding:14px 0;background:var(--bg)}
+.card .rl{display:inline-flex;align-items:center;gap:4px;color:var(--rc);font-size:14px;font-weight:600;line-height:1.4}
+.card .rs2{display:flex;gap:2px}.card .rs2 .pip{height:22px}
+/* how many are left of the class, on a row of its own at the bottom of the card */
+.card .lf{align-self:stretch;margin:auto -8px 0;padding:6px 8px;border-top:1px solid var(--line);color:var(--soft);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.card .lf b{color:var(--ink);font-weight:700}
+.specs .card{justify-content:center;min-height:196px;padding:18px 14px}
+.card.off{cursor:not-allowed}.card.off:hover{border-color:var(--line)}
+.card.off{background:none;border-style:dashed}.card.off .lf{border-top-style:dashed;color:var(--mute)}
+.card.off .crest,.card.off .emb{opacity:.3;filter:grayscale(1)}.card.off .cn,.card.off .rl{color:var(--mute)}.card.off .rs2{opacity:.4}
+.lock{position:sticky;bottom:calc(var(--nav) + 12px);z-index:5;display:flex;align-items:center;gap:14px 20px;padding:12px 12px 12px 20px;border:1px solid var(--line);border-radius:16px;background:var(--sf);box-shadow:0 12px 32px -8px #000}
 .lock p{flex:1;margin:0;color:var(--soft);font-size:17px}
-.lk-btn{min-width:220px;min-height:56px;font-size:18px}
-.rbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 24px}
-.rt{padding-top:10px;border-top:2px solid var(--line);color:var(--mute);font-size:14px;line-height:1.45}
-.rt b{display:block;color:var(--soft);font-size:15px;font-weight:600}
-.rt i{font-style:normal;color:var(--c)}
-.rt.can{border-color:var(--ice)}.rt.can b{color:var(--ink)}
+.lk-btn{min-width:220px;min-height:52px;font-size:18px}
+/* one box per role: the number of places left, and a square for each place */
+.rbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.rt{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:4px 10px;padding:10px 14px 12px;color:var(--mute);font-size:14px;line-height:1.4}
+.rt>b{flex:1 0 100%;display:flex;align-items:center;gap:6px;margin-left:-4px;color:var(--rc);font-size:15px;font-weight:600}
+.rt>strong{display:block;margin-right:auto;color:var(--ink);font-size:18px;font-weight:700;line-height:1.3;white-space:nowrap}
+.rt .sq{display:flex;gap:4px}
+.rt .sq i{flex:none;width:24px;height:24px;border:1px solid #4A6084;border-radius:6px;background:var(--bg)}
+.rt .sq i.opt{border-style:dashed}
+.rt .sq .emb{border-radius:6px}
+.rt .wh{flex:1 0 100%}.rt .wh i{font-style:normal;color:var(--c)}
+.rt.can{border-color:var(--rc);box-shadow:inset 0 0 0 1px var(--rc)}
+.rt.full>strong{color:var(--mute)}
+.ol .nx{display:contents}
+.draft .side{padding:14px 10px}.draft .side .bx-h{padding:0 10px 10px;border-bottom:1px solid var(--line)}
+.draft .ol{display:grid;gap:2px;margin-top:8px}
+.draft .ol li{min-height:48px;border:1px solid transparent}
+.draft .ol li.now{border-color:var(--ice);background:rgba(143,216,255,.1)}
+.draft .ol .e{flex:none;display:grid;place-items:center;width:30px;height:30px}
+.draft .ol .e.q{border:1px dashed #4A6084;border-radius:7px}
+.draft .ol .nx{flex:1;display:grid}.draft .ol .bn{max-width:none;font-weight:600;line-height:1.3}.draft .ol small{margin:0;font-size:14px;line-height:1.3;text-align:left}
+.draft .ol .wait .bn{font-weight:500}
+/* a low screen: both rows of classes fit above the lock in button */
+@media(min-width:901px) and (max-height:860px){
+ body.on-raid #steps{min-height:0;padding:10px 0}.draft{padding-top:0}.draft,.dl{gap:10px}.rbar{gap:10px}
+ .otc>div:first-child{padding:8px 20px 10px}.otc p{margin:0}.otc h1{font-size:34px}.otc h1 .crest{--s:40px!important}.clock{padding:6px 20px}.clock b{font-size:36px}.clock small{margin-top:2px}
+ .rt{padding:6px 12px 8px;gap:0 10px}.pk{padding:8px 12px 12px}.pk .bx-h{margin-bottom:6px}
+ .cards:not(.specs) .card{min-height:0;gap:3px;padding-top:8px}.cards:not(.specs) .crest{--s:40px!important}.card .lf{padding:3px 8px}.cards:not(.specs) .lf{margin-top:3px}
+ .specs .card{min-height:172px;padding:12px}.draft .lock{bottom:8px;padding:8px 8px 8px 18px}.draft .ol li{min-height:46px}
+}
 
 /* step 5 */
 .trade{display:grid;gap:56px;max-width:1016px;margin:0 auto;padding:32px 0}
@@ -342,7 +376,7 @@ textarea.cp{display:block;min-height:200px;font-size:16px;line-height:1.5;resize
 .yt-h>div{flex:1}
 .yt-h .ckm{flex:none;font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .yt-box .rbar{margin-bottom:20px}
-.yt-box .lock{bottom:-24px;margin:12px 0 -24px;padding:14px 0 20px}
+.yt-box .lock{bottom:-24px;margin:12px 0 -24px;padding:14px 0 20px;border:0;border-radius:0;background:var(--bg);box-shadow:none}
 .pl-nick{display:grid;gap:8px;margin-bottom:16px}.pl-nick span{color:var(--soft);font-size:15px}
 .pl-nick input{min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--sf);font-size:17px}
 .pl-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -520,6 +554,7 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
 @media(max-width:900px){.top{gap:4px 16px}.tab{padding:0 10px}}
 @media(max-width:1000px){.how ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1100px){.rcols{grid-template-columns:repeat(2,minmax(0,1fr))}.dg-gs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.rbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.dg-pl{order:2;flex-basis:100%}.side{max-width:none;flex-basis:100%}}
 @media(max-width:720px){
  body{--nav:calc(66px + env(safe-area-inset-bottom))}
@@ -542,19 +577,22 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
  .pg .hint2{margin-left:0}.cols{gap:28px}.cols>section,.cols>aside{flex:1 1 100%;max-width:none}
  .go{margin:0 -20px;padding:12px 20px}.go p{flex-basis:100%;font-size:15px}.go .big{width:100%}
  .stage{min-height:400px;flex-basis:100%}
- .otc h1{font-size:32px}.clock b{font-size:34px}.clock small{font-size:14px}
- .dl{flex-basis:100%}
+ .draft,.dl{gap:12px}.otc>div:first-child{padding:14px 16px}.otc p{font-size:15px}.otc h1{font-size:26px}.otc h1 .crest{--s:38px!important;margin-right:10px}
+ .clock{min-width:104px;padding:10px 12px}.clock b{font-size:28px}.clock small{font-size:13px}
+ .dl{flex-basis:100%}.pk{padding:14px 12px 12px}
  .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
- .card{min-height:112px;gap:6px;padding:10px 4px;border-radius:12px}.card .crest{--s:46px!important}.card .cn{font-size:14px}.card .ct{font-size:12px;line-height:1.3}
+ .card{min-height:112px;gap:5px;padding:10px 4px 0}.card .lf{margin:auto -4px 0;padding:5px 4px;font-size:13px}.card .rs2{gap:0}.card .rs2 .pip{width:min(22px,5.6vw);height:18px}.card .rs2 svg{width:16px;height:16px}.card .crest{--s:46px!important}.card .cn{font-size:14px}.card .ct{font-size:12px;line-height:1.3}
  .cards.specs{grid-template-columns:minmax(0,1fr)}
  .specs .card{display:grid;grid-template-columns:52px minmax(0,1fr);justify-items:start;gap:0 14px;min-height:92px;padding:12px;text-align:left}
  .specs .card .emb{--s:52px!important;grid-row:1/span 4}.specs .card .cn{font-size:17px}.specs .card .ct{font-size:14px}
- .rbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rt{font-size:13px}.rt b{font-size:14px}.yt-box .rt span{display:none}
- .lock{flex-direction:column;align-items:stretch;gap:8px;padding:12px 0}.lock p{text-align:center;font-size:15px}.lk-btn{min-height:58px}
+ .rbar{gap:8px}.rt{padding:8px 12px 10px}.rt>strong{font-size:16px}.rt .sq i{width:20px;height:20px}.rt .sq .emb{--s:20px!important}.rt .sq{gap:3px}.rt .wh{font-size:13px}.yt-box .rt .wh,.yt-box .rt .sq{display:none}.yt-box .rt{padding:8px 10px}.yt-box .rt>strong{font-size:15px}
+ .lock{flex-direction:column;align-items:stretch;gap:8px;padding:12px}.lock p{text-align:center;font-size:15px}.lk-btn{min-height:58px}
  #yt{padding:12px;bottom:var(--nav)}
  #yt:has(.turn){padding:0;background:var(--bg)}
- .yt-box{padding:18px}.yt-box .lock{bottom:-18px;margin-bottom:-18px;padding-bottom:16px}
+ .yt-box{padding:18px}.yt-box .lock{bottom:-18px;margin-bottom:-18px;padding:12px 0 16px}
  .yt-box.turn{display:flex;flex-direction:column;width:100%;height:100%;border:0;border-radius:0;padding:16px 20px 18px}.yt-box.turn .lock{margin-top:auto}
+ /* all ten classes in view above the button */
+ .yt-box .cards:not(.specs) .card{min-height:0;gap:3px;padding-top:8px}.yt-box .cards:not(.specs) .crest{--s:38px!important}.yt-box .card .lf{margin-top:2px;padding:3px 4px}
  .yt-h{margin-bottom:16px}.yt-h small{font-size:15px} 
  #lu{padding-left:12px;padding-right:12px}.lu-head{flex-direction:column;align-items:center;gap:2px}.lu-head .lk{display:none}
  #lu .lu-list{grid-template-rows:repeat(10,minmax(0,1fr));overflow:visible}
@@ -573,7 +611,7 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
  .sg,.tls{gap:36px;padding:16px 0}.sg>div{flex-basis:100%}.sg-b .big{width:100%}
  .tls .fr{flex-wrap:wrap}.tls .fr div{flex:1}.tls .fr span{order:3;flex-basis:100%;margin:0;text-align:left}
 }
-@media(max-height:820px) and (min-width:1000px){.card{min-height:128px}.dl{gap:16px}.ol li{min-height:40px}}
+@media(max-height:820px) and (min-width:1000px){.ol li{min-height:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -835,14 +873,15 @@ function slotOptions(r,id){
   return opts;
 }
 function roleFree(r,id){const rem=baseRem();S.p2.forEach(x=>rem[x.slot]--);return roleSlots(r,id).some(sl=>rem[sl]>0)}
-/* places per role in the spec draft: how many are left, who has them, and which ones the player's class can take */
+/* one box per role: places left, a square for each place (dashed = above the minimum), who has them, and in the spec draft which roles the player's class can take */
 function rolesBar(r2,cls){
   const ro=roster(),can=cls?rolesFor(order2()[S.p2.length],cls.id):[];
   return '<div class="rbar">'+SLOTS.filter(s=>S.comp[s[0]]).map(([k,n])=>{
     const tot=S.comp[k],mn=minOf(k),got=ro[k],left=tot-got.length;
     const fits=r2&&left>0&&can.some(x=>slotOptions(x,cls.id).includes(k));
-    const who=got.map(p=>{const q=pickOf(p);return q?'<i style="--c:'+C[q.id].c+'">'+esc(S.names[p])+'</i>':''}).join(', ');
-    return '<div class="rt'+(fits?' can':'')+'"><b>'+n.replace(' DPS','')+'</b>'+(!left?tr('Fullt','Full'):mn===tot?tr(left+' av '+tot+(tot>1?' lediga':' ledig'),left+' of '+tot+' open'):tr(got.length+' valda, '+mn+' till '+tot,got.length+' picked, '+mn+' to '+tot))+(who?'<span><br>'+who+'</span>':'')+'</div>'}).join('')+'</div>';
+    const qs=got.map(p=>[p,pickOf(p)]).filter(x=>x[1]);
+    const txt=!left?tr('Fullt','Full'):mn===tot?tr(`${left} av ${tot} kvar`,`${left} of ${tot} left`):mn>got.length?tr(`${mn-got.length}–${left} kvar`,`${mn-got.length}–${left} left`):tr(`Max ${left} till`,`Up to ${left} more`);
+    return `<div class="rt bx${fits?' can':''}${left?'':' full'}" style="--rc:${ROLES[k].c}"><b>${pip(k)}${n}</b><strong>${txt}</strong><span class="sq">${qs.map(([,q])=>sEmb(q.id,q.s,24)).join('')}${Array.from({length:left},(_,j)=>`<i${got.length+j>=mn?' class="opt"':''}></i>`).join('')}</span>${qs.length?`<span class="wh">${qs.map(([p,q])=>`<i style="--c:${C[q.id].c}">${esc(S.names[p])}</i>`).join(', ')}</span>`:''}</div>`}).join('')+'</div>';
 }
 function roster(){
   const o2=order2(),out={};
@@ -947,12 +986,13 @@ function pickFx(mk){return new Promise(async res=>{
   setTimeout(()=>ready=true,450)})}
 
 /* ---------- clock ---------- */
-let clockT=null,clockKey='',left=0,turnT=0,clockFired=false;
+let clockT=null,clockKey='',left=0,turnT=0,clockFired=false,clockP=null;
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function stopClock(){clearInterval(clockT);clockT=null}
 /* time left is always computed from the big screen's turn start, so every screen shows the same second */
 function clockLeft(){if(isPlayer()){if(S.pin)return left;if(!S.tt||S.ttk!==clockKey)return S.clock;return S.clock-Math.floor((hostNow()-S.tt)/1000)}return S.clock-Math.floor((Date.now()-turnT)/1000)}
-function startClock(key){if(clockKey===key)return;clockKey=key;stopClock();clockFired=false;
+/* also starts over when the device goes between viewer and moderator: a reloading moderator is a viewer until the server answers */
+function startClock(key){const pl=isPlayer();if(clockKey===key&&clockP===pl)return;clockKey=key;clockP=pl;stopClock();clockFired=false;
   if(!isPlayer()){turnT=S.ttk===key&&S.tt&&S.tt<=Date.now()?S.tt:Date.now();S.tt=turnT;S.ttk=key;publish()}
   left=clockLeft();if(!S.clock)return;
   clockT=setInterval(()=>{const l=clockLeft();if(l===left)return;left=l;
@@ -1167,12 +1207,12 @@ async function revealNext(){
 async function revealAll(){if(busy)return;busy=true;while(S.rev<S.order.length){const k=S.rev;S.rev++;revealRow(k);sfx.tick(true);await wait(170)}save();sfx.boom();shake();busy=false;renderLottery()}
 
 function boardItems(r2,ord,k){
-  return ord.map((p,i)=>{const id=clsOf(p);let sub,cl,c='#8FD8FF';
-    if(i<k){cl='done';if(r2){const x=S.p2[i];c=C[id].c;sub=C[id].s[x.s][0]+' '+C[id].n}else{c=C[S.p1[i]].c;sub=C[S.p1[i]].n}}
-    else if(i===k){cl='now';sub=tr('Väljer nu','Picking now')}else{cl='wait';sub=r2?C[id].n:clsLockOf(p)?tr('Förvald','Preset'):'';if(r2)c=C[id].c}
-    return`<li class="${cl}" style="--c:${c}"><b>${i+1}</b><span class="bn">${esc(S.names[p])}<span class="pdot" data-p="${p}">${pDot(p)}</span></span><small>${sub}</small></li>`}).join('');
+  return ord.map((p,i)=>{const id=clsOf(p);let sub,cl,c='#8FD8FF',e='<span class="e q"></span>';
+    if(i<k){cl='done';if(r2){const x=S.p2[i];c=C[id].c;sub=C[id].s[x.s][0]+' '+C[id].n;e=sEmb(id,x.s,30)}else{c=C[S.p1[i]].c;sub=C[S.p1[i]].n;e=cEmb(S.p1[i],30)}}
+    else{if(r2)e=cEmb(id,30);if(i===k){cl='now';sub=tr('Väljer nu','Picking now')}else{cl='wait';sub=r2?C[id].n:clsLockOf(p)?tr('Förvald','Preset'):'';if(r2)c=C[id].c}}
+    return`<li class="${cl}" style="--c:${c}"><b>${i+1}</b>${e}<span class="nx"><span class="bn">${esc(S.names[p])}<span class="pdot" data-p="${p}">${pDot(p)}</span></span>${sub?`<small>${sub}</small>`:''}</span></li>`}).join('');
 }
-function boardLocked(){return lockedPs().map(p=>{const q=pickOf(p);return`<li class="done" style="--c:${C[q.id].c}"><b title="${tr('Låst i förväg','Locked in advance')}">${IC.lock}</b><span class="bn">${esc(S.names[p])}</span><small>${C[q.id].s[q.s][0]} ${C[q.id].n}</small></li>`}).join('')}
+function boardLocked(){return lockedPs().map(p=>{const q=pickOf(p);return`<li class="done" style="--c:${C[q.id].c}"><b title="${tr('Låst i förväg','Locked in advance')}">${IC.lock}</b>${S.phase.startsWith('draft')?sEmb(q.id,q.s,30):''}<span class="nx"><span class="bn">${esc(S.names[p])}</span><small>${C[q.id].s[q.s][0]} ${C[q.id].n}</small></span></li>`}).join('')}
 function renderDraft(){
   const r2=S.phase==='draft2',ord=r2?order2():S.order,k=r2?S.p2.length:S.p1.length,p=ord[k];
   if(p===undefined){if(isPlayer())return;S.phase=r2?(S.trade?'trade':'final'):'draft2';if(S.phase==='trade')openTrade();save();return render()}
@@ -1182,27 +1222,30 @@ function renderDraft(){
   updateLock();startClock(S.phase+':'+k);updateClock();updateNetUI();setTimeout(checkRemote,60);
   if(!r2&&!isPlayer()&&clsLockOf(p))setTimeout(()=>{if(!busy&&!fxOpen&&!closer&&S.phase==='draft1'&&S.order[S.p1.length]===p&&clsLockOf(p)){sel=clsLockOf(p).c;lockIn()}},900);
 }
-const rolesTxt=id=>classRoles(id).map(r=>ROLES[r].n.replace(' DPS','')).join(', ');
+/* how many can still pick the class */
+const leftTxt=n=>S.max?S.max===1?tr('<b>1</b> kvar','<b>1</b> left'):tr(`<b>${S.max-n}</b> av ${S.max} kvar`,`<b>${S.max-n}</b> of ${S.max} left`):n?tr(`<b>${n}</b> ${n===1?'vald':'valda'}`,`<b>${n}</b> picked`):tr('Fritt antal','No limit');
 function classCards(){
   return CLASSES.map(c=>{const st=classStatus(c.id);
-    return`<button type="button" class="card${st.ok?'':' off'}" data-act="pick" data-v="${c.id}" style="--c:${c.c}"${st.ok?'':' aria-disabled="true"'}>${cEmb(c.id,60)}<span class="cn">${c.n}</span><span class="ct">${st.ok?rolesTxt(c.id)+(S.max!==1&&st.n?`<br>${tr(`${st.n} av ${S.max||'∞'} tagna`,`${st.n} of ${S.max||'∞'} taken`)}`:''):st.why==='taken'?tr('Tagen av ','Taken by ')+esc(st.by):tr('Ingen plats i raiden','No spot in the raid')}</span></button>`}).join('');
+    return`<button type="button" class="card${st.ok?'':' off'}" data-act="pick" data-v="${c.id}" style="--c:${c.c}"${st.ok?'':' aria-disabled="true"'}>${cEmb(c.id,56)}<span class="cn">${c.n}</span><span class="rs2">${classRoles(c.id).map(pip).join('')}</span><span class="lf">${st.ok?leftTxt(st.n):st.why==='taken'?tr('Tagen av ','Taken by ')+esc(st.by):tr('Ingen plats i raiden','No spot in the raid')}</span></button>`}).join('');
 }
+const classesLeft=()=>CLASSES.filter(c=>classStatus(c.id).ok).length;
 function specCards(cls){
   const cp=order2()[S.p2.length],al=cp===undefined?null:allowedSpecs(cp,cls.id);
   return cls.s.map(([n,r,ic,t],i)=>{const ban=al&&!al.includes(i),ok=!ban&&slotOptions(r,cls.id).length>0;
-    return`<button type="button" class="card${ok?'':' off'}" data-act="pick" data-v="${i}" style="--c:${cls.c}"${ok?'':' aria-disabled="true"'}>${sEmb(cls.id,i,64)}<span class="cn">${n}</span><span class="rl">${ROLES[r].n}</span><span class="ct">${ok?t:ban?tr('Bortvald i förväg','Ruled out in advance'):roleFree(r,cls.id)?tr('Då går raiden inte att fylla','The raid could not be filled'):tr('Rollen är full','The role is full')}</span></button>`}).join('');
+    return`<button type="button" class="card${ok?'':' off'}" data-act="pick" data-v="${i}" style="--c:${cls.c};--rc:${ROLES[r].c}"${ok?'':' aria-disabled="true"'}>${sEmb(cls.id,i,64)}<span class="cn">${n}</span><span class="rl">${ROLES[r].n}</span><span class="ct">${ok?t:ban?tr('Bortvald i förväg','Ruled out in advance'):roleFree(r,cls.id)?tr('Då går raiden inte att fylla','The raid could not be filled'):tr('Rollen är full','The role is full')}</span></button>`}).join('');
 }
 function draftHtml(r2,cls,col,p,k,nx,ord,cards){
   return`
   <div class="draft">
     <section class="dl">
-      <div class="otc"><div><p>${tr(`Val ${k+1} av ${ord.length}.`,`Pick ${k+1} of ${ord.length}.`)} ${nx.length?tr('Härnäst: ','Next: ')+nx[0]:tr('Det är sista valet.','This is the last pick.')} <span id="otc-net"></span></p><h1>${r2?cEmb(cls.id,52):''}${tr(`${esc(S.names[p])} väljer ${r2?'spec':'klass'}`,`${esc(S.names[p])} picks a ${r2?'spec':'class'}`)}</h1></div>
+      <div class="otc bx" style="--c:${col}"><div><p>${tr(`Val ${k+1} av ${ord.length}.`,`Pick ${k+1} of ${ord.length}.`)} ${nx.length?tr('Härnäst: ','Next: ')+nx[0]:tr('Det är sista valet.','This is the last pick.')} <span id="otc-net"></span></p><h1>${r2?cEmb(cls.id,52):''}${tr(`${esc(S.names[p])} väljer ${r2?'spec':'klass'}`,`${esc(S.names[p])} picks a ${r2?'spec':'class'}`)}</h1></div>
         <div class="clock" id="ck"><b id="ck-n"></b><small id="ck-l"></small></div></div>
-      ${r2?rolesBar(r2,cls):''}
-      <div class="cards${r2?' specs':''}">${cards}</div>
+      ${rolesBar(r2,cls)}
+      <div class="pk bx"><div class="bx-h"><h2>${r2?tr(`Välj spec för ${cls.n}`,`Pick a spec for ${cls.n}`):tr('Välj klass','Pick a class')}</h2>${r2?'':`<span>${tr(`${classesLeft()} av ${CLASSES.length} klasser kvar att välja på`,`${classesLeft()} of ${CLASSES.length} classes left to pick from`)}</span>`}</div>
+      <div class="cards${r2?' specs':''}">${cards}</div></div>
       ${isPlayer()?'':'<div class="lock" id="lock"></div>'}
     </section>
-    <aside class="side"><h2>${tr('Ordning','Order')}</h2><ol class="ol">${r2?'':boardLocked()}${boardItems(r2,ord,k)}${r2?boardLocked():''}</ol>
+    <aside class="side bx"><div class="bx-h"><h2>${tr('Ordning','Order')}</h2><span>${tr(`${ord.length-k} val kvar`,`${ord.length-k} ${ord.length-k===1?'pick':'picks'} left`)}</span></div><ol class="ol">${r2?'':boardLocked()}${boardItems(r2,ord,k)}${r2?boardLocked():''}</ol>
       ${r2?'':`<p class="hint2">${tr(`Specdraften går i omvänd ordning, så ${esc(S.names[ord[ord.length-1]])} börjar där.`,`The spec draft runs in reverse order, so ${esc(S.names[ord[ord.length-1]])} goes first there.`)}</p>`}</aside>
   </div>`;
 }
