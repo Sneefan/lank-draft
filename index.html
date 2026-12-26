@@ -197,6 +197,7 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 .lockb{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--mute)}
 .lockb:hover{background:var(--sf);color:var(--ink)}
 .lockb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lockb svg .s{fill:none}
+.lkw{flex:none;display:flex;align-items:center}.unlk{width:36px}.unlk svg{width:18px;height:18px}
 .rs{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}.rs p{flex:1 1 320px;margin:0;color:var(--soft);font-size:15px;line-height:1.55}
 #net{display:grid;gap:14px;justify-items:start}
 .qr{display:block;width:100%;max-width:216px;height:auto;border-radius:12px}
@@ -349,7 +350,7 @@ textarea.cp{display:block;min-height:200px;font-size:16px;line-height:1.5;resize
 .md-box .pl-seats{max-height:min(52vh,480px);overflow:auto;padding:3px}
 
 /* viewers: the same screen, read-only */
-body.viewer .go,body.viewer .st-act,body.viewer .lockb:not(.on),body.viewer [data-act="netreset"]{display:none!important}
+body.viewer .go,body.viewer .st-act,body.viewer .lockb:not(.on),body.viewer .unlk,body.viewer [data-act="netreset"]{display:none!important}
 body.viewer .lockb,body.viewer #s-draft .card,body.viewer .nm input{pointer-events:none}
 body.viewer .fx-hint,body.viewer .tr-hint,body.viewer .lu-hint{visibility:hidden}
 body.viewer #fx,body.viewer #tr,body.viewer #lu{cursor:default}
@@ -1011,6 +1012,7 @@ function render(){
 }
 
 const IC={
+  x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   lock:'<svg viewBox="0 0 24 24"><rect class="s" x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
   phone:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>',
   host:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></svg>',
@@ -1057,15 +1059,22 @@ function lockBtn(i){const l=lockOf(i),cl=clsLockOf(i);
   if(cl){const t=C[cl.c].n+(cl.ss.length?' ('+cl.ss.map(j=>C[cl.c].s[j][0]).join(tr(' eller ',' or '))+')':tr(', valfri spec',', any spec'));return`<button type="button" class="lockb on" data-act="plock" data-i="${i}" style="--c:${C[cl.c].c}" title="${tr(`Låst klass: ${t}. Klicka för att ändra.`,`Locked class: ${t}. Click to change.`)}" aria-label="${tr(`Låst klass: ${t}`,`Locked class: ${t}`)}">${cEmb(cl.c,38)}</button>`}
   if(l){const t=C[l.c].s[l.s][0]+' '+C[l.c].n;return`<button type="button" class="lockb on" data-act="plock" data-i="${i}" style="--c:${C[l.c].c}" title="${tr(`Låst: ${t}. Klicka för att ändra.`,`Locked: ${t}. Click to change.`)}" aria-label="${tr(`Låst: ${t}`,`Locked: ${t}`)}">${sEmb(l.c,l.s,38)}</button>`}
   return`<button type="button" class="lockb" data-act="plock" data-i="${i}" title="${tr('Lås klass och spec i förväg','Lock class and spec in advance')}" aria-label="${tr(`Lås klass och spec för spelare ${i+1}`,`Lock class and spec for player ${i+1}`)}">${IC.lock}</button>`}
+/* the padlock, and next to a set lock a button that removes it */
+function lockCell(i){return`<span class="lkw">${rawLock(i)?`<button type="button" class="lockb unlk" data-act="unlock" data-i="${i}" title="${tr('Ta bort låset','Remove the lock')}" aria-label="${tr(`Ta bort låset för ${esc(S.names[i].trim()||'spelare '+(i+1))}`,`Remove the lock for ${esc(S.names[i].trim()||'player '+(i+1))}`)}">${IC.x}</button>`:''}${lockBtn(i)}</span>`}
+function unlockPlayer(i){
+  if(S.phase!=='setup'||!rawLock(i))return;
+  S.locks[i]=null;save();sfx.blip();renderSetup();toast(tr('Låset är borttaget','The lock is removed'));
+  const b=$(`.lockb[data-act="plock"][data-i="${i}"]`);if(b)b.focus({preventScroll:true});
+}
 async function lockPlayer(i){
   if(S.phase!=='setup'||!Number.isInteger(i)||i<0||i>=N)return;
   if(!S.locks)S.locks=Array(N).fill(null);
-  const cur=lockOf(i),nm=esc(S.names[i].trim()||tr('Spelare ','Player ')+(i+1));
+  const cur=rawLock(i),nm=esc(S.names[i].trim()||tr('Spelare ','Player ')+(i+1));
   const btns=CLASSES.map(c=>({label:cEmb(c.id,34)+'<span>'+c.n+'</span>',value:c.id,cls:'lkc'}));
   if(cur)btns.push({label:tr('Ta bort låset','Remove the lock'),value:'__x'});btns.push({label:tr('Avbryt','Cancel'),value:null});
   const c=await ask(tr('Lås klass och spec','Lock class and spec'),tr(`Välj klass för <b>${nm}</b>. Spelaren hoppar över klassdraften. Sedan väljer du spec.<span class="lkinfo"><b>Regel:</b> Det är bara tillåtet att låsa en klass om spelaren redan har en karaktär i den klassen på max level (70) sedan The Burning Crusade.</span>`,`Pick a class for <b>${nm}</b>. The player skips the class draft. You choose the spec next.<span class="lkinfo"><b>Rule:</b> A class may only be locked if the player already has a max-level (70) character of that class from The Burning Crusade.</span>`),btns);
   if(c===null||c===undefined)return;
-  if(c==='__x'){S.locks[i]=null;save();sfx.blip();renderSetup();return}
+  if(c==='__x'){unlockPlayer(i);return}
   const pre=rawLock(i)&&rawLock(i).c===c?rawLock(i).ss:[];
   const ss=await new Promise(res=>{const m=$('#md');
     m.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="${tr('Välj spec','Choose spec')}"><h2>${tr('Välj spec','Choose spec')}</h2><div class="md-body"><p style="margin:0 0 10px">${tr(`<b style="color:${C[c].c}">${C[c].n}</b> för ${nm}. Välj <b>en</b> spec för att låsa helt, <b>flera</b> för att spelaren bara får välja bland dem i specdraften, eller <b>ingen</b> för att bara låsa klassen.`,`<b style="color:${C[c].c}">${C[c].n}</b> for ${nm}. Choose <b>one</b> spec to lock completely, <b>several</b> to let the player pick only among those in the spec draft, or <b>none</b> to lock just the class.`)}</p>
@@ -1095,7 +1104,7 @@ function renderSetup(){
   <div class="cols">
     <section>
       <div class="pg"><h1>${tr('Vilka är med?','Who is in?')}</h1>${mod?'<p class="hint2">'+tr('Lås med hänglåset om någon redan har sin klass','Use the padlock if someone already has their class')+'</p>':''}</div>
-      <div class="names">${S.names.map((n,i)=>`<div class="nm"><i>${i+1}</i><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}" autocomplete="off" aria-label="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}"${mod?'':' readonly'}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockBtn(i)}</div>`).join('')}</div>
+      <div class="names">${S.names.map((n,i)=>`<div class="nm"><i>${i+1}</i><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}" autocomplete="off" aria-label="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}"${mod?'':' readonly'}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockCell(i)}</div>`).join('')}</div>
       ${mod?'<div class="sg-w" id="sg-w"></div>':''}
       <div class="rs"><p>${rulesText()}</p>${mod?'<button type="button" class="ghostbtn" data-act="settings">'+tr('Ändra regler','Change rules')+'</button>':''}</div>
     </section>
@@ -1379,6 +1388,7 @@ async function act(a,t){
   if(a==='modlogin')return modLogin();
   if(a==='seal')return sealLineup();
   if(a==='plock')return lockPlayer(+t.dataset.i);
+  if(a==='unlock')return unlockPlayer(+t.dataset.i);
   if(a==='join')return join(+t.dataset.i);
   if(a==='leave')return leave();
   if(a==='netreset')return netReset();
@@ -1938,7 +1948,7 @@ const sgFree=()=>S.names.findIndex((n,i)=>!n.trim()&&!NET.claims[i]&&!(document.
 /* changes the fields where they stand, so the moderator can go on typing and clicking */
 function sgRedraw(){
   if(!$('#n0'))renderSetup();
-  S.names.forEach((n,i)=>{const e=$('#n'+i),b=e.parentElement.querySelector('.lockb');if(e.value!==n)e.value=n;if(!rawLock(i)&&b.classList.contains('on'))b.outerHTML=lockBtn(i)});
+  S.names.forEach((n,i)=>{const e=$('#n'+i),b=e.parentElement.querySelector('.lkw');if(e.value!==n)e.value=n;if(!rawLock(i)&&b.querySelector('.on'))b.outerHTML=lockCell(i)});
   validate();updateTabs();if(TAB==='start')renderStart();if(TAB==='tools')renderTools();if(TAB==='signup')renderSignup();
 }
 const sgWait=()=>SG.list.filter(x=>!S.names.some(n=>sgKey(n)===sgKey(x.name)));
