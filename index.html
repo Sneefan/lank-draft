@@ -140,6 +140,8 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 /* start: how it works, one step for each page */
 .how h2{margin-bottom:20px;font-size:21px;text-align:center}
 .how ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;margin:0;padding:0;list-style:none}
+/* three steps while the guides are hidden */
+@media(min-width:801px){.how ol:not(:has(li:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .how li a{display:flex;flex-direction:column;height:100%;padding:18px 0;border-top:1px solid var(--line);color:var(--ink);transition:border-color .15s}.how li a:hover{border-color:var(--ice);color:var(--ink)}
 .how i{color:var(--ice);font-size:32px;font-weight:700;font-style:normal;line-height:1}
 .how b{margin-top:14px;font-size:19px;font-weight:600}.how p{margin:6px 0 14px;color:var(--soft);font-size:16px}
@@ -1751,6 +1753,7 @@ async function modLogin(){
   const was=NET.admin;NET.admin=true;
   if(!await becomeMod()){NET.admin=was;return}
   try{localStorage.setItem('lank-admin','1')}catch(e){}
+  tabSync();
   toast(tr('Du är inloggad som moderator','You are logged in as moderator'));
 }
 async function becomeMod(){
@@ -1767,6 +1770,7 @@ async function leaveMod(){
   NET.role='player';NET.admin=false;try{localStorage.setItem('lank-role','player');localStorage.removeItem('lank-admin')}catch(e){}
   sel=null;OV=null;stopClock();clockKey='';NET.core='';vOv=null;playerSubs();
   if(NET.lastD!==undefined){NET.loaded=true;applyState(NET.lastD,true)}else{NET.loaded=false;render()}
+  tabSync();
 }
 async function netInit(){
   if(!window.lankNet||typeof window.lankNet.use!=='function'){NET.off=true;NET.role='host';dgLocal();render();return}
@@ -1795,7 +1799,7 @@ async function netInit(){
     if(valid(r)&&S.phase==='setup'&&!S.names.some(x=>x.trim())){S=takeState(r);if(!S.gid)S.gid=rid();save()}
     NET.takeT=Date.now();hostSubs();stateSub();publish();
   }
-  render();sgSync();
+  render();sgSync();tabSync();
 }
 /* ---------- the functions of the site ----------
    To add one: a line here and a <section class="screen" id="s-<id>"> in the page. TABS are the pages in the menus (first four
@@ -1816,29 +1820,39 @@ const TABS=[
 ];
 const START={id:'start',hash:'start',n:L('Hem','Home'),short:L('Hem','Home'),ic:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',render:()=>renderStart()};
 const PAGES=[START,...TABS,...TOOLS];
+/* The guides are hidden for everyone but moderators for now (Dr Hedman, 2026-12-26). Set to true to open them for all.
+   Until the server has answered, a device counts as moderator if it was logged in as one before. */
+const GUIDES_OPEN=false;
+function guidesOn(){
+  if(GUIDES_OPEN)return true;if(NET.on)return NET.admin;
+  try{return localStorage.getItem('lank-admin')==='1'&&localStorage.getItem('lank-role')!=='player'}catch(e){return false}
+}
+const shown=t=>t.id!=='guides'||guidesOn();
 const tabOf=id=>PAGES.find(t=>t.id===id);
 /* a page can have addresses of its own below its hash, like #guides/utgarde-keep/ingvar */
-const hashTab=()=>(PAGES.find(t=>'#'+t.hash===location.hash.split('/')[0])||START).id;
+const hashTab=()=>(PAGES.find(t=>'#'+t.hash===location.hash.split('/')[0]&&shown(t))||START).id;
 let TAB=hashTab();
 /* is the draft's real state here yet, or only this browser's empty one? */
 const known=()=>NET.off||!isPlayer()||(NET.loaded&&!!S.gid);
 const myTurn=()=>ytKey.startsWith('turn');
 function updateTabs(){
-  const cl=document.body.classList;PAGES.forEach(t=>cl.toggle('on-'+t.id,TAB===t.id));cl.toggle('turn',TAB==='raid'&&myTurn());
+  const tabs=TABS.filter(shown),cl=document.body.classList;PAGES.forEach(t=>cl.toggle('on-'+t.id,TAB===t.id));cl.toggle('turn',TAB==='raid'&&myTurn());
   const bdg=t=>{const b=t.badge&&TAB!==t.id&&t.badge();return b?`<span class="bdg${b[1]?' turn':''}">${b[0]}</span>`:''},cur=t=>TAB===t.id?' aria-current="page"':t.kids&&t.kids.some(k=>k.id===TAB)?' aria-current="true"':'';
   const more=(l,c,x)=>l.length?`<div class="pop"><button type="button" class="${c}" data-act="more" aria-haspopup="true" aria-expanded="false"${l.some(t=>t.id===TAB)?' aria-current="true"':''}>${x}${tr('Mer','More')}</button><div class="menu" hidden>${l.map(t=>`<a href="#${t.hash}"${cur(t)}>${t.n}</a>`).join('')}</div></div>`:'';
   const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  paint($('#tabs'),[START,...TABS.slice(0,4)].map(t=>`<a class="tab" href="#${t.hash}"${t.menu?` data-sub="${t.id}"`:''}${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(TABS.slice(4),'tab',''));
-  const nb=TABS.length>3?2:3;
-  paint($('#bn'),[START,...TABS.slice(0,nb)].map(t=>`<a class="bi" href="#${t.hash}"${cur(t)}>${svg(t.ic)}${t.short}${bdg(t)}</a>`).join('')+more(TABS.slice(nb),'bi',svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>')));
+  paint($('#tabs'),[START,...tabs.slice(0,4)].map(t=>`<a class="tab" href="#${t.hash}"${t.menu?` data-sub="${t.id}"`:''}${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(tabs.slice(4),'tab',''));
+  const nb=tabs.length>3?2:3;
+  paint($('#bn'),[START,...tabs.slice(0,nb)].map(t=>`<a class="bi" href="#${t.hash}"${cur(t)}>${svg(t.ic)}${t.short}${bdg(t)}</a>`).join('')+more(tabs.slice(nb),'bi',svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>')));
 }
 function setTab(t){
-  if(t===TAB||!tabOf(t))return;
+  if(t===TAB||!tabOf(t)||!shown(tabOf(t)))return;
   TAB=t;menuClose();dgStop();DG.list.forEach(x=>DG.shown[x.id]=x.roll?x.roll.n:'');
   if(hashTab()!==t)history.pushState(null,'','#'+tabOf(t).hash);
   sfx.blip();render();scrollTo(0,0);
 }
-addEventListener('hashchange',()=>setTab(hashTab()));
+/* also after a login or logout, which can open or close the page that the address names */
+const tabSync=()=>setTab(hashTab());
+addEventListener('hashchange',tabSync);
 
 /* a function with menu in TABS opens a panel when a mouse rests on it; a click still goes to its page.
    With the keyboard: arrow down opens it, Escape closes it. Phones have the same choice on the page itself. */
@@ -1887,7 +1901,7 @@ function unsigned(){
 async function pickMe(){
   const l=[...SG.list.map(x=>[x.name,x.id]),...unsigned().map(n=>[n,''])],me=meName();
   const v=await new Promise(res=>{const m=$('#md'),t=tr('Vem är du?','Who are you?');
-    m.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2><div class="md-body"><p style="margin:0 0 16px">${l.length?tr('Välj ditt namn, så visar guiderna det som gäller din klass och spec. Valet sparas på enheten.','Choose your name, and the guides show what matters to your class and spec. The choice is saved on this device.'):tr('Ingen har anmält sig än. Anmäl dig först under Sign up.','No one has signed up yet. Sign up first under Sign up.')}</p><div class="pl-seats">${l.map(([n],i)=>`<button type="button" class="seat${sgKey(n)===sgKey(me)?' me':''}" data-v="${i}">${esc(n)}</button>`).join('')}</div></div><div class="md-btns">${ME.n?`<button type="button" data-v="-1">${tr('Ingen av dem','None of them')}</button>`:''}<button type="button" data-x>${tr('Avbryt','Cancel')}</button></div></div>`;
+    m.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2><div class="md-body"><p style="margin:0 0 16px">${l.length?(guidesOn()?tr('Välj ditt namn, så visar guiderna det som gäller din klass och spec. Valet sparas på enheten.','Choose your name, and the guides show what matters to your class and spec. The choice is saved on this device.'):tr('Välj ditt namn, så ser du vem du är i listan. Valet sparas på enheten.','Choose your name, and the list shows which one is you. The choice is saved on this device.')):tr('Ingen har anmält sig än. Anmäl dig först under Sign up.','No one has signed up yet. Sign up first under Sign up.')}</p><div class="pl-seats">${l.map(([n],i)=>`<button type="button" class="seat${sgKey(n)===sgKey(me)?' me':''}" data-v="${i}">${esc(n)}</button>`).join('')}</div></div><div class="md-btns">${ME.n?`<button type="button" data-v="-1">${tr('Ingen av dem','None of them')}</button>`:''}<button type="button" data-x>${tr('Avbryt','Cancel')}</button></div></div>`;
     m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
     m.onclick=e=>{const b=e.target.closest('[data-v]');if(b)done(+b.dataset.v);else if(e.target===m||e.target.closest('[data-x]'))done(null)};
     setTimeout(()=>{const b=m.querySelector('.seat.me,.seat,button');b&&b.focus()},60)});
@@ -2012,7 +2026,7 @@ function howHtml(){
   const l=[['signup',there?tr('Du är anmäld','You are signed up'):sgStatus(),there,tr('Skriv ditt namn om du vill vara med när WotLK kommer. Du läggs till i draften automatiskt.','Enter your name if you want to take part when WotLK comes. You are added to the draft automatically.')],
     ['raid',q?tr(`Du spelar ${specName({c:q.c,s:q.s})}`,`You play ${specName({c:q.c,s:q.s})}`):raidStatus(),q,tr('Ordningen lottas. Först väljer alla klass, sedan spec i omvänd ordning. Resultatet syns under Sign up.','The order is drawn. Everyone picks a class first, then a spec in reverse order. The result shows under Sign up.')],
     ['guides',tabOf('guides').status(),0,tr('Välj vem du är, så visar guiderna det som gäller din klass och spec.','Choose who you are, and the guides show what matters to your class and spec.')],
-    ['dungeon',dungeonStatus(),0,tr('Alla delas in i grupper om fem, med en tank, en healer och tre dps.','Everyone is split into groups of five, with one tank, one healer and three dps.')]];
+    ['dungeon',dungeonStatus(),0,tr('Alla delas in i grupper om fem, med en tank, en healer och tre dps.','Everyone is split into groups of five, with one tank, one healer and three dps.')]].filter(([id])=>shown(tabOf(id)));
   return`<section class="how"><h2>${tr('Så går det till','How it works')}</h2><ol>${l.map(([id,st,me,t],i)=>{const p=tabOf(id);return`<li><a href="#${p.hash}"><i>${i+1}</i><b>${p.n}</b><p>${t}</p><span${me?' class="me"':''}>${st}</span></a></li>`}).join('')}</ol></section>`;
 }
 const NEWS={text:'',t:0};

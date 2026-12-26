@@ -65,3 +65,5 @@ Vilka builds och listor som används står i `SPECS` i skriptet. För en ny phas
 ## Lägga till en funktion
 
 Lägg till en rad i `TABS`, eller i `TOOLS` om den hör hemma under Tools (med `menu` får den en panel när man hovrar, som Guides) och en `<section class="screen" id="s-<id>">` i `index.html`. Flikarna, menyn på mobilen och adressen följer med automatiskt. Stegen på startsidan står i `howHtml()`. När det blir fler än fyra funktioner på datorn, eller tre på mobilen, hamnar resten under **Mer**.
+
+**Guiderna är dolda för alla utom inloggade moderatorer** så länge `GUIDES_OPEN` i `index.html` är `false`. Då syns varken fliken, steget på startsidan eller adresserna under `#guides`. Sätt den till `true` för att öppna dem för alla. Filerna i `guides/` ligger fortfarande öppet på webben.
