@@ -1,6 +1,6 @@
 # LANK
 
-Hemsidan för guilden LANK, med sign up, class- och spec-draft, dungeon-grupper och guider inför Wrath of the Lich King.
+Hemsidan för guilden LANK, med class- och spec-draft, dungeon-grupper och guider inför Wrath of the Lich King.
 
 - Sidan: https://sneefan.github.io/lank-draft/
 - Moderator: öppna menyn uppe till höger, välj **Logga in som moderator** och ange lösenordet. Lösenordet behövs varje gång en enhet ska bli moderator, men inte när sidan laddas om. **Lämna moderatorläget** loggar ut, liksom `?mod=0` i adressen.
@@ -9,10 +9,9 @@ Hemsidan för guilden LANK, med sign up, class- och spec-draft, dungeon-grupper 
 
 ## Sidor
 
-- **Hem**: vad som händer just nu, hur allt går till i fyra steg, nedräkningen till WotLK och senaste nytt (skrivs av moderatorn).
-- **Sign up** (`#signup`): namn och att man vill vara med när WotLK kommer. Där syns hela line-upen, med class och spec för dem som är draftade. Var och en ändrar eller tar bort sin egen anmälan, moderatorn kan ta bort alla. Moderatorns sida lägger in de anmälda på lediga platser i draften, de som inte får plats väntar under namnen.
+- **Hem**: vad som händer just nu, hur allt går till steg för steg, nedräkningen till WotLK och senaste nytt (skrivs av moderatorn).
 - **Tools** (`#tools`) samlar verktygen:
-  - **Class & Spec Draft** (`#raid`): draften i sex steg. När den är klar kan moderatorn trycka **Spara roster**.
+  - **Class & Spec Draft** (`#raid`): draften i sex steg. Moderatorn skriver in de tio namnen, och var och en väljer vem den är. När den är klar kan moderatorn trycka **Spara roster**.
   - **Dungeon Groups** (`#dungeons`): välj en sparad roster, markera vilka som är med och generera grupper med en tank, en healer och tre dps. Dra spelare mellan grupperna för att ändra själv. Knappen bredvid **Generera grupper** styr om grupperna slumpas eller sätts efter bästa comp, och hur de fylls. Alla ser samma grupper, men bara moderatorer kan ändra.
 
 Besökaren väljer vem hen är en gång per enhet (`lank-me` i webbläsaren). `meName()` ger namnet och `myDraft()` roll, class och spec, från den färdiga draften eller annars den senast sparade rostern. Guiderna följer det.
