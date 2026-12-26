@@ -163,35 +163,38 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 .howto{display:grid;gap:12px;margin:0;padding:0;list-style:none}.howto b{color:var(--ink)}
 
 /* step 1 */
-.cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px 64px;padding:8px 0 32px}
-.cols>section{flex:999 1 520px;display:grid;gap:20px}
-.cols>aside{flex:1 1 260px;max-width:320px}
-.pg{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}.pg .hint2{margin-left:auto}
-.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:40px;border-bottom:1px solid var(--line)}
-.nm{display:flex;align-items:center;gap:10px;min-height:60px;border-top:1px solid var(--line)}
+.cols{display:flex;flex-wrap:wrap;align-items:stretch;gap:14px;padding-bottom:14px}
+.cols>section{flex:999 1 600px;display:grid;gap:14px;align-content:start}
+.cols>aside{flex:1 1 280px;max-width:320px;padding:16px 20px 20px}
+.nb{padding:14px 16px 16px}
+.pg{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}.pg h1{font-size:26px}.pg .hint2{margin-left:auto}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:8px 10px}
+.nm{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 6px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .15s}
+.nm:focus-within{border-color:var(--ice)}.nm:has(.lockb.on){border-color:color-mix(in srgb,var(--c) 50%,var(--line))}
 .nm>i{flex:none;width:22px;color:var(--mute);font-size:15px;font-style:normal;font-variant-numeric:tabular-nums}
 .nm input{flex:1;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:transparent;font-size:17px;font-weight:600}
 .nm input::placeholder{color:#7C90AA;font-weight:400}
 .nm input:not([readonly]):hover{background:var(--sf)}
 .pico{display:inline-flex;align-items:center;gap:8px;flex:none;color:var(--mute);font-size:14px}
-.pico .on{color:var(--ok)}
+.pico>span{display:inline-flex;align-items:center;gap:7px}.pico .on{color:var(--ok)}.dot.off{border:1px solid #5B7196;background:none}
 .pico svg{width:18px;height:18px;fill:none;stroke:var(--warn);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .lockb{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--mute)}
 .lockb:hover{background:var(--sf);color:var(--ink)}
 .lockb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lockb svg .s{fill:none}
 .lkw{flex:none;display:flex;align-items:center}.unlk{width:36px}.unlk svg{width:18px;height:18px}
-.rs{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}.rs p{flex:1 1 320px;margin:0;color:var(--soft);font-size:15px;line-height:1.55}
-#net{display:grid;gap:14px;justify-items:start}
+.rs{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 10px 10px 16px}.rs ul{flex:1 1 320px;display:flex;flex-wrap:wrap;gap:4px 0;margin:0;padding:0;list-style:none;color:var(--soft);font-size:15px}
+.rs li+li{margin-left:14px;padding-left:14px;border-left:1px solid var(--line)}
+#net{display:grid;gap:12px;justify-items:center;align-content:start;text-align:center}
 .qr{display:block;width:100%;max-width:216px;height:auto;border-radius:12px}
 .cnt{margin:0;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}.cnt span{color:var(--mute);font-size:15px;font-weight:400}
-.go{position:sticky;bottom:var(--nav);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:0 -32px;padding:16px 32px;border-top:1px solid var(--line);background:var(--sf)}
+.go{position:sticky;bottom:calc(var(--nav) + 12px);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px 12px 12px 20px;border:1px solid var(--line);border-radius:16px;background:var(--sf);box-shadow:0 12px 32px -8px #000}
 .go p{flex:1 1 260px;margin:0;color:var(--soft)}.go p.bad{color:var(--warn)}
 
 /* step 2 */
-.lot{display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px 56px}
-.stage{position:relative;flex:999 1 560px;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 0;text-align:center}
-.st-no{min-height:1em;color:var(--ice);font-size:clamp(64px,8vw,104px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.lot{display:flex;flex-wrap:wrap;align-items:stretch;gap:14px}
+.stage{position:relative;flex:999 1 560px;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 24px 0;overflow:hidden;text-align:center}
+.st-no{min-height:1em;margin-top:auto;color:var(--ice);font-size:clamp(64px,8vw,104px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .st-lbl{position:relative;color:var(--soft);font-size:20px;font-weight:500}
 .st-lbl.slam{animation:slam .55s both}
 .st-nm{position:relative;font-size:clamp(40px,7vw,96px);font-weight:700;line-height:1.05;letter-spacing:-.02em;transition:filter .2s,opacity .2s;overflow-wrap:anywhere}
@@ -202,7 +205,7 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 .ring{position:absolute;top:45%;left:50%;width:280px;height:280px;border-radius:50%;border:3px solid var(--ice);opacity:0;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 40px var(--ice),inset 0 0 40px var(--ice)}
 .stage.hit .ring{animation:ring .9s ease-out}
 .st-act{position:relative;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
-.pool{position:relative;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;max-width:640px;margin-top:22px;color:var(--soft);font-size:16px}
+.pool{position:relative;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;align-self:stretch;margin:auto -24px 0;padding:14px 24px 16px;border-top:1px solid var(--line);color:var(--soft);font-size:16px}
 .chip{transition:opacity .5s}.chip.gone{opacity:.35;text-decoration:line-through}
 .side{flex:1 1 300px;max-width:340px}
 .side h2{margin-bottom:10px}.side .hint2{margin:14px 10px 0;font-size:14px}
@@ -267,8 +270,8 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 .rt.can{border-color:var(--rc);box-shadow:inset 0 0 0 1px var(--rc)}
 .rt.full>strong{color:var(--mute)}
 .ol .nx{display:contents}
-.draft .side{padding:14px 10px}.draft .side .bx-h{padding:0 10px 10px;border-bottom:1px solid var(--line)}
-.draft .ol{display:grid;gap:2px;margin-top:8px}
+.side.bx{padding:14px 10px}.side .bx-h{padding:0 10px 10px;border-bottom:1px solid var(--line)}
+.side.bx .ol{display:grid;gap:2px;margin-top:8px}
 .draft .ol li{min-height:48px;border:1px solid transparent}
 .draft .ol li.now{border-color:var(--ice);background:rgba(143,216,255,.1)}
 .draft .ol .e{flex:none;display:grid;place-items:center;width:30px;height:30px}
@@ -279,38 +282,38 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 64px}
 @media(min-width:901px) and (max-height:860px){
  body.on-raid #steps{min-height:0;padding:10px 0}.draft{padding-top:0}.draft,.dl{gap:10px}.rbar{gap:10px}
  .otc>div:first-child{padding:8px 20px 10px}.otc p{margin:0}.otc h1{font-size:34px}.otc h1 .crest{--s:40px!important}.clock{padding:6px 20px}.clock b{font-size:36px}.clock small{margin-top:2px}
+ .cols{gap:10px;padding-bottom:10px}.cols>section{gap:10px}.nb{padding:8px 12px 12px}.pg{margin-bottom:6px}.pg h1{font-size:22px}.names{gap:6px 10px}.nm{min-height:46px}.nm .lockb{height:40px}.nm .lockb :is(.emb,.crest){--s:34px!important}.rs{padding:6px 6px 6px 14px}#net{padding:12px 16px}.go{bottom:8px;padding:8px 8px 8px 18px}
  .rt{padding:6px 12px 8px;gap:0 10px}.pk{padding:8px 12px 12px}.pk .bx-h{margin-bottom:6px}
  .cards:not(.specs) .card{min-height:0;gap:3px;padding-top:8px}.cards:not(.specs) .crest{--s:40px!important}.card .lf{padding:3px 8px}.cards:not(.specs) .lf{margin-top:3px}
  .specs .card{min-height:172px;padding:12px}.draft .lock{bottom:8px;padding:8px 8px 8px 18px}.draft .ol li{min-height:46px}
 }
 
 /* step 5 */
-.trade{display:grid;gap:56px;max-width:1016px;margin:0 auto;padding:32px 0}
-.trade>section:first-child{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
-#trc b{display:block;font-size:clamp(88px,13vw,152px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.trade{display:grid;gap:14px}
+.trade>section:first-child{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center}
+#trc b{display:block;font-size:clamp(80px,9vw,120px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 #trc.warn b{color:var(--warn)}
 .tr-n{margin:0;color:var(--soft);font-size:19px}.tr-n b{color:var(--ink)}
 .trade .big{min-height:56px;margin-top:8px;padding:0 32px;font-size:18px}
 .trade .hint2{max-width:36em}
 .trade .big.open{background:var(--ok)}
-.rl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;margin:12px 0 0;padding:0;list-style:none}
-.rl2 li{display:flex;align-items:center;gap:14px;min-height:60px;border-top:1px solid var(--line)}
-.rl2 b{font-size:17px;font-weight:600;overflow-wrap:anywhere}.rl2 b small{color:var(--mute);font-size:14px;font-weight:400}.rl2 span:last-child{margin-left:auto;color:var(--c);font-size:15px;text-align:right}
-.rl2 li.me{border-top-color:var(--ice)}
 
 /* step 6 */
-.fin{display:grid;gap:44px;padding:24px 0}
-.fin-h{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px}
-.fin-h h1{font-size:clamp(40px,6vw,72px);line-height:1.05;letter-spacing:-.02em}
-.fin-h p{margin:12px 0 0;color:var(--soft);font-size:18px}
+.fin{display:grid;gap:14px}
+.fin-h{display:flex;flex-wrap:wrap;align-items:center;gap:20px 24px;padding:20px 24px}
+.fin-h h1{font-size:clamp(34px,4vw,54px);line-height:1.05;letter-spacing:-.02em}
+.fin-h p{margin:8px 0 0;color:var(--soft);font-size:18px}
 .fin-act{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
-.rcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 40px}
-.rcols h2{display:flex;justify-content:space-between;margin-bottom:12px}.rcols h2 span{color:var(--mute);font-weight:400}
-.rcols ul{margin:0;padding:0;list-style:none}
-.rcols li{display:flex;align-items:center;gap:14px;min-height:72px;padding:8px 0;border-top:1px solid var(--line)}
+/* one box per role with everyone in it */
+.rcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.rcols>div{padding:12px 10px 10px}
+.rcols h2{display:flex;align-items:center;gap:6px;margin:0;padding:0 6px 10px 2px;border-bottom:1px solid var(--line);color:var(--rc);font-size:16px}.rcols h2 span:last-child{margin-left:auto;color:var(--mute);font-weight:400}
+.rcols ul{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.rcols li{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.rcols li.me{border-color:var(--ice)}.rcols b i{color:var(--mute);font-size:14px;font-weight:400;font-style:normal}
 .rcols li>span:last-child{display:grid;gap:2px}
 .rcols b{font-size:18px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.rcols small{color:var(--c);font-size:14px}.rcols .nick{font-size:14px}
-.md-box .rcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;color:var(--ink)}.md-box .rcols li{min-height:60px}
+.md-box .rcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;color:var(--ink)}.md-box .rcols li{min-height:56px}
 .log{width:100%;border-collapse:collapse;font-size:15px}
 .log th{padding:10px 8px;border-bottom:1px solid var(--line);color:var(--mute);font-size:14px;font-weight:500;text-align:left}
 .log td{padding:10px 8px;border-bottom:1px solid var(--line)}
@@ -532,6 +535,7 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
 #fx.hold .fx-stamp{animation:hp 1.1s ease-in-out infinite}
 @keyframes hp{50%{text-shadow:0 0 50px var(--k),0 0 160px var(--k),0 0 4px #fff}}
 
+@media(max-width:957px){.cols>aside{max-width:none}}
 @media(max-width:900px){.top{gap:4px 16px}.tab{padding:0 10px}}
 @media(max-width:1100px){.rcols{grid-template-columns:repeat(2,minmax(0,1fr))}.dg-gs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.rbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -554,9 +558,10 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
  .two{flex-direction:column;gap:36px}.two>section{order:2;flex:none}.two>nav{flex:none}.fr{min-height:64px}
  #steps{min-height:0;padding:14px 0}#steps ol{display:none}#steps{flex-wrap:nowrap}#steps p{display:block;line-height:1.35}#steps p span{display:block;font-size:14px}#steps div{gap:8px}#steps .ghostbtn{padding:0 12px}
  .names{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}
- .pg .hint2{margin-left:0}.cols{gap:28px}.cols>section,.cols>aside{flex:1 1 100%;max-width:none}
- .go{margin:0 -20px;padding:12px 20px}.go p{flex-basis:100%;font-size:15px}.go .big{width:100%}
- .stage{min-height:400px;flex-basis:100%}
+ .pg .hint2{margin-left:0}.cols{gap:12px}.cols>section{gap:12px}.cols>section,.cols>aside{flex:1 1 100%;max-width:none}.nb{padding:14px 12px 12px}.nm{padding-left:12px}.nm>i{width:18px}
+ .rs{padding:12px}.rs ul{flex-basis:100%;display:grid}.rs li+li{margin:0;padding:0;border:0}.rs .ghostbtn{width:100%}
+ .go{padding:12px}.go p{text-align:center;flex-basis:100%;font-size:15px}.go .big{width:100%}
+ .lot{gap:12px}.stage{min-height:400px;flex-basis:100%;padding:16px 16px 0}.pool{margin:auto -16px 0;padding:12px 16px}
  .draft,.dl{gap:12px}.otc>div:first-child{padding:14px 16px}.otc p{font-size:15px}.otc h1{font-size:26px}.otc h1 .crest{--s:38px!important;margin-right:10px}
  .clock{min-width:104px;padding:10px 12px}.clock b{font-size:28px}.clock small{font-size:13px}
  .dl{flex-basis:100%}.pk{padding:14px 12px 12px}
@@ -578,9 +583,9 @@ button.dg-s.dg-mv,.dg-bp.dg-mv{cursor:grab}button.dg-s:hover{background:rgba(143
  #lu .lu-list{grid-template-rows:repeat(10,minmax(0,1fr));overflow:visible}
  #lu .lu{grid-template-columns:24px 40px minmax(0,1fr);align-content:center;gap:0 12px;padding:2px 10px}#lu .lu-role{grid-column:1;grid-row:1/3}#lu .lu-role b{display:none}
  #lu .lu>.combo{grid-row:1/3}#lu .lu .crest{--s:36px!important}#lu .lu .badge .emb{--s:18px!important}#lu :is(.lu-who,.lu-spec){grid-column:3;text-align:left}#lu .lu-who b{font-size:17px}#lu .lu-who i{font-size:14px}#lu .lu-spec{font-size:14px}
- .trade{gap:40px;padding:16px 0}.rl2{grid-template-columns:minmax(0,1fr)}.trade .big{width:100%}
- .fin{gap:32px;padding:8px 0}.fin-act{width:100%;margin:0}.fin-act .big{width:100%}.fin-act .ghostbtn{flex:1}
- .rcols,.md-box .rcols{grid-template-columns:minmax(0,1fr);gap:24px}.rcols li{min-height:60px}
+ .trade{gap:12px}.trade>section:first-child{padding:20px 16px}.trade .big{width:100%}
+ .fin{gap:12px}.fin-h{padding:16px}.fin-act{width:100%;margin:0}.fin-act .big{width:100%}.fin-act .ghostbtn{flex:1}
+ .rcols,.md-box .rcols{grid-template-columns:minmax(0,1fr);gap:12px}.rcols li{min-height:56px}
  .sets{grid-template-columns:minmax(0,1fr)}.cr2{grid-template-columns:minmax(0,1fr) auto}.cr2 b{grid-column:1/-1}.cr2 .stp:last-child{grid-column:2}
  .dgp{gap:16px;padding-top:16px;padding-bottom:84px}.dg{gap:16px}.dg-ttl select{font-size:26px}
  .dg-end{width:100%;margin:0}.dg-end .ghostbtn{flex:1 1 auto;padding:0 10px}
@@ -1040,7 +1045,7 @@ const IC={
   gear:'<svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>'};
 function pIcons(p){
   if(NET.off)return'';const on=!!NET.claims[p];
-  return(on&&!isPlayer()&&NET.nick[p]&&!(S.nicks&&S.nicks[p])?`<span title="${tr('Har ett hemligt nick','Has a secret nick')}">${IC.mask}</span>`:'')+(on?'<span class="on">'+tr('Ansluten','Connected')+'</span>':'<span>'+tr('Inte ansluten','Not connected')+'</span>');
+  return(on&&!isPlayer()&&NET.nick[p]&&!(S.nicks&&S.nicks[p])?`<span title="${tr('Har ett hemligt nick','Has a secret nick')}">${IC.mask}</span>`:'')+(on?'<span class="on"><i class="dot"></i>'+tr('Ansluten','Connected')+'</span>':'<span role="img" aria-label="'+tr('Inte ansluten','Not connected')+'" title="'+tr('Inte ansluten','Not connected')+'"><i class="dot off"></i></span>');
 }
 /* in the order list: a dot for those who choose on their own phone */
 const pDot=p=>NET.claims[p]?'<i class="dot" title="'+tr('Ansluten, väljer själv','Connected, picks for themselves')+'"></i>':'';
@@ -1114,20 +1119,24 @@ async function presentLocked(){const ls=lockedPs(),cs=S.names.map((_,p)=>p).filt
     .concat(cs.map(p=>{const l=clsLockOf(p);return[C[l.c].c,cEmb(l.c,30),esc(S.names[p]),C[l.c].n+(l.ss.length?' · '+l.ss.map(j=>C[l.c].s[j][0]).join(' / '):'')]}));
   await banner(()=>[tr('Förvalda','Already set'),items.length>1?tr('Låsta i förväg','Locked in advance'):tr('Låst i förväg','Locked in advance'),(ls.length?tr('Helt låsta är inte med i draften. ','Fully locked players are not in the draft. '):'')+(cs.length?tr('Med låst klass hoppar man över klassdraften men är med i specdraften.','With a locked class you skip the class draft but take part in the spec draft.'):''),items.map(([c,e,n,t],i)=>`<span style="--c:${c};animation-delay:${.7+i*.12}s">${e}${n} <b>${t}</b></span>`).join('')])}
 /* the rules in words */
-function rulesText(){
-  const n=(k,one,many)=>{const a=minOf(k),b=S.comp[k];return a===b?a+' '+(a===1?one:many):a+tr(' till ',' to ')+b+' '+many},m=s=>s<60?s+tr(' sekunder',' seconds'):s===60?tr('1 minut','1 minute'):s/60+tr(' minuter',' minutes');
-  return`${n('T','tank',tr('tankar','tanks'))}, ${n('H','healer','healers')}, ${n('M','melee','melee')}, ${n('R','ranged','ranged')}. ${S.max===1?tr('Unika klasser','Unique classes'):S.max?tr('Högst ','At most ')+S.max+tr(' av varje klass',' of each class'):tr('Fritt antal av varje klass','Any number of each class')}. ${S.clock?m(S.clock)[0].toUpperCase()+m(S.clock).slice(1)+tr(' per val',' per pick'):tr('Ingen klocka','No clock')}. ${S.trade===false?tr('Inget tradefönster','No trade window'):S.tradeTime?tr('Tradefönster i ','Trade window for ')+m(S.tradeTime):tr('Tradefönster utan tidsgräns','Trade window without a time limit')}.`;
+/* the rules besides the places per role, which have their own boxes */
+function rulesList(){
+  const m=s=>s<60?s+tr(' sekunder',' seconds'):s===60?tr('1 minut','1 minute'):s/60+tr(' minuter',' minutes');
+  return[S.max===1?tr('Unika klasser','Unique classes'):S.max?tr('Högst ','At most ')+S.max+tr(' av varje klass',' of each class'):tr('Fritt antal av varje klass','Any number of each class'),
+    S.clock?m(S.clock)[0].toUpperCase()+m(S.clock).slice(1)+tr(' per val',' per pick'):tr('Ingen klocka','No clock'),
+    S.trade===false?tr('Inget tradefönster','No trade window'):S.tradeTime?tr('Tradefönster i ','Trade window for ')+m(S.tradeTime):tr('Tradefönster utan tidsgräns','Trade window without a time limit')];
 }
 function renderSetup(){
   const mod=!isPlayer();
   $('#s-setup').innerHTML=`
   <div class="cols">
     <section>
-      <div class="pg"><h1>${tr('Vilka är med?','Who is in?')}</h1>${mod?'<p class="hint2">'+tr('Lås med hänglåset om någon redan har sin klass','Use the padlock if someone already has their class')+'</p>':''}</div>
-      <div class="names">${S.names.map((n,i)=>`<div class="nm"><i>${i+1}</i><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}" autocomplete="off" aria-label="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}"${mod?'':' readonly'}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockCell(i)}</div>`).join('')}</div>
-      <div class="rs"><p>${rulesText()}</p>${mod?'<button type="button" class="ghostbtn" data-act="settings">'+tr('Ändra regler','Change rules')+'</button>':''}</div>
+      <div class="nb bx"><div class="pg"><h1>${tr('Vilka är med?','Who is in?')}</h1>${mod?'<p class="hint2">'+tr('Lås med hänglåset om någon redan har sin klass','Use the padlock if someone already has their class')+'</p>':''}</div>
+      <div class="names">${S.names.map((n,i)=>`<div class="nm"><i>${i+1}</i><input id="n${i}" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}" autocomplete="off" aria-label="${tr(`Spelare ${i+1}`,`Player ${i+1}`)}"${mod?'':' readonly'}><span class="pico" data-p="${i}">${pIcons(i)}</span>${lockCell(i)}</div>`).join('')}</div></div>
+      ${rolesBar(false,null)}
+      <div class="rs bx"><ul>${rulesList().map(x=>`<li>${x}</li>`).join('')}</ul>${mod?'<button type="button" class="ghostbtn" data-act="settings">'+tr('Ändra regler','Change rules')+'</button>':''}</div>
     </section>
-    <aside id="net"></aside>
+    <aside id="net" class="bx"></aside>
   </div>
   <div class="go"><p id="su-err"></p><button class="big" data-act="go" id="go">${tr('Starta lotteriet','Start the lottery')}</button></div>`;
   validate();updateNetUI();
@@ -1141,11 +1150,12 @@ function validate(){
   err.textContent=m||tr('Alla tio namn är ifyllda. Ordningen lottas när du startar.','All ten names are filled in. The order is drawn when you start.');err.classList.toggle('bad',!!m);btn.disabled=!!m;
 }
 
+const revTxt=(n,l)=>tr(`${n} av ${l} avslöjade`,`${n} of ${l} revealed`);
 function renderLottery(){
   const L=isPlayer()&&Number.isInteger(S.cnt)?S.cnt:S.order.length,done=S.rev>=L,inOrd=p=>{const i=S.order.indexOf(p);return i>-1&&i<S.rev};
   $('#s-lottery').innerHTML=`
   <div class="lot">
-    <div class="stage" id="stage">
+    <div class="stage bx" id="stage">
       <div class="st-no" id="st-gh">${done?'':S.rev+1}</div>
       <div class="st-lbl" id="st-lbl">${done?tr('Ordningen är klar','The order is set'):tr('Vem får välja som nummer ','Who gets pick number ')+(S.rev+1)+'?'}</div>
       <div class="st-nm" id="st-nm">${done?esc(S.names[S.order[0]])+tr(' börjar',' goes first'):tr('Lotteriet','The lottery')}</div>
@@ -1154,13 +1164,13 @@ function renderLottery(){
       <div class="st-act">${done?`<button class="big" data-act="r1">${tr('Starta klassdraften','Start the class draft')}</button>`:`<button class="big" data-act="reveal" id="st-btn">${tr('Avslöja nästa','Reveal next')}</button><button class="ghostbtn" data-act="revall">${tr('Avslöja resten','Reveal the rest')}</button>`}</div>
       <div class="pool">${S.names.map((n,p)=>lockOf(p)?'':`<span class="chip ${inOrd(p)?'gone':''}" id="ch${p}">${esc(n)}</span>`).join('')}</div>
     </div>
-    <aside class="side"><h2>${tr('Ordning','Order')}</h2>
+    <aside class="side bx"><div class="bx-h"><h2>${tr('Ordning','Order')}</h2><span id="lo-n">${revTxt(S.rev,L)}</span></div>
       <ol class="ol order">${boardLocked()}${Array.from({length:L},(_,i)=>{const p=S.order[i];return`<li class="${i<S.rev?'in':''}" id="lo${i}"><b>${i+1}</b><span class="bn">${i<S.rev?esc(S.names[p])+nickTag(p):tr('Inte avslöjad','Not revealed')}</span></li>`}).join('')}</ol>
       <p class="hint2">${tr(`Specdraften går i omvänd ordning, så nummer ${L} börjar där.`,`The spec draft runs in reverse order, so number ${L} goes first there.`)}</p>
     </aside>
   </div>`;
 }
-function revealRow(k){const p=S.order[k];if(nk(p)){S.nicks=S.nicks||[];S.nicks[p]=nk(p)}const li=$('#lo'+k);if(li){li.className='in new';li.querySelector('.bn').innerHTML=esc(S.names[p])+nickTag(p)}const ch=$('#ch'+S.order[k]);ch&&ch.classList.add('gone')}
+function revealRow(k){const p=S.order[k];if(nk(p)){S.nicks=S.nicks||[];S.nicks[p]=nk(p)}const li=$('#lo'+k);if(li){li.className='in new';li.querySelector('.bn').innerHTML=esc(S.names[p])+nickTag(p)}const lc=$('#lo-n');if(lc)lc.textContent=revTxt(k+1,$$('.order [id^=lo]').length);const ch=$('#ch'+S.order[k]);ch&&ch.classList.add('gone')}
 async function revealNext(){
   if(busy||S.rev>=S.order.length)return;busy=true;
   const k=S.rev,target=S.order[k],pool=S.order.slice(k).filter(p=>!!clsLockOf(p)===!!clsLockOf(target)),st=$('#stage'),nm=$('#st-nm'),lbl=$('#st-lbl'),sub=$('#st-sub'),btn=$('#st-btn');
@@ -1336,13 +1346,13 @@ function renderTrade(){
   const me=isPlayer()?mySeat():null,inD=me!==null&&canTrade(me),meOpen=inD&&S.offers.includes(me),l=tradeLeft();
   const n=openN(),ro=roster();
   $('#s-trade').innerHTML=`
-  <div class="trade"><section><h1>${tr('Vill du chansa på något annat?','Want to take a chance on something else?')}</h1>
+  <div class="trade"><section class="bx"><h1>${tr('Vill du chansa på något annat?','Want to take a chance on something else?')}</h1>
     <div id="trc" class="${l!==null&&l<=10?'warn':''}"><b role="timer">${trTxt(l)}</b></div>
     <p class="tr-n">${tr(`<b>${n===0?'Ingen':n===1?'1 spelare':n+' spelare'}</b> är ${n>1?'öppna':'öppen'} för byte.${n?' Vilka är hemligt.':''}`,`<b>${n===0?'No one':n===1?'1 player':n+' players'}</b> ${n>1?'are':'is'} open to trade.${n?' Who is a secret.':''}`)}</p>
     ${inD?`<button type="button" class="big${meOpen?' open':''}" data-act="${meOpen?'unoffer':'offer'}" data-p="${me}" aria-pressed="${meOpen}">${meOpen?tr('Du är öppen. Ångra','You are open. Undo'):tr('Öppna mig för byte','Open me to trade')}</button>`:me!==null?'<p class="hint2">'+tr('Du är låst och är inte med i lottningen.','You are locked and not part of the lottery.')+'</p>':''}
     ${isPlayer()||S.tradeEnd?'':'<button class="big" data-act="seal">'+tr('Avsluta tradefönstret','Close the trade window')+'</button>'}
     <p class="hint2">${tr(`${S.tradeTime||S.tradeEnd?'När tiden är slut':'När moderatorn avslutar'} lottas klass och spec om mellan alla som är öppna. Alla som är med får någon annans val. Den som är låst är inte med.`,`${S.tradeTime||S.tradeEnd?'When time is up':'When the moderator closes the window'}, class and spec are redrawn among everyone who is open. Everyone taking part gets someone else's pick. Locked players are not included.`)}</p></section>
-  <section><h2>${tr('Line-up just nu','Line-up right now')}</h2><ul class="rl2">${SK.flatMap(k=>ro[k]).map(p=>{const q=pickOf(p);return q?`<li${p===me?' class="me"':''} style="--c:${C[q.id].c}">${sEmb(q.id,q.s,38)}<b>${esc(S.names[p])}${canTrade(p)?'':' <small>'+tr('låst','locked')+'</small>'}</b><span>${C[q.id].s[q.s][0]} ${C[q.id].n}</span></li>`:''}).join('')}</ul></section></div>`;
+  ${roleCols(SK.flatMap(k=>ro[k]).map(p=>{const q=pickOf(p);return q&&{n:S.names[p],c:q.id,s:q.s,me:p===me,lk:!canTrade(p)}}).filter(Boolean))}</div>`;
 }
 let trLast=null;
 setInterval(()=>{
@@ -1362,13 +1372,14 @@ async function sendTrade(kind,p){
     if(kind==='offer')toast(tr('Du är öppen för byte. När tiden är slut lottas du om!','You are open to trade. When time is up you are in the lottery!'))}catch(e){netFail(e)}
 }
 /* a roster in four columns, one per role. ps = [{n,nick,c,s}] */
-const rosterCols=ps=>`<div class="rcols">${SLOTS.map(([k,n])=>{const l=ps.filter(x=>roleOf(x)===k);return l.length?`<div><h2>${n.replace(' DPS','')}<span>${l.length}</span></h2><ul>${l.map(x=>`<li style="--c:${C[x.c].c}">${sEmb(x.c,x.s,44)}<span><b>${esc(x.n)}</b>${x.nick?`<span class="nick">“${esc(x.nick)}”</span>`:''}<small>${specName(x)}</small></span></li>`).join('')}</ul></div>`:''}).join('')}</div>`;
+/* one box per role. x = {n, c, s} and maybe nick, me (this device's player), lk (locked) */
+const roleCols=ps=>`<div class="rcols">${SLOTS.map(([k,n])=>{const l=ps.filter(x=>roleOf(x)===k);return l.length?`<div class="bx" style="--rc:${ROLES[k].c}"><h2>${pip(k)}${n}<span>${l.length}</span></h2><ul>${l.map(x=>`<li${x.me?' class="me"':''} style="--c:${C[x.c].c}">${sEmb(x.c,x.s,40)}<span><b>${esc(x.n)}${x.lk?' <i>'+tr('låst','locked')+'</i>':''}</b>${x.nick?`<span class="nick">“${esc(x.nick)}”</span>`:''}<small>${specName(x)}</small></span></li>`).join('')}</ul></div>`:''}).join('')}</div>`;
 function renderFinal(){
   const o2=order2(),r=savedRoster(),lg=$('#s-final .lg'),open=!!lg&&lg.open;
   $('#s-final').innerHTML=`
-  <div class="fin"><div class="fin-h"><div><h1>${tr('Raiden är satt','The raid is set')}</h1><p>${r?tr('Sparad som ','Saved as ')+esc(r.name)+'.':canDg()?tr('Spara rostern, så kan ni göra dungeon-grupper av den.','Save the roster, and you can make dungeon groups from it.'):tr('Northrend, här kommer vi.','Northrend, here we come.')}</p></div>
+  <div class="fin"><div class="fin-h bx"><div><h1>${tr('Raiden är satt','The raid is set')}</h1><p>${r?tr('Sparad som ','Saved as ')+esc(r.name)+'.':canDg()?tr('Spara rostern, så kan ni göra dungeon-grupper av den.','Save the roster, and you can make dungeon groups from it.'):tr('Northrend, här kommer vi.','Northrend, here we come.')}</p></div>
     <div class="fin-act">${saveBtn()}<button class="ghostbtn tall" data-act="copy">${tr('Kopiera till Discord','Copy to Discord')}</button><button class="ghostbtn tall" data-act="party">${tr('Spela upp igen','Play again')}</button></div></div>
-  ${rosterCols(finalPlayers())}
+  ${roleCols(finalPlayers())}
   <details class="lg"${open?' open':''}><summary>${tr('Visa draftloggen','Show the draft log')}</summary><div style="overflow-x:auto"><table class="log"><thead><tr><th>${tr('Klassval','Class pick')}</th><th>${tr('Spelare','Player')}</th><th>${tr('Klass','Class')}</th><th>${tr('Specval','Spec pick')}</th><th>Spec</th><th>${tr('Plats','Spot')}</th></tr></thead><tbody>
   ${S.order.map((p,i)=>{const id=S.p1[i],j=o2.indexOf(p),x=S.p2[j];return`<tr><td>${i+1}</td><td>${esc(S.names[p])}</td><td style="color:${C[id].c}">${C[id].n}</td><td>${j+1}</td><td>${C[id].s[x.s][0]}</td><td>${SL[x.slot].n}</td></tr>`}).join('')}
   ${lockedPs().map(p=>{const q=pickOf(p);return`<tr><td>${tr('Låst','Locked')}</td><td>${esc(S.names[p])}</td><td style="color:${C[q.id].c}">${C[q.id].n}</td><td>${tr('Låst','Locked')}</td><td>${C[q.id].s[q.s][0]}</td><td>${SL[q.slot].n}</td></tr>`}).join('')}
