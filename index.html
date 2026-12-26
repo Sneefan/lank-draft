@@ -1845,29 +1845,36 @@ const TABS=[
 ];
 const START={id:'start',hash:'start',n:L('Hem','Home'),short:L('Hem','Home'),ic:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',render:()=>renderStart()};
 const PAGES=[START,...TABS,...TOOLS];
-/* The guides are hidden for everyone but moderators for now (Dr Hedman, 2026-12-26). Set to true to open them for all.
+/* Pages that only moderators see for now (Dr Hedman, 2026-12-26). Take an id away to open that page for all.
    Until the server has answered, a device counts as moderator if it was logged in as one before. */
-const GUIDES_OPEN=false;
-function guidesOn(){
-  if(GUIDES_OPEN)return true;if(NET.on)return NET.admin;
+const MOD_ONLY=['start','guides'];
+function modHere(){
+  if(NET.on)return NET.admin;
   try{return localStorage.getItem('lank-admin')==='1'&&localStorage.getItem('lank-role')!=='player'}catch(e){return false}
 }
-const shown=t=>t.id!=='guides'||guidesOn();
+const shown=t=>!MOD_ONLY.includes(t.id)||modHere();
+/* where the site opens, and where an address leads that names no page or a hidden one */
+const landing=()=>shown(START)?START:tabOf('raid');
 const tabOf=id=>PAGES.find(t=>t.id===id);
 /* a page can have addresses of its own below its hash, like #guides/utgarde-keep/ingvar */
-const hashTab=()=>(PAGES.find(t=>'#'+t.hash===location.hash.split('/')[0]&&shown(t))||START).id;
+const hashPage=()=>PAGES.find(t=>'#'+t.hash===location.hash.split('/')[0]);
+const hashTab=()=>{const t=hashPage();return(t&&shown(t)?t:landing()).id};
+/* with the start page hidden, an address without a page of its own becomes the draft's, so that a login does not move you */
+function hashFix(){const t=hashPage();if((!t||t===START)&&!shown(START))history.replaceState(null,'','#'+landing().hash)}
+hashFix();
 let TAB=hashTab();
 /* is the draft's real state here yet, or only this browser's empty one? */
 const known=()=>NET.off||!isPlayer()||(NET.loaded&&!!S.gid);
 const myTurn=()=>ytKey.startsWith('turn');
 function updateTabs(){
-  const tabs=TABS.filter(shown),cl=document.body.classList;PAGES.forEach(t=>cl.toggle('on-'+t.id,TAB===t.id));cl.toggle('turn',TAB==='raid'&&myTurn());
+  const home=shown(START)?[START]:[],tabs=TABS.filter(shown),lk=$('.top .lk'),cl=document.body.classList;PAGES.forEach(t=>cl.toggle('on-'+t.id,TAB===t.id));cl.toggle('turn',TAB==='raid'&&myTurn());
+  lk.setAttribute('href','#'+landing().hash);lk.setAttribute('aria-label',home.length?tr('LANK, till startsidan','LANK, to the start page'):tr('LANK, till draften','LANK, to the draft'));
   const bdg=t=>{const b=t.badge&&TAB!==t.id&&t.badge();return b?`<span class="bdg${b[1]?' turn':''}">${b[0]}</span>`:''},cur=t=>TAB===t.id?' aria-current="page"':t.kids&&t.kids.some(k=>k.id===TAB)?' aria-current="true"':'';
   const more=(l,c,x)=>l.length?`<div class="pop"><button type="button" class="${c}" data-act="more" aria-haspopup="true" aria-expanded="false"${l.some(t=>t.id===TAB)?' aria-current="true"':''}>${x}${tr('Mer','More')}</button><div class="menu" hidden>${l.map(t=>`<a href="#${t.hash}"${cur(t)}>${t.n}</a>`).join('')}</div></div>`:'';
   const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  paint($('#tabs'),[START,...tabs.slice(0,4)].map(t=>`<a class="tab" href="#${t.hash}"${t.menu?` data-sub="${t.id}"`:''}${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(tabs.slice(4),'tab',''));
+  paint($('#tabs'),[...home,...tabs.slice(0,4)].map(t=>`<a class="tab" href="#${t.hash}"${t.menu?` data-sub="${t.id}"`:''}${cur(t)}>${t.n}${bdg(t)}</a>`).join('')+more(tabs.slice(4),'tab',''));
   const nb=tabs.length>3?2:3;
-  paint($('#bn'),[START,...tabs.slice(0,nb)].map(t=>`<a class="bi" href="#${t.hash}"${cur(t)}>${svg(t.ic)}${t.short}${bdg(t)}</a>`).join('')+more(tabs.slice(nb),'bi',svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>')));
+  paint($('#bn'),[...home,...tabs.slice(0,nb)].map(t=>`<a class="bi" href="#${t.hash}"${cur(t)}>${svg(t.ic)}${t.short}${bdg(t)}</a>`).join('')+more(tabs.slice(nb),'bi',svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>')));
 }
 function setTab(t){
   if(t===TAB||!tabOf(t)||!shown(tabOf(t)))return;
@@ -1876,7 +1883,7 @@ function setTab(t){
   sfx.blip();render();scrollTo(0,0);
 }
 /* also after a login or logout, which can open or close the page that the address names */
-const tabSync=()=>setTab(hashTab());
+const tabSync=()=>{hashFix();setTab(hashTab())};
 addEventListener('hashchange',tabSync);
 
 /* a function with menu in TABS opens a panel when a mouse rests on it; a click still goes to its page.
@@ -1926,7 +1933,7 @@ function unsigned(){
 async function pickMe(){
   const l=[...SG.list.map(x=>[x.name,x.id]),...unsigned().map(n=>[n,''])],me=meName();
   const v=await new Promise(res=>{const m=$('#md'),t=tr('Vem är du?','Who are you?');
-    m.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2><div class="md-body"><p style="margin:0 0 16px">${l.length?(guidesOn()?tr('Välj ditt namn, så visar guiderna det som gäller din klass och spec. Valet sparas på enheten.','Choose your name, and the guides show what matters to your class and spec. The choice is saved on this device.'):tr('Välj ditt namn, så ser du vem du är i listan. Valet sparas på enheten.','Choose your name, and the list shows which one is you. The choice is saved on this device.')):tr('Ingen har anmält sig än. Anmäl dig först under Sign up.','No one has signed up yet. Sign up first under Sign up.')}</p><div class="pl-seats">${l.map(([n],i)=>`<button type="button" class="seat${sgKey(n)===sgKey(me)?' me':''}" data-v="${i}">${esc(n)}</button>`).join('')}</div></div><div class="md-btns">${ME.n?`<button type="button" data-v="-1">${tr('Ingen av dem','None of them')}</button>`:''}<button type="button" data-x>${tr('Avbryt','Cancel')}</button></div></div>`;
+    m.innerHTML=`<div class="md-box" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2><div class="md-body"><p style="margin:0 0 16px">${l.length?(shown(tabOf('guides'))?tr('Välj ditt namn, så visar guiderna det som gäller din klass och spec. Valet sparas på enheten.','Choose your name, and the guides show what matters to your class and spec. The choice is saved on this device.'):tr('Välj ditt namn, så ser du vem du är i listan. Valet sparas på enheten.','Choose your name, and the list shows which one is you. The choice is saved on this device.')):tr('Ingen har anmält sig än. Anmäl dig först under Sign up.','No one has signed up yet. Sign up first under Sign up.')}</p><div class="pl-seats">${l.map(([n],i)=>`<button type="button" class="seat${sgKey(n)===sgKey(me)?' me':''}" data-v="${i}">${esc(n)}</button>`).join('')}</div></div><div class="md-btns">${ME.n?`<button type="button" data-v="-1">${tr('Ingen av dem','None of them')}</button>`:''}<button type="button" data-x>${tr('Avbryt','Cancel')}</button></div></div>`;
     m.classList.add('on');const done=x=>{m.classList.remove('on');m.innerHTML='';mdClose=null;m.onclick=null;res(x)};mdClose=()=>done(null);
     m.onclick=e=>{const b=e.target.closest('[data-v]');if(b)done(+b.dataset.v);else if(e.target===m||e.target.closest('[data-x]'))done(null)};
     setTimeout(()=>{const b=m.querySelector('.seat.me,.seat,button');b&&b.focus()},60)});
@@ -2093,7 +2100,7 @@ const mdForm=(title,body)=>new Promise(res=>{const m=$('#md');
   m.querySelector('form').onsubmit=e=>{e.preventDefault();done($('#mf').value.trim())};setTimeout(()=>{const i=$('#mf');i&&i.focus()},60)});
 async function editNews(){
   if(!canDg())return;
-  const v=await mdForm(tr('Senaste nytt','Latest news'),`<label for="mf" style="display:block;margin-bottom:10px">${tr('Syns för alla på startsidan. Lämna tomt för att ta bort.','Shown to everyone on the start page. Leave empty to remove.')}</label><textarea id="mf" class="cp" maxlength="600">${esc(NEWS.text)}</textarea>`);
+  const v=await mdForm(tr('Senaste nytt','Latest news'),`<label for="mf" style="display:block;margin-bottom:10px">${tr('Syns på startsidan. Lämna tomt för att ta bort.','Shown on the start page. Leave empty to remove.')}</label><textarea id="mf" class="cp" maxlength="600">${esc(NEWS.text)}</textarea>`);
   if(v===null||v===NEWS.text)return;
   if(await dgWrite('dungeon/news',v?{text:v,t:Date.now()}:null)){if(!v||NET.off){newsSet(v?{text:v,t:Date.now()}:null);renderStart()}toast(v?tr('Meddelandet är sparat','The message is saved'):tr('Meddelandet är borttaget','The message is removed'))}
 }
@@ -2529,7 +2536,6 @@ function dgSettings(){
 /* ---------- language: the flags in the header ---------- */
 /* the texts that no page draws */
 function staticText(){
-  $('.top .lk').setAttribute('aria-label',tr('LANK, till startsidan','LANK, to the start page'));
   ['#tabs','#bn'].forEach(x=>$(x).setAttribute('aria-label',tr('Funktioner','Pages')));
   $('.fx-hint').textContent=tr('Klicka eller tryck Space för att fortsätta','Click or press Space to continue');
   $('#nomod').textContent=tr('Ingen moderator är aktiv just nu. Draften fortsätter när någon loggar in som moderator i menyn uppe till höger.','No moderator is active right now. The draft continues when someone logs in as moderator in the menu at the top right.');

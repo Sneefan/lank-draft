@@ -66,4 +66,4 @@ Vilka builds och listor som används står i `SPECS` i skriptet. För en ny phas
 
 Lägg till en rad i `TABS`, eller i `TOOLS` om den hör hemma under Tools (med `menu` får den en panel när man hovrar, som Guides) och en `<section class="screen" id="s-<id>">` i `index.html`. Flikarna, menyn på mobilen och adressen följer med automatiskt. Stegen på startsidan står i `howHtml()`. När det blir fler än fyra funktioner på datorn, eller tre på mobilen, hamnar resten under **Mer**.
 
-**Guiderna är dolda för alla utom inloggade moderatorer** så länge `GUIDES_OPEN` i `index.html` är `false`. Då syns varken fliken, steget på startsidan eller adresserna under `#guides`. Sätt den till `true` för att öppna dem för alla. Filerna i `guides/` ligger fortfarande öppet på webben.
+**Startsidan (Hem) och guiderna är dolda för alla utom inloggade moderatorer.** `MOD_ONLY` i `index.html` säger vilka sidor det gäller: ta bort `'start'` eller `'guides'` ur listan för att öppna sidan för alla. Så länge Hem är dold öppnas sajten direkt på draften. Filerna i `guides/` ligger fortfarande öppet på webben.
